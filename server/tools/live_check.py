@@ -12,7 +12,15 @@ import time
 
 import httpx
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://kanshan-igloo.app.workbuddy.host").rstrip("/")
+ENTRY = sys.argv[1] if len(sys.argv) > 1 else "https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ"
+BASE = ENTRY.split("?")[0].rstrip("/")  # 带 ?sharecode= 的入口：先进一次拿放行 Cookie（WorkBuddy 没有它回 403）
+
+
+def client(timeout: float, follow: bool = True) -> httpx.Client:
+    c = httpx.Client(base_url=BASE, timeout=timeout, follow_redirects=follow)
+    if "?" in ENTRY:
+        c.get(ENTRY, follow_redirects=True)
+    return c
 rows: list[tuple[str, str, float, str]] = []
 
 
@@ -67,7 +75,7 @@ def check(name: str, c: httpx.Client, method: str, path: str, body: dict | None 
 
 
 def main() -> int:
-    c = httpx.Client(base_url=BASE, timeout=90, follow_redirects=True)
+    c = client(90)
     check("健康检查", c, "GET", "/health", want=lambda j: f"model={j.get('model')} mock={j.get('mock')} zhihu={j.get('zhihu', {}).get('enabled')}")
     me = check("新访客领一只看山", c, "GET", "/auth/me", want=lambda j: f"kid={j['kid']} login_ready={j['login_ready']}")
     if not me:
@@ -122,7 +130,7 @@ def main() -> int:
     check("信箱", c, "GET", K + "/mail", want=lambda j: f"{len(j['letters'])} 封，知乎={j['zhihu']['enabled']}")
     check("节日 / 生日", c, "GET", K + "/occasion", want=lambda j: "ok")
     check("改成大人模式", c, "PATCH", K, {"age_mode": "adult"}, want=lambda j: "ok")
-    r = call(httpx.Client(base_url=BASE, timeout=30, follow_redirects=False), "GET", "/auth/zhihu/login?next=/")
+    r = call(client(30, False), "GET", "/auth/zhihu/login?next=/")
     rows.append(("知乎登录跳转", "OK" if r.status_code in (302, 307) and ("zhihu.com" in r.headers.get("location", "") or "mock-authorize" in r.headers.get("location", "")) else "FAIL", 0, r.headers.get("location", "")[:60]))
 
     # 评委通道（?judge=1）那只养好了的看山：只读

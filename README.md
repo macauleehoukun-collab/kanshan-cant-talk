@@ -4,8 +4,8 @@
 
 知乎黑客松 S3 参赛作品 · 赛道：**AI × 陪伴与交互**
 
-- **体验**：https://hklee-allyrogpc.tail310d71.ts.net/ （链接后面加 `?judge=1`，有 3 分钟评委导览）
-- **视频**：https://hklee-allyrogpc.tail310d71.ts.net/video/ （宣传片 93 秒 + 全功能演示 12 分 38 秒）
+- **体验**：https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ （链接后面加 `&judge=1`，有 3 分钟评委导览）
+- **视频**：https://kanshan-igloo-67932.app.workbuddy.host/video/?sharecode=47GJFLRVSQ （宣传片 93 秒 + 全功能演示 12 分 38 秒）
 - **产品说明计划书**：[`docs/submit/产品说明计划书.md`](docs/submit/产品说明计划书.md)
 
 ## 是什么

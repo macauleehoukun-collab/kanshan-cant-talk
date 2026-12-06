@@ -72,7 +72,8 @@
   ```
   `settings.web_dist` 优先用 `server/static`。启动命令 `cd server && python3 -m uvicorn app.main:app --host 0.0.0.0 --port 3000`
   （**`$PORT` 不会被展开，端口要写死**）。上传前把 `server/.venv`（146MB）和 `vendor/`（12MB）挪出项目目录，不然上传会超时。
-  线上链接：<https://hklee-allyrogpc.tail310d71.ts.net/>（12-06 起服务器是 YKLee 的电脑 D:/hks，Tailscale Funnel；启动 `本机上线.bat`，库 `server/data/prod.db`。旧的 WorkBuddy 站点不再用）
+  线上链接（评委用，12-06 起）：<https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ>（WorkBuddy，腾讯云北京，国内快；不带 sharecode 回 403）。部署包用 `server/tools/make_deploy.py` 打，重新部署前先 `wb_guard.py <链接> --once` 拉最新线上库再 `--db` 带上，不然清库。这台电脑跑 `线上看护.bat`（叫醒 + 每小时拉库备份到 `server/data/wb_backup`）。
+  备用：<https://hklee-allyrogpc.tail310d71.ts.net/>（YKLee 的电脑 D:/hks，Tailscale Funnel，国内慢；`本机上线.bat`，库 `server/data/prod.db`；知乎回调登记的是 WorkBuddy，备用上知乎登录不通）
 - 检查模型通不通：`server\.venv\Scripts\python.exe server\tools\ping_llm.py`
 - 检查知乎通不通：`server\.venv\Scripts\python.exe server\tools\zhihu_check.py`（`--quota` 只看额度）
 - 冒烟测试（**强制 mock**，不测真模型）：`server\.venv\Scripts\python.exe server\tests\smoke.py`

@@ -1,3 +1,11 @@
+# HANDOFF（2026-12-06 晚 · 正式链接换到 WorkBuddy）
+
+- **正式链接（评委用）**：<https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ>，视频 `/video/?sharecode=47GJFLRVSQ`，知乎回调 `/api/auth/zhihu/callback`（提交页三个链接框 12-06 晚已改、已保存，API 核对过）。不带 sharecode 回 403；sharecode 放在任何路径后面都行。ts.net 降为备用（国内慢，知乎登录不通）。
+- **数据**：线上 SQLite（`server/data/live.db`）在 WorkBuddy 机器上，服务端每小时自备份；这台电脑 `线上看护.bat` = `wb_guard.py`：每 5 分钟叫醒、每小时整库拉回 `server/data/wb_backup/`（留 72 份）。**重新部署前**先 `wb_guard.py <链接> --once`，再 `make_deploy.py https://kanshan-igloo-67932.app.workbuddy.host --db <最新备份>`，不然清库。
+- **验证（WorkBuddy）**：`live_check.py`（默认就是 WorkBuddy 带 sharecode）61/61 OK；`promo/patrol.mjs` 用 `QS="sharecode=47GJFLRVSQ&judge=1"` 跑电脑 + 手机。
+- **提交页还差**：① 计划书正文——12-06 晚保存后 `project_detail` 是空的（paste→真按键→等 3 秒→保存 这次没生效；然后内置浏览器重开丢了知乎登录）。要用户在内置浏览器重新登知乎（Mizu 号）后重贴 `scratchpad/plan2.html`（8197 字、6 张表；源在 `docs/submit/产品说明计划书.md`）并核对 `project_detail` 约 8.2k。② 封面 `看山_提交/7_封面（16比9）.jpg`、图标 `8_项目图标.png` 用户手动传（这台电脑传 OSS 超时）。③ 用户在 WorkBuddy 站点真登一次知乎。④ 发布。
+- 已更新：PDF（`看山_提交/2_产品说明计划书.pdf`）、README、`1_填表内容`、`现场演示.md`、`知乎文章.md`（知乎上已发的文章正文里的链接还是 ts.net，要登录后去改）。
+
 # HANDOFF（2026-12-06 凌晨 · 换了电脑和服务器）
 
 - **服务器搬家**：项目从 Mizu 的电脑（`C:/Users/Mizu/Desktop/hks`）整份拷到 YKLee 的电脑 `D:/hks`，线上服务就跑在这台电脑上：`本机上线.bat`（uvicorn 127.0.0.1:8000，库 `server/data/prod.db`，从 live.db 拷来）+ Tailscale Funnel 公网地址 <https://hklee-allyrogpc.tail310d71.ts.net/>。不再发布到 WorkBuddy（不用挪目录、不会清库）。`.env` / `runtime.env` 的 OAuth 回调已改成新地址——**赛事页登记的回调要用户本人改**，改完用户登一次知乎。
@@ -10,6 +18,16 @@
 - **顺手修的**：本子「教过我的人」整页不滚、列表以外的东西溢出本子（书架、条子、"回到本子"压到对话框上）→ 整页一起滚；手机上本子整个比屏幕宽（`.nb` 是 grid，列按内容撑开）→ `grid-template-columns: minmax(0, 1fr)`；手机上找东西的框挪到第二行。
 - **验证**：smoke 全过；`live_check.py` 对公网 61/61 OK；`patrol.mjs` 电脑 + 手机各 22 个画面，只剩"星图 / 窗外被盖住"——是评委那只今天有 Archie 在窗口探头（`mm-peek-fox` 盖在窗户上，设计如此，聊完他就走）。
 - **片子**：宣传片 / 演示片片尾的网址是旧的 WorkBuddy → ffmpeg 盖掉换成新地址（`promo/out/kanshan_{promo,demo}_v5*.mp4`）。提交文件夹在 `D:/hks/看山_提交`。
+
+- **（12-06 下午）大陆访问是最大风险**：站长之家国内测速（tool.chinaz.com/speedtest）测 ts.net：20 个大陆节点 13 个通（首页 1.7–8.4 秒）、7 个超时，Funnel 中转在东京（103.84.155.x）；WorkBuddy（kanshan-igloo，北京腾讯云 120.53.x）0.2–1.3 秒、几乎全通。知乎服务器转存图片也取不到 ts.net 和 raw.githubusercontent（取得到 baidu、apple）。→ **正式链接应该换回 WorkBuddy**：部署目录 `D:/hks_deploy`（server/app、static、media 小版视频、data/live.db=prod.db 备份、runtime.env、.env；部署前要用最新代码重建这个目录、把 runtime.env / .env 的回调改成 WorkBuddy 地址、知乎提交页回调也改回去）。这台电脑的 WorkBuddy 要 computer-use 权限，12-06 申请被拒（用户不在），等用户点允许。已做的缓解：文本类开 gzip（`_TextGZip`，JS 765KB→258KB）。
+- **用自己的钥匙**（`userkeys.py`、`web/src/Keys.tsx`、设置第 6 页「钥匙」）：中间件按 Cookie 把这个人的 key 放进 `userkeys.CURRENT`，`llm.chat_json_ex` / `zhihu._secret()` 优先用；保存前 `test_llm` 只用他自己的 key 真连一次（别让服务器备用顶上，以前因此把错 key 当成通了）；图书馆（项目知识库）一律用服务器 key。坑：设置页原来就有 `.st-keys`（左下角按键提示，绝对定位），新页面用了同名类被带跑 → 改成 `.st-mykeys`。
+- **评论原文进信箱真账号测通**：Mizu 号发了想法 <https://www.zhihu.com/pin/2112954585463759456>（文章草稿第 1 条，用户同意）+ 一条评论，同步后信箱多了"知乎上的人 · 评论了你的想法"。
+- **提交页**：图标已传（知乎图床 v2-494766474c64b69bb3e5d971b26e900b，表单里还没保存）；封面没传上去——内置浏览器不能选本地文件，知乎页面 CSP 不让脚本取外部图、iframe 也拦，手抄 base64 会抄错。要么用户拖进去，要么 WorkBuddy 上线后试知乎转存。
+
+- **（12-06 凌晨，再续）**：GitHub 公开仓库 <https://github.com/macauleehoukun-collab/kanshan-cant-talk>（`gh` 已登录这个号；仓库从 `pack_src.py` 的干净包建，`D:/hks_repo/clean/kanshan`，那个目录的 git 要临时 `safe.directory`）。视频页 `/video/`（`server/media/`，不进源码包）。知乎提交表单已存：GitHub、视频、计划书正文（**坑**：表单的正文框是 Draft.js，用合成 paste 能填，但清空后马上点保存会存成空——要粘贴后用真实按键改一下、等几秒再保存，保存后用 `/api/v4/brand_influence/api/hackathon/projects/60140` 核对 `project_detail`）。还差封面 / ICON 上传 + 发布（用户本人）。
+- **看山们的图书馆**（`kbook.py`）：teachers.find 找到出处后把节选收进项目的知乎知识库（默认知识库 `7710780312939310016`，Mizu 账号），借书条先检索它（自己的文档按文档名认课、引文用 `kb_docs.text`），本子"教过我的人"显示篇数。已收 10 篇；新上传的文档要过几分钟才能被检索到。
+- **收藏夹书架真账号测过**：在 Mizu 号建了公开收藏夹「看山的书架」，收了 2 篇（企鹅的脚、雪为什么是白的），同步后书架读到。本子"教过我的人"入口改成本子空着也显示。
+- **评论原文进信箱还没实测**：Access Secret 就是 Mizu 号（关注列表一致），但这个号没有帖子；要发一条想法再评论才能测——等用户同意发什么。
 
 - **（12-06 凌晨，续）声音**：以前只有 12 个 Kenney 界面提示音、没有音乐。改成 ElevenLabs 生成（`server/tools/gen_audio.py`，key 在 `.env` 的 `ELEVENLABS_API_KEY`，只读不写进代码）：6 首配乐 `web/public/music/{sea,igloo,expedition,cave,fogsea,street}.mp3`（90 秒，尾 3 秒和头 3 秒交叉做成无缝循环），16 个音效（原 12 个换掉 + page / mail / splash / chirp）。`music.ts`：主界面放 sea，进哪块放哪块，交叉淡入淡出，第一次点击后才出声，跟设置里"声音"开关走，切后台就停。旧音效备份在 `web/public/sfx_kenney/`。音效峰值统一 -4 dB（短音效 loudnorm 不准会顶到 0 dB）。
 - **（12-06 凌晨，续）帧率**（`promo/perf.mjs`：真 Chrome 有界面 + 手机 390×844 CPU 降速 4 倍）：
