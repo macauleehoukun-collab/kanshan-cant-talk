@@ -189,9 +189,9 @@ export function MemePeek({ cx, cy, r, visit, onOpen }: { cx: number; cy: number;
             onOpen();
           }}
           aria-label={`${visit.name} 在窗外，想问你一个热梗`}
-          initial={{ x: r * 0.7, rotate: 18 }}
-          animate={{ x: 0, rotate: [-8, -3, -8] }}
-          transition={{ x: { ...spring.swing, delay: 1.2 }, rotate: { duration: 2.6, repeat: Infinity, ease: "easeInOut" } }}
+          initial={{ x: r * 0.7 }}
+          animate={{ x: 0 }}
+          transition={{ ...spring.swing, delay: 1.2 }}
         >
           <img src={visit.peek} alt="" draggable={false} />
         </motion.button>

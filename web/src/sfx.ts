@@ -1,8 +1,9 @@
 import { Howl, Howler } from "howler";
 
 /**
- * 音效：12-06 起用 ElevenLabs 生成的北极主题音效（server/tools/gen_audio.py），用 howler.js（MIT）播放。
- * 以前的 Kenney "Interface Sounds"（CC0）备份在 public/sfx_kenney/。
+ * 音效：Kenney "Interface Sounds"（CC0），用 howler.js（MIT）播放。12-06 试过 ElevenLabs 生成的一套（备份在 public/sfx_elevenlabs/），
+ * 用户觉得主界面滑动、点击的声音别扭，回退成 Kenney；page / mail / chirp 借 select / chime / tap，splash（冰钓落水）留 ElevenLabs 的。
+ * 原版 Kenney 备份在 public/sfx_kenney/。
  * 开关记在浏览器里（只是这台设备的偏好），默认开。
  */
 const NAMES = ["tap", "select", "open", "close", "freeze", "chime", "bear", "right", "wrong", "clear", "unlock", "drop", "page", "mail", "splash", "chirp"] as const;

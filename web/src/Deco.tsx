@@ -63,14 +63,11 @@ export function Sticker({
       transition={{ ...spring.pop, delay: show ? delay : 0 }}
       aria-hidden
     >
-      <motion.div
-        animate={{ y: [0, -5, 0] }}
-        transition={{ duration: 2.6 + delay * 3, repeat: Infinity, ease: "easeInOut" }}
-      >
+      <div className="sticker-bob" style={{ animationDuration: `${2.6 + delay * 3}s` }}>
         <div ref={scope} className="sticker-art">
           <StickerArt kind={kind} />
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

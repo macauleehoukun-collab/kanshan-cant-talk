@@ -614,8 +614,8 @@ export default function MainMenu({
                 <motion.span
                   className="mm-badge guide"
                   initial={{ scale: 0, rotate: -20 }}
-                  animate={{ scale: [1, 1.12, 1], rotate: 8 }}
-                  transition={{ scale: { repeat: Infinity, duration: 1.4 }, rotate: spring.pop }}
+                  animate={{ scale: 1, rotate: 8 }}
+                  transition={spring.pop}
                 >
                   先回家看看
                 </motion.span>

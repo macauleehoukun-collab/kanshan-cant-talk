@@ -4,7 +4,8 @@
 
 知乎黑客松 S3 参赛作品 · 赛道：**AI × 陪伴与交互**
 
-- **体验**：https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ （链接后面加 `&judge=1`，有 3 分钟评委导览）
+- **体验**：https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ 
+- **评委通道**（养大了的看山 + 3 分钟导览）：https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ&judge=1
 - **视频**：https://kanshan-igloo-67932.app.workbuddy.host/video/?sharecode=47GJFLRVSQ （宣传片 93 秒 + 全功能演示 12 分 38 秒）
 - **产品说明计划书**：[`docs/submit/产品说明计划书.md`](docs/submit/产品说明计划书.md)
 

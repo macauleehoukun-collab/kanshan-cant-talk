@@ -602,3 +602,14 @@
 - 知乎提交表单的正文框：合成 paste 后真按键改一下再保存，**有时还是存成空**。保存后一定用 `/api/v4/brand_influence/api/hackathon/projects/60140` 看 `data.project.project_detail` 的长度，空了就重来（第二次一般就好）。内置浏览器里真按 ctrl+v 拿不到系统剪贴板，别指望它。
 - 换了正式站以后，旧站一定要做 302 转到新站：旧链接已经发出去了（文章、想法、群里），从旧站登录会拿旧回调去知乎 → "invalid redirect"。
 - 知乎提交页传封面的办法（内置浏览器选不了本地文件）：页面里 `fetch` 我们 WorkBuddy 站上的 `/video/cover.jpg?sharecode=…`（这个能取到）→ `new File([blob])` → `DataTransfer` 塞进第 3 个 `input[type=file]`（accept 是 png/jpeg 的那个封面框）→ 派发 change，它自己传到 zhimg；再点保存。
+
+## 2026-12-06：手机卡（用户在知乎 App 里打开）——查法和结论
+- **先量再改**：`promo/perf.mjs <BASE> phone`（帧率）、`promo/prof.mjs`（每段的 CDP Performance 指标：TaskDuration / RecalcStyleCount / LayoutCount + JS 热点）、`promo/prof2.mjs`（冰屋静置：正常 / lite / 全部动画暂停 三档对比）、`promo/prof3b.mjs`（全停后一组一组放开，看谁单独就能触发每帧重算样式）。都是 390×844 + CPU 降速 4 倍。
+- **头号原因**：主界面静置时每帧一次样式重算（4 秒 256 次、1.1 秒 CPU），主线程 4 秒里忙 3.6 秒。来源：
+  1. Motion 的 `repeat: Infinity` 动**单独变换**（y / rotate / scale）——每帧 JS 写 style。信箱冒头的信、Archie 探头、日历纸页、冰钓涟漪、贴纸上下浮、对话"下一句"箭头、打字点点、主界面徽章，全改成 CSS 关键帧，只动 `translate` / `rotate` / `scale` / `opacity` 这几个单独属性（不和 Motion 写的 transform 打架）。
+  2. **关键帧里有 `var()` 的 CSS 动画上不了合成器**（雪 `var(--fall)`、雨、我自己写的 `var(--bob)`）。雪改成"每片是一根和落差一样高的透明条，雪点画在 ::before"，关键帧只写 `translateY(100%)`。
+  3. 主界面盖着冰屋时，冰屋里的雪 / 极光 / 蒸汽还在跑 → `.app.on-menu:not(:has(.mm.portal)) .scene *` 暂停；不下雪时雪层 `display:none`（以前只是透明度 0）。
+  4. 外层有 `filter: drop-shadow`、里面的东西在动 → 投影每帧重画。投影挪到动的那层里。
+- **只要还有一个跑在主线程的循环动画，就是每帧重算一次**（数量不降，只是每次便宜点）。所以省电模式（`web/src/lite.ts`，`<html class="lite">`）里冰屋的装饰循环直接全停 / 藏：冰屋 50 → 111 fps，主线程 3.2 s → 1.2 s / 4 s。
+- 省电模式什么时候开：UA 含 ZhihuHybrid / osee2unified / MicroMessenger / QQ/ / Weibo / DingTalk / `; wv)`；iPhone 上 UA 没有 `Safari/`（App 内置浏览器）；触屏且 CPU ≤ 4 核或内存 ≤ 3GB；其它设备开场后量 2.5 秒中位帧间隔 > 24ms。`?lite=1 / ?lite=0` 强制。
+- 结果（CPU 降速 4 倍）：主界面静置 67 → 91 fps（掉帧 93 → 21 / 4 秒）。

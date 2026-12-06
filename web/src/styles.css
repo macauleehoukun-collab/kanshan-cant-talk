@@ -289,16 +289,20 @@ button { -webkit-tap-highlight-color: transparent; }
 .sun { top: 0; background: radial-gradient(circle, #fffbe8 0 34%, #ffc98f 56%, rgba(255, 201, 143, 0) 72%); filter: drop-shadow(0 0 10px rgba(255, 200, 140, 0.8)); }
 .moon { bottom: 0; background: radial-gradient(circle at 40% 40%, #fbfcff 0 38%, #dbe6fa 54%, rgba(219, 230, 250, 0) 68%); }
 .snow { position: absolute; inset: 0; pointer-events: none; }
+/* 每片雪是一根和"落多远"一样高的透明条，雪点画在顶上：关键帧里只写 translateY(100%)，不引用变量——
+   关键帧里有 var() 的动画上不了合成器，每帧都要主线程重算样式（12-06 手机卡）。左右飘三种，按序号轮着用 */
 .snow i {
-  position: absolute; top: -6%; left: var(--x);
-  width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: 0.85;
-  animation: fall var(--d) linear var(--delay) infinite;
+  position: absolute; top: -6%; left: var(--x); width: var(--s); height: var(--fall);
+  animation: fall-a var(--d) linear var(--delay) infinite;
 }
-@keyframes fall {
-  0% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(var(--drift), calc(var(--fall) / 2), 0); }
-  100% { transform: translate3d(0, var(--fall), 0); }
-}
+.snow i::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; background: #fff; opacity: 0.85; }
+.snow i:nth-child(3n + 1) { animation-name: fall-b; }
+.snow i:nth-child(3n + 2) { animation-name: fall-c; }
+@keyframes fall-a { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-4px, 50%, 0); } 100% { transform: translate3d(0, 100%, 0); } }
+@keyframes fall-b { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(5px, 50%, 0); } 100% { transform: translate3d(0, 100%, 0); } }
+@keyframes fall-c { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(1px, 50%, 0); } 100% { transform: translate3d(0, 100%, 0); } }
+/* 不下雪的时候整层不跑 */
+.snow.off { display: none; }
 
 /* ---------- 窗外你那里的天（weather.ts；全部是代码画的，跟着天色一起） ---------- */
 .wx-overcast { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #7d8aa3, #a9b4c6 60%, #c8d0dc); mix-blend-mode: multiply; }
@@ -320,14 +324,15 @@ button { -webkit-tap-highlight-color: transparent; }
 @keyframes wx-fog { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
 .wx-rain { position: absolute; inset: 0; pointer-events: none; transform: skewX(-12deg); }
 .wx-rain i {
-  position: absolute; top: -12%; left: var(--x); width: 2px; height: var(--h); border-radius: 1px;
-  background: linear-gradient(180deg, rgba(220, 235, 255, 0), rgba(220, 235, 255, 0.9));
+  position: absolute; top: -12%; left: var(--x); width: 2px; height: var(--fall);
   animation: wx-drop var(--d) linear var(--delay) infinite;
 }
-.wx-rain.fine i { height: 7px; width: 1px; opacity: 0.7; animation-duration: calc(var(--d) * 1.8); }
+.wx-rain i::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: var(--h); border-radius: 1px; background: linear-gradient(180deg, rgba(220, 235, 255, 0), rgba(220, 235, 255, 0.9)); }
+.wx-rain.fine i { width: 1px; opacity: 0.7; animation-duration: calc(var(--d) * 1.8); }
+.wx-rain.fine i::before { height: 7px; }
 .wx-rain.fine i:nth-child(2n) { display: none; }
 .wx-rain.hard i { width: 2px; animation-duration: calc(var(--d) * 0.75); }
-@keyframes wx-drop { to { transform: translate3d(0, var(--fall), 0); } }
+@keyframes wx-drop { to { transform: translate3d(0, 100%, 0); } }
 .wx-flash { position: absolute; inset: 0; pointer-events: none; background: #eef4ff; mix-blend-mode: screen; animation: wx-flash 7s linear infinite; }
 @keyframes wx-flash { 0%, 61%, 63.5%, 65%, 100% { opacity: 0; } 62%, 64% { opacity: 0.85; } }
 /* 窗户整块能点：平时看不出是按钮，移上去墙上的窗口亮一圈 + 出小标签 */
@@ -1172,3 +1177,67 @@ html:has(:is(.tcs, .ct, .fs, .lg, .mu, .rp, .soup, .mystery:not(.fg-node), .pape
 .tired-go, .tired-no { padding: 6px 14px; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 900; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
 .tired-go { color: var(--zh-blue-deep); background: #fff; }
 .tired-no { color: #fff; background: rgba(255, 255, 255, 0.16); }
+
+/* ---------- 一直循环的小动作（12-06 手机卡）----------
+   以前用 Motion 的 repeat: Infinity 动 y / rotate / scale：那是每帧 JS 改 style，整页每帧重算一次样式，主界面静置时主线程都占满了。
+   现在交给 CSS，只动 translate / rotate / scale / opacity 这几个单独属性：走合成器、不占主线程，也不和 Motion 写的 transform 打架。 */
+@keyframes loop-bob5 { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes loop-bob6 { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes loop-bob3 { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+@keyframes loop-dip3 { 0%, 100% { translate: 0 0; } 50% { translate: 0 3px; } }
+@keyframes loop-sway-cal { 0%, 100% { rotate: 8deg; } 50% { rotate: 4deg; } }
+@keyframes loop-sway-fox { 0%, 100% { rotate: -8deg; } 50% { rotate: -3deg; } }
+@keyframes loop-sway-prop { 0%, 100% { rotate: -8deg; } 50% { rotate: 6deg; } }
+@keyframes loop-ripple { 0% { scale: 0.3; opacity: 0.8; } 100% { scale: 1.25; opacity: 0; } }
+@keyframes loop-pulse { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
+@keyframes loop-wiggle { 0% { rotate: 0deg; } 5% { rotate: -6deg; } 10% { rotate: 5deg; } 15% { rotate: -3deg; } 20%, 100% { rotate: 0deg; } }
+@keyframes loop-wiggle-s { 0% { rotate: 0deg; } 6% { rotate: -4deg; } 12% { rotate: 3deg; } 18% { rotate: -1.5deg; } 23%, 100% { rotate: 0deg; } }
+.cal-prop-page { animation: loop-sway-cal 3s ease-in-out infinite; }
+.cal-prop-ribbon { animation: loop-wiggle 5s 1.6s infinite; }
+.cal-ribbon.fresh { animation: loop-wiggle-s 3.9s 1.3s infinite; }
+.sticker-bob { animation: loop-bob5 2.6s ease-in-out infinite; }
+/* 投影放到动的那层里面：投影在外层的话，里面一动整块投影每帧都要重画 */
+.sticker { filter: none; }
+.sticker-art { filter: drop-shadow(0 5px 8px rgba(9, 64, 142, 0.28)); }
+.bk-ripples i { animation: loop-ripple 2.2s ease-out infinite; opacity: 0; }
+.bk-ripples i + i { animation-delay: 1.1s; }
+.mb-peek { animation: loop-bob5 1.6s ease-in-out infinite; }
+.mm-peek-fox { animation: loop-sway-fox 2.6s ease-in-out infinite; }
+.ks-prop.bob { animation: loop-bob6 1.6s ease-in-out infinite, loop-sway-prop 2.2s ease-in-out infinite; }
+.dlg-next { animation: loop-dip3 0.9s ease-in-out infinite; }
+.btn-dots i { animation: loop-bob3 0.8s ease-in-out infinite; }
+.mm-badge.guide { animation: loop-pulse 1.4s ease-in-out infinite; }
+
+/* 主界面盖着冰屋的时候，冰屋里的雪、极光、蒸汽这些都停下（看不见还在跑，白占手机的 GPU 和主线程）；冰洞转场时照常动 */
+.app.on-menu:not(:has(.mm.portal)) .scene *,
+.app.on-menu:not(:has(.mm.portal)) .scene *::before,
+.app.on-menu:not(:has(.mm.portal)) .scene *::after { animation-play-state: paused !important; }
+
+/* ---------- 省电模式（lite.ts：知乎 App / 微信里、弱机、实测掉帧时 <html class="lite">）----------
+   纯装饰的循环停掉或减量，贵的投影去掉；看山自己的动作、转场、点了有反应的东西都照常。 */
+.lite .mm-bubbles b:nth-child(n + 5) { display: none; }
+.lite :is(.mm-orbit, .stars, .aurora, .sp-steam i, .st-aurora, .nd-aurora, .soup-aurora, .sticker-bob, .cal-prop-page, .cal-prop-ribbon) { animation: none !important; }
+.lite :is(.sticker-art, .ks-prop, .mm-peek-fox img, .cal-prop-ribbon) { filter: none !important; }
+/* 省电模式：窗外的雪 / 雨只留一点 */
+.lite .snow i:nth-child(n + 7), .lite .wx-rain i:nth-child(n + 9) { display: none; }
+/* 省电模式下冰屋里纯装饰的循环全部停（实测：冰屋里只要还有一个这种循环在跑，主线程就每帧重算一次样式）。
+   看山本人、说话、点了有反应的东西照常；雪、雨、蒸汽这些停了会定格得很怪，直接藏起来 */
+.lite .scene :is(.snow, .wx-rain, .sp-steam, .bk-ripples) { display: none !important; }
+.lite .scene :is(.stars, .aurora, .cal-prop-page, .cal-prop-ribbon, .mb-peek, .mm-peek-fox, .ct-flag img, .mu-hatch img, .paper-prop img, .sticker-bob, .ks-prop, .thought) { animation: none !important; }
+.lite .hud .sticker-bob { animation: none !important; }
+
+/* 信箱：信多了改成一排能左右滑的（12-06），滑到中间的那封放大、摆正，就是选中的 */
+.mv-fan.strip {
+  justify-content: flex-start; align-items: center; gap: 14px; overflow-x: auto; overflow-y: hidden;
+  padding: 30px max(16px, calc(50% - 105px)); scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x;
+}
+.mv-fan.strip::-webkit-scrollbar { display: none; }
+.mv-fan.strip .envelope { position: relative; flex: none; scroll-snap-align: center; }
+@media (max-width: 640px) { .mv-fan.strip { padding-inline: max(16px, calc(50% - 80px)); } }
+.mv-nav { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; color: #fff; }
+.mv-nav-n { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; }
+.mv-nav-n b { font-size: 18px; font-weight: 900; color: var(--zh-orange); }
+.mv-nav-b { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; cursor: pointer; color: #0b1254; background: #fff; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.mv-nav-b:disabled { opacity: 0.35; cursor: default; }
+@media (hover: none) { .mv-nav-b { display: none; } }

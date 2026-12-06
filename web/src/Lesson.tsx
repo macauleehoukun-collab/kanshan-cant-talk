@@ -45,14 +45,8 @@ export function LessonProp({
       <img src="/scene/fishbucket.webp" className="bk-body" alt="" draggable={false} />
       {waiting && (
         <span className="bk-ripples" aria-hidden>
-          {[0, 1].map((i) => (
-            <motion.i
-              key={i}
-              initial={{ scale: 0.3, opacity: 0.8 }}
-              animate={{ scale: 1.25, opacity: 0 }}
-              transition={{ duration: 2.2, delay: i * 1.1, repeat: Infinity, ease: "easeOut" }}
-            />
-          ))}
+          <i />
+          <i />
         </span>
       )}
       <span className="bk-tag slant">{tag}</span>

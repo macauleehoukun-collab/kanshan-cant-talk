@@ -104,10 +104,10 @@ export function CalendarProp({
             key="night"
             className="cal-prop-page"
             aria-hidden
-            initial={{ y: -16, rotate: 0, opacity: 0 }}
-            animate={{ y: 0, rotate: [8, 4, 8], opacity: 1 }}
+            initial={{ y: -16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
             exit={{ y: -16, opacity: 0 }}
-            transition={{ y: { ...spring.pop, delay: 1 }, opacity: { delay: 1 }, rotate: { duration: 3, repeat: Infinity, ease: "easeInOut" } }}
+            transition={{ y: { ...spring.pop, delay: 1 }, opacity: { delay: 1 } }}
           />
         )}
       </AnimatePresence>
@@ -118,9 +118,9 @@ export function CalendarProp({
             className="cal-prop-ribbon"
             aria-hidden
             initial={{ scaleY: 0 }}
-            animate={{ scaleY: 1, rotate: [0, -6, 5, -3, 0] }}
+            animate={{ scaleY: 1 }}
             exit={{ scaleY: 0 }}
-            transition={{ scaleY: { ...spring.pop, delay: 1 }, rotate: { duration: 1, delay: 1.6, repeat: Infinity, repeatDelay: 4 } }}
+            transition={{ scaleY: { ...spring.pop, delay: 1 } }}
           />
         )}
       </AnimatePresence>
@@ -170,9 +170,9 @@ function ReportRibbon({ list, onOpen }: { list: NonNullable<Diary["reports"]>; o
         className={`cal-ribbon${fresh ? " fresh" : ""}`}
         onClick={(e) => onOpen(latest.n, e.currentTarget.getBoundingClientRect())}
         initial={{ x: -40, opacity: 0 }}
-        animate={fresh ? { x: 0, opacity: 1, rotate: [0, -4, 3, -1.5, 0] } : { x: 0, opacity: 1 }}
+        animate={{ x: 0, opacity: 1 }}
         whileHover={{ y: -3 }}
-        transition={fresh ? { x: { ...spring.pop, delay: 0.6 }, opacity: { delay: 0.6 }, rotate: { duration: 0.9, delay: 1.3, repeat: Infinity, repeatDelay: 3 } } : { ...spring.pop, delay: 0.6 }}
+        transition={{ ...spring.pop, delay: 0.6 }}
         aria-label={`成长报告 第 ${latest.n} 期${fresh ? "（新）" : ""}`}
       >
         {fresh && <em>新</em>}

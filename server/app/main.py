@@ -1225,6 +1225,16 @@ async def put_keys(kid: int, request: Request, body: dict):
     return {**userkeys.view(sess.user_id), "checked": checked}
 
 
+@app.post("/api/kanshan/{kid}/keys/models")
+async def keys_models(kid: int, body: dict):
+    """贴上 key 就拉这家能用的模型；key 只用这一次，不存"""
+    try:
+        return await userkeys.list_models(str(body.get("provider") or ""), str(body.get("key") or "").strip(),
+                                          str(body.get("base") or "").strip())
+    except ValueError as e:
+        raise HTTPException(409, str(e)) from None
+
+
 @app.delete("/api/kanshan/{kid}/keys")
 def delete_keys(kid: int, request: Request, what: str = "all"):
     sess = _session(request)

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Guide } from "./Guide";
 import Loader from "./Loader";
 import { FindBox, hits } from "./Find";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { api, type AskDraft, type AskSimilar, type Letter, type Mail } from "./api";
 import { ease, lerp, popIn, spring } from "./motion";
 import { speak } from "./speak";
@@ -56,9 +56,9 @@ export function MailboxProp({
             key="peek"
             className="mb-peek"
             initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: [0, -5, 0] }}
+            animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12, transition: { duration: 0.2 } }}
-            transition={{ opacity: { duration: 0.3 }, y: { duration: 1.6, repeat: Infinity, ease: "easeInOut" } }}
+            transition={{ duration: 0.3 }}
           />
         )}
       </AnimatePresence>
@@ -193,6 +193,52 @@ ${d.detail.trim()}` : t).catch(() => {});
   const letters = mail.letters.filter((l) => hits(q, l.sender, l.sender_note, l.title, l.body));
   const n = letters.length;
   const spread = Math.min(9, 40 / Math.max(1, n)); // 每张牌转多少度
+  // 信多了（电脑 > 5 封、手机 > 3 封）：扇形叠在一起点不到，改成一排能左右滑的，滑到中间的那封就是选中的（用户 12-06）
+  const narrow = typeof window !== "undefined" && window.innerWidth < 640;
+  const strip = n > (narrow ? 3 : 5);
+  const fan = useRef<HTMLDivElement>(null);
+  const [cur, setCur] = useState(0);
+  const tick = useRef(0);
+  function onStripScroll() {
+    cancelAnimationFrame(tick.current);
+    tick.current = requestAnimationFrame(() => {
+      const el = fan.current;
+      if (!el) return;
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      let best = 0;
+      let bestD = Infinity;
+      el.querySelectorAll<HTMLElement>(".envelope").forEach((e, i) => {
+        const d = Math.abs(e.offsetLeft + e.offsetWidth / 2 - mid);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      setCur(best);
+    });
+  }
+  function nudge(dir: number) {
+    const el = fan.current;
+    const env = el?.querySelector<HTMLElement>(".envelope");
+    if (el && env) el.scrollBy({ left: dir * (env.offsetWidth + 14), behavior: "smooth" });
+  }
+  useEffect(() => {
+    // 电脑上用滚轮也能左右翻
+    const el = fan.current;
+    if (!el || !strip) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [strip]);
+  useEffect(() => {
+    setCur(0);
+    if (fan.current) fan.current.scrollLeft = 0;
+  }, [q]);
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -263,24 +309,42 @@ ${d.detail.trim()}` : t).catch(() => {});
       )}
 
       {/* 扇形摊开的信 */}
-      <div className="mv-fan">
+      {strip && !open && (
+        <div className="mv-nav" aria-hidden>
+          <button type="button" className="mv-nav-b" onClick={() => nudge(-1)} disabled={cur === 0} tabIndex={-1}>
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+          <span className="mv-nav-n">
+            <b>{cur + 1}</b> / {n} · 左右滑
+          </span>
+          <button type="button" className="mv-nav-b" onClick={() => nudge(1)} disabled={cur >= n - 1} tabIndex={-1}>
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        </div>
+      )}
+      <div ref={fan} className={`mv-fan${strip ? " strip" : ""}`} onScroll={strip ? onStripScroll : undefined}>
         {n === 0 && <p className="mv-empty">{q.trim() ? `没找到"${q.trim()}"。` : "信箱是空的。"}</p>}
         {letters.map((l, i) => {
           const mid = (n - 1) / 2;
           const k = i - mid;
           const hidden = open?.id === l.id;
+          const on = strip && i === cur;
           return (
             <motion.button
               key={l.id}
               type="button"
               layoutId={`letter-${l.id}`}
-              className={`envelope ${l.kind}${l.read_at ? "" : " unread"}`}
-              style={{ zIndex: 10 + i, visibility: hidden ? "hidden" : "visible" }}
+              className={`envelope ${l.kind}${l.read_at ? "" : " unread"}${on ? " cur" : ""}`}
+              style={{ zIndex: strip ? (on ? 30 : 10) : 10 + i, visibility: hidden ? "hidden" : "visible" }}
               initial={{ opacity: 0, y: 120, rotate: 0 }}
-              animate={{ opacity: 1, y: Math.abs(k) * Math.abs(k) * 6, rotate: k * spread, x: k * Math.min(130, 520 / Math.max(1, n)) }}
+              animate={
+                strip
+                  ? { opacity: 1, y: on ? -6 : 8, rotate: on ? 0 : i % 2 ? 2.5 : -2.5, x: 0, scale: on ? 1.06 : 0.94 }
+                  : { opacity: 1, y: Math.abs(k) * Math.abs(k) * 6, rotate: k * spread, x: k * Math.min(130, 520 / Math.max(1, n)) }
+              }
               exit={{ opacity: 0, y: 140, transition: { duration: 0.2, ease: ease.in } }}
-              transition={{ ...spring.swing, delay: 0.12 + i * 0.05 }}
-              whileHover={{ y: -26, rotate: 0, scale: 1.06, zIndex: 50, transition: spring.snappy }}
+              transition={{ ...spring.swing, delay: strip ? Math.min(i, 6) * 0.04 : 0.12 + i * 0.05 }}
+              whileHover={strip ? { y: -10, transition: spring.snappy } : { y: -26, rotate: 0, scale: 1.06, zIndex: 50, transition: spring.snappy }}
               onClick={() => {
                 setOpen(l);
                 play("mail");

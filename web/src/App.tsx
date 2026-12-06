@@ -1341,15 +1341,15 @@ export default function App() {
                   {caught?.lesson && caught.kind === "lesson" && ITEMS.find((i) => i.lesson === caught.lesson) && (
                     <motion.img
                       key="ks-prop"
-                      className="ks-prop"
+                      className="ks-prop bob"
                       src={`/scene/items/${ITEMS.find((i) => i.lesson === caught.lesson)!.file}.webp`}
                       alt=""
                       draggable={false}
                       style={{ width: g.ksBase * 0.34 }}
-                      initial={{ opacity: 0, y: 12, rotate: -12, scale: 0.8 }}
-                      animate={{ opacity: 1, y: [0, -6, 0], rotate: [-8, 6, -8], scale: 1 }}
+                      initial={{ opacity: 0, y: 12, scale: 0.8 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -40, x: -60, scale: 0.6, rotate: 20, transition: { duration: 0.45, ease: ease.in } }}
-                      transition={{ opacity: { duration: 0.3 }, scale: spring.pop, y: { duration: 1.6, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 2.2, repeat: Infinity, ease: "easeInOut" } }}
+                      transition={{ opacity: { duration: 0.3 }, scale: spring.pop, y: spring.pop }}
                     />
                   )}
                 </AnimatePresence>
@@ -1564,9 +1564,9 @@ export default function App() {
                             key={`next-${turn?.id}`}
                             className="dlg-next"
                             initial={{ opacity: 0, scale: 0 }}
-                            animate={{ opacity: 1, scale: 1, y: [0, 3, 0] }}
+                            animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0 }}
-                            transition={{ ...spring.pop, y: { duration: 0.9, repeat: Infinity, ease: "easeInOut" } }}
+                            transition={spring.pop}
                             aria-hidden
                           />
                         )}
@@ -1721,11 +1721,7 @@ export default function App() {
                         transition={lerp(0.3)}
                       >
                         {[0, 1, 2].map((i) => (
-                          <motion.i
-                            key={i}
-                            animate={{ y: [0, -3, 0] }}
-                            transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.13, ease: "easeInOut" }}
-                          />
+                          <i key={i} style={{ animationDelay: `${i * 0.13}s` }} />
                         ))}
                       </motion.span>
                     ) : (

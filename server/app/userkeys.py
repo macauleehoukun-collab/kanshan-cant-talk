@@ -137,3 +137,82 @@ async def test_zhihu(secret: str) -> dict:
         raise ValueError("知乎说这个 Access Secret 不对（或者过期了）。")
     items = d.get("Data") or []
     return {"apis": len(items), "hot_left": next((x.get("RemainingQuota") for x in items if x.get("APIID") == "hot_list"), None)}
+
+
+# ---------- 拉取这家能用的模型（12-06）：贴上 key 就自动拉，不用自己记模型名 ----------
+# 拉不到（有的家没有 /models，或者 key 还没开通）就给一份常用的，标出免费的。key 只用这一次，不存。
+COMMON: dict[str, list[tuple[str, str]]] = {
+    "deepseek": [("deepseek-chat", "推荐"), ("deepseek-reasoner", "会先想再答，慢一些")],
+    "glm": [("glm-4-flash", "免费"), ("glm-4-flash-250414", "免费"), ("glm-4-air", ""), ("glm-4-plus", "")],
+    "qwen": [("qwen-plus", "推荐"), ("qwen-turbo", "便宜"), ("qwen-max", "")],
+    "kimi": [("moonshot-v1-8k", "推荐"), ("moonshot-v1-32k", ""), ("kimi-latest", "")],
+    "siliconflow": [("Qwen/Qwen2.5-7B-Instruct", "免费"), ("THUDM/glm-4-9b-chat", "免费"), ("deepseek-ai/DeepSeek-V3", "")],
+    "openrouter": [("deepseek/deepseek-chat-v3-0324:free", "免费"), ("openai/gpt-4o-mini", ""), ("deepseek/deepseek-chat", "")],
+    "anthropic": [("claude-sonnet-5-5", "推荐"), ("claude-haiku-5-5", "便宜"), ("claude-opus-5-5", "")],
+    "custom": [],
+}
+_NOT_CHAT = ("embed", "rerank", "tts", "whisper", "audio", "image", "vision-only", "dall", "speech", "moderation",
+             "transcri", "realtime", "-vl", "ocr", "cogview", "cogvideo", "kolors", "flux", "stable-diffusion", "bge-")
+
+
+def _safe_base(base: str) -> str:
+    """自定义接口地址：只许 https 公网地址（别让服务器替人去敲内网）"""
+    import ipaddress
+    import socket
+    from urllib.parse import urlsplit
+
+    u = urlsplit(base)
+    if u.scheme != "https" or not u.hostname:
+        raise ValueError("接口地址要 https:// 开头。")
+    try:
+        for info in socket.getaddrinfo(u.hostname, 443):
+            ip = ipaddress.ip_address(info[4][0])
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                raise ValueError("这个接口地址不行。")
+    except socket.gaierror:
+        raise ValueError("找不到这个接口地址。") from None
+    return base.rstrip("/")
+
+
+async def list_models(provider: str, key: str, base: str = "") -> dict:
+    provider = (provider or "custom").lower()
+    if provider not in PRESETS:
+        raise ValueError("不认识这家模型。")
+    common = [{"id": m, "tag": t} for m, t in COMMON.get(provider, [])]
+    tags = {m["id"]: m["tag"] for m in common}
+    url_base = _safe_base(base) if provider == "custom" else PRESETS[provider][0]
+    if not key or (provider != "anthropic" and not url_base):
+        return {"models": common, "live": False}
+    try:
+        async with httpx.AsyncClient(timeout=15) as cl:
+            if provider == "anthropic":
+                r = await cl.get("https://api.anthropic.com/v1/models", params={"limit": 100},
+                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01"})
+            else:
+                params = {"type": "text", "sub_type": "chat"} if provider == "siliconflow" else None
+                r = await cl.get(f"{url_base}/models", params=params, headers={"Authorization": f"Bearer {key}"})
+    except Exception:  # noqa: BLE001
+        return {"models": common, "live": False, "note": "没连上这家，先给你常用的。"}
+    if r.status_code in (401, 403):
+        raise ValueError("这家说 key 不对（或者没开通）。")
+    try:
+        data = r.json().get("data") or []
+    except ValueError:
+        data = []
+    ids = [str(m.get("id")) for m in data if isinstance(m, dict) and m.get("id")]
+    ids = [i for i in ids if not any(x in i.lower() for x in _NOT_CHAT)]
+    if not ids:
+        return {"models": common, "live": False, "note": "这家没给模型列表，先给你常用的。"}
+
+    def tag(i: str) -> str:
+        if i in tags:
+            return tags[i]
+        return "免费" if i.endswith(":free") else ""
+
+    # 默认那个（文档里的老名字，列表里不一定有，但能用）放回来；常用的、免费的排前面，其余按名字
+    dflt = PRESETS[provider][1]
+    if dflt and dflt not in ids:
+        ids.append(dflt)
+    tags.setdefault(dflt, "推荐") if dflt else None
+    ids = sorted(set(ids), key=lambda i: (i != dflt, i not in tags, tag(i) != "免费", i.lower()))
+    return {"models": [{"id": i, "tag": tag(i)} for i in ids[:300]], "live": True}

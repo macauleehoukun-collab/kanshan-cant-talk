@@ -276,6 +276,13 @@ export default function Scene({
     [],
   );
   const wx = weather.sky;
+  // 雪停的时候先淡出，淡完整层 display:none（不然看不见的雪还在一直跑）
+  const [snowFading, setSnowFading] = useState(false);
+  const prevWx = useRef(wx);
+  useEffect(() => {
+    if (prevWx.current === "snow" && wx !== "snow") setSnowFading(true);
+    prevWx.current = wx;
+  }, [wx]);
   const wet = wx === "rain" || wx === "storm" || wx === "drizzle";
   const overcast = wx === "clear" ? 0 : wx === "fog" ? 0.55 : wx === "storm" ? 0.7 : wx === "rain" ? 0.5 : wx === "drizzle" ? 0.38 : wx === "cloudy" ? 0.12 + 0.3 * Math.min(1, weather.cloud / 100) : 0.15;
   const cloudy = wx !== "clear" && !weather.arctic;
@@ -373,10 +380,11 @@ export default function Scene({
               {wx === "storm" && <motion.div key="flash" className="wx-flash" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
             </AnimatePresence>
             <motion.div
-              className="snow"
+              className={`snow${wx === "snow" || snowFading ? "" : " off"}`}
               style={{ ["--fall" as string]: `${skyR * 2.2}px` }}
               animate={{ opacity: wx === "snow" ? 1 : 0 }}
               transition={{ duration: 1.8 }}
+              onAnimationComplete={() => setSnowFading(false)}
             >
               {flakes.map((f, i) => (
                 <i

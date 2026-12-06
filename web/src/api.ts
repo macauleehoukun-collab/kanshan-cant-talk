@@ -980,6 +980,9 @@ export const api = {
   keys: () => req<KeysView>(`/kanshan/${KID}/keys`),
   keysSave: (body: Record<string, string>) => req<KeysView>(`/kanshan/${KID}/keys`, { method: "PUT", body: JSON.stringify(body) }),
   keysDelete: (what: "llm" | "zhihu" | "all") => req<KeysView>(`/kanshan/${KID}/keys?what=${what}`, { method: "DELETE" }),
+  /** 贴上 key 拉这家能用的模型（key 只用这一次，不存） */
+  keysModels: (body: { provider: string; key: string; base?: string }) =>
+    req<{ models: { id: string; tag: string }[]; live: boolean; note?: string }>(`/kanshan/${KID}/keys/models`, { method: "POST", body: JSON.stringify(body) }),
   handout: (url: string) => req<Handout>(`/kanshan/${KID}/handout?url=${encodeURIComponent(url)}`),
   handoutMake: (url: string) => req<Handout>(`/kanshan/${KID}/handout`, { method: "POST", body: JSON.stringify({ url }) }),
   paper: () => req<PaperIssue>(`/kanshan/${KID}/paper`),

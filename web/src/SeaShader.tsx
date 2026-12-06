@@ -207,13 +207,21 @@ export default function SeaShader({
     // 再看实际帧耗时，连续慢就再降一档（最低 0.35 倍）。电脑：最多 1.5 倍、跟屏幕刷新走。
     const touch = matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 1;
     let scale = touch ? 0.6 : Math.min(1.5, window.devicePixelRatio || 1);
-    const minGap = touch ? 1000 / 30 - 2 : 0;
+    let minGap = touch ? 1000 / 30 - 2 : 0;
+    // 省电模式（知乎 App 里、弱机、实测掉帧）：再低一档，20 帧
+    const goLite = () => {
+      scale = Math.min(scale, 0.4);
+      minGap = 1000 / 20 - 2;
+      if (cv.width) size();
+    };
     function size() {
       cv.width = Math.max(1, Math.round(cv.clientWidth * scale));
       cv.height = Math.max(1, Math.round(cv.clientHeight * scale));
       gl!.viewport(0, 0, cv.width, cv.height);
     }
     size();
+    if (document.documentElement.classList.contains("lite")) goLite();
+    window.addEventListener("ks-lite", goLite);
 
     let raf = 0;
     let lastDraw = 0;
@@ -284,6 +292,7 @@ export default function SeaShader({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener("ks-lite", goLite);
       // 不要 loseContext：React 开发模式会先卸再挂一次，同一个 canvas 拿回来的会是丢失的上下文
       gl.deleteProgram(prog);
       gl.deleteBuffer(buf);
