@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>看山不会说话 · 图标</title>
+<style>
+  :root { --navy: #0b1254; --blue: #1772f6; --cyan: #3fd8ff; --pale: #b8f3ff; --orange: #f77a31; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1024px; height: 1024px; overflow: hidden; background: var(--navy); }
+  .stage {
+    position: relative; width: 1024px; height: 1024px; overflow: hidden;
+    background: linear-gradient(180deg, #3fc8ff 0%, #1d7ff5 38%, #1546d6 70%, var(--navy) 100%);
+  }
+  /* 冰晶切面：不规则六边形 */
+  .gem {
+    position: absolute; left: 92px; top: 92px; width: 840px; height: 840px; background: #fff;
+    clip-path: polygon(24% 2%, 82% 0, 100% 44%, 86% 96%, 20% 100%, 0 52%);
+  }
+  .gem2 {
+    position: absolute; left: 118px; top: 118px; width: 788px; height: 788px;
+    background: linear-gradient(160deg, #c8f4ff 0%, #3fd8ff 55%, #1772f6 100%);
+    clip-path: polygon(25% 3%, 81% 1%, 98% 44%, 85% 95%, 21% 98%, 2% 52%);
+  }
+  .ks { position: absolute; left: 160px; top: 185px; width: 900px; }
+  .tab {
+    position: absolute; left: 70px; bottom: 96px; padding: 10px 34px 14px 26px; background: var(--orange); color: #fff;
+    font-family: "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 92px; line-height: 1;
+    transform: rotate(-8deg); clip-path: polygon(0 8%, 100% 0, 95% 100%, 3% 94%);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="gem"></div>
+  <div class="gem2"></div>
+  <img class="ks" src="ks_head.png" alt="">
+  <div class="tab">教我</div>
+</div>
+</body>
+</html>

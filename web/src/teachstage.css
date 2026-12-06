@@ -1,0 +1,478 @@
+/* ============================================================
+   讲课 · 挑说法卡的整屏构图（Lesson.tsx TeachCards，2026-11-26 晚）
+   用户："太抠了、只是文字、没有不规则排布、没有视觉冲击力、角色图太少"。
+   参考 01_UI动效短片：存档短片（DATA 大字 + 半屏立绘 + No·N 条目一张比一张往右下）、
+   休息短片（REST 拼贴标题 + "还可以学习 4 次"计数气泡）、主界面短片（斜贴大字、焦点反色放大）。
+   尺寸全部跟视口走（vh / vw / clamp），16:9、4:3、21:9、竖屏手机都要排得下。
+   ============================================================ */
+.tc-spacer { height: 0; }
+
+.tcs { --hero-h: min(86vh, 60vw); position: fixed; inset: 0; z-index: 45; overflow: hidden; overflow: clip; color: #fff; }
+.tcs-scrim { position: absolute; inset: 0; background: linear-gradient(160deg, #0e1a6e, #050a2e); }
+
+/* 横穿画面的大斜板 + 一条橙色细斜带 */
+.tcs-slab {
+  position: absolute; left: -15vw; width: 130vw; top: 40vh; height: 30vh; transform-origin: 0 50%; rotate: -11deg;
+  background: #1772f6; box-shadow: 0 -1.2vh 0 #18afff;
+}
+.tcs-stripe { position: absolute; left: -15vw; width: 130vw; top: calc(40vh + 30vh + 3.2vh); height: 1.5vh; transform-origin: 0 50%; rotate: -11deg; background: #f77a31; }
+/* 背景里巨大的描边字 */
+.tcs-ghost {
+  position: absolute; right: -2vw; bottom: -6vh; font-size: min(19vw, 36vh); font-weight: 900; font-style: italic; line-height: 0.9; letter-spacing: -0.03em;
+  color: transparent; -webkit-text-stroke: 2px rgba(232, 246, 255, 0.16); pointer-events: none; user-select: none; white-space: nowrap;
+}
+
+/* 半屏立绘：蓝描边 + 橙色错位投影 = 贴纸感（看山是白的，描边用知乎蓝才分得开） */
+.tcs-hero {
+  position: absolute; z-index: 1; left: 1vw; bottom: -3vh; height: var(--hero-h); width: auto; pointer-events: none; user-select: none;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(3px 0 0 #18afff) drop-shadow(-3px 0 0 #18afff) drop-shadow(0 3px 0 #18afff) drop-shadow(0 -3px 0 #18afff)
+    drop-shadow(1.4vh 1.4vh 0 #f77a31);
+}
+
+/* 左上：巨型拼贴"教他" */
+.tcs-title { position: absolute; z-index: 3; left: 3vw; top: 3vh; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4vh; transform-origin: 0 0; }
+.tcs-title .wm-ransom span { font-size: clamp(44px, min(7.2vw, 12vh), 112px); padding: 0 0.12em; }
+.tcs-title .wm-ransom .r0 { color: #fff; text-shadow: 0.06em 0.06em 0 #f77a31; }
+.tcs-title .wm-ransom .r1 { background: #f77a31; color: #0b1254; }
+.tcs-title em { margin: -0.4vh 0 0 0.6vw; font-size: clamp(13px, 1.5vw, 20px); font-weight: 900; font-style: italic; letter-spacing: 0.2em; color: #18afff; }
+.tcs-count {
+  --slant: 10px; margin-top: 1vh; padding: 0.3vh 22px 0.5vh 16px; font-size: clamp(13px, 1.3vw, 17px); font-weight: 900; color: #0b1254; background: #fff;
+  filter: drop-shadow(4px 4px 0 #f77a31);
+}
+.tcs-count b { font-size: 1.9em; font-style: italic; color: #1772f6; }
+.tcs-count small { font-size: 1em; }
+.tcs-lesson { max-width: 30vw; font-size: clamp(12px, 1.1vw, 15px); font-weight: 800; color: rgba(232, 246, 255, 0.85); }
+
+/* 右边一列：气泡 → 问一句 → 三张大卡 → 按钮 */
+.tcs-side {
+  position: absolute; z-index: 2; top: 4vh; bottom: 3vh; left: max(36vw, calc(var(--hero-h) * 0.66 + 3vw)); width: calc(100vw - max(36vw, calc(var(--hero-h) * 0.66 + 3vw)) - 3vw); max-width: min(1080px, 118vh);
+  display: flex; flex-direction: column; justify-content: center; gap: 1.6vh; overflow-y: auto; overflow-x: hidden; padding: 2vh 3vw 2vh 1vw;
+  scrollbar-width: none;
+}
+.tcs-side::-webkit-scrollbar { display: none; }
+
+/* 他刚说的那句：漫画气泡，尾巴朝左指向立绘 */
+.tcs-bubble {
+  position: relative; z-index: 3; align-self: flex-start; max-width: min(100%, 640px); margin-left: 2vw; padding: 1.6vh 1.6vw 1.8vh;
+  color: #0b1254; background: #fff; filter: drop-shadow(0.8vh 0.8vh 0 #0b1254);
+  clip-path: polygon(0 6%, 96% 0, 100% 88%, 9% 100%, 6% 76%, -3% 66%, 3% 56%);
+  padding-left: 3.4vw;
+}
+.tcs-side .tcs-bubble { order: -1; }
+.tcs-bubble small { display: block; font-size: clamp(11px, 0.9vw, 13px); font-weight: 900; letter-spacing: 0.2em; color: #1772f6; }
+.tcs-bubble p { margin: 0.4vh 0 0; font-size: clamp(17px, min(2vw, 3.4vh), 28px); font-weight: 900; line-height: 1.35; }
+
+.tcs-ask {
+  --slant: 10px; align-self: flex-start; padding: 0.6vh 22px 0.8vh 16px; font-size: clamp(13px, 1.25vw, 17px); font-weight: 900; color: #0b1254; background: #f77a31;
+}
+
+/* 三张大说法卡：一张比一张往右挪、角度各不相同 */
+.tcs-cards { display: flex; flex-direction: column; gap: 3vh; padding: 1.4vh 0 1.4vh; }
+.tcs-card {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: 1.4vw;
+  width: calc(100% - 7vw); margin-left: calc(var(--i, 0) * 3.2vw); min-height: max(64px, 10.5vh);
+  padding: 1.4vh 2.4vw 1.6vh 1.2vw; border: 0; cursor: pointer; text-align: left; font: inherit; color: #fff; background: none;
+}
+.tcs-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: #0b1254;
+  box-shadow: inset 0.6vw 0 0 #18afff;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 2.2vw) 100%, 0 100%);
+  transition: background 0.16s;
+}
+/* 焦点：卡变白，背后一块橙色斜板（在卡之间滑过去） */
+.tcs-hl { position: absolute; z-index: -2; inset: -1.2vh -1.6vw -1.2vh -0.8vw; background: #f77a31; rotate: 2.5deg; clip-path: polygon(2% 0, 100% 6%, 96% 100%, 0 92%); }
+.tcs-card.focus { color: #0b1254; }
+.tcs-card.focus::before { background: #fff; box-shadow: inset 0.6vw 0 0 #f77a31; }
+.tcs-select {
+  --slant: 7px; position: absolute; z-index: 2; right: 4vw; top: -1.6vh; padding: 0.2vh 16px 0.4vh; font-size: clamp(11px, 1vw, 14px); font-style: italic; font-weight: 900;
+  letter-spacing: 0.2em; color: #fff; background: #0b1254;
+}
+.tcs-no { flex: none; display: flex; align-items: baseline; font-size: clamp(34px, min(4.6vw, 8vh), 70px); font-style: italic; font-weight: 900; line-height: 0.9; color: #18afff; }
+.tcs-no small { font-size: 0.3em; letter-spacing: 0.06em; }
+.tcs-card.focus .tcs-no { color: #f77a31; }
+.tcs-text { font-size: clamp(15px, min(1.45vw, 2.6vh), 22px); font-weight: 800; line-height: 1.45; }
+.tcs-card:disabled { cursor: default; }
+.tcs-card.out { color: rgba(232, 246, 255, 0.5); }
+.tcs-card.out::before { background: #3b4470; box-shadow: none; }
+.tcs-card.out .tcs-no { color: rgba(232, 246, 255, 0.35); }
+.tcs-card.out .tcs-text { text-decoration: line-through 2px #f77a31; }
+.tcs-stamp {
+  position: absolute; right: 4vw; bottom: 0.6vh; padding: 0 10px; border: 3px solid #f77a31; font-size: clamp(12px, 1.1vw, 16px); font-style: normal; font-weight: 900;
+  letter-spacing: 0.2em; color: #f77a31; background: rgba(11, 18, 84, 0.7);
+}
+.tcs-card .tc-armed { position: absolute; right: 4vw; bottom: -1.4vh; }
+
+/* 按钮行：提示 / 图书馆 / 用自己的话讲，贴在浅色底上要换深色字 */
+.tcs-side .tc-head { gap: 1vw; }
+.tcs-side .tc-hint, .tcs-side .tc-slip, .tcs-side .tc-lib-err { max-width: 100%; }
+.tcs-side .tc-own { align-self: flex-end; margin-right: 3vw; color: #0b1254; background: #fff; }
+
+.tcs-fold {
+  --slant: 8px; position: absolute; z-index: 4; top: 2vh; right: 2vw; padding: 6px 20px 7px 16px; border: 0; cursor: pointer; font: inherit;
+  font-size: 13px; font-weight: 900; letter-spacing: 0.15em; color: #0b1254; background: #e8f6ff;
+}
+.tcs-fold:hover { background: #f77a31; }
+
+/* 用什么话上这节课：收起按钮左边一条三格斜切开关，选中的那格反成橙色 */
+.tcs-lang { position: absolute; z-index: 4; top: 2vh; right: calc(2vw + 92px); display: flex; filter: drop-shadow(3px 3px 0 #0b1254); }
+.tcs-lang button {
+  margin-left: -6px; padding: 5px 16px 6px; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 900; letter-spacing: 0.08em;
+  color: #0b1254; background: #e8f6ff; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: background 0.15s, color 0.15s;
+}
+.tcs-lang button:first-child { margin-left: 0; }
+.tcs-lang button:hover { background: #fff; }
+.tcs-lang button.on { color: #fff; background: #f77a31; }
+
+/* 外语课：这一课的术语，一排歪着贴的小便签，点一下读出来 */
+.tcs-terms { display: flex; flex-wrap: wrap; gap: 1vh 0.9vw; align-self: flex-start; max-width: 100%; }
+.tcs-term {
+  display: flex; flex-direction: column; align-items: flex-start; padding: 0.7vh 14px 0.8vh 12px; border: 0; cursor: pointer; font: inherit; text-align: left;
+  color: #0b1254; background: #ffe08a; box-shadow: 3px 3px 0 #0b1254; clip-path: polygon(0 0, 100% 3%, 97% 100%, 2% 96%);
+}
+.tcs-term b { font-size: clamp(14px, min(1.35vw, 2.4vh), 19px); font-weight: 900; line-height: 1.2; }
+.tcs-term small { font-size: clamp(11px, 0.9vw, 12.5px); font-weight: 700; opacity: 0.7; }
+.tcs-term:hover { background: #fff; }
+/* 卡上的外语那句是正文，中文缩成一行小字跟在下面 */
+.tcs-text .tcs-zh { display: block; margin-top: 0.5vh; font-size: 0.72em; font-weight: 700; line-height: 1.4; color: #a8d8ff; }
+.tcs-card.focus .tcs-zh { color: #3b4a8a; }
+.tcs-card.out .tcs-zh { color: inherit; }
+.tcs-card.out .tcs-zh { text-decoration: none; }
+.tc-hint .tc-hint-zh { display: block; margin-top: 2px; font-size: 0.85em; opacity: 0.65; }
+.lc-points .ice-tr { display: block; margin-top: 1px; font-size: 0.78em; font-weight: 700; opacity: 0.75; }
+.tcs-unfold {
+  --slant: 10px; position: fixed; z-index: 35; right: 16px; bottom: calc(var(--ctl-h, 58px) + 150px); padding: 9px 22px 10px 16px; border: 0; cursor: pointer; font: inherit;
+  font-size: 14px; font-weight: 800; color: #fff; background: #0b1254; filter: drop-shadow(4px 4px 0 #f77a31);
+}
+.tcs-unfold b { margin-right: 6px; color: #f77a31; }
+
+/* ---------- 竖屏 / 窄屏：立绘缩到左上，气泡放在它右边，卡片在下半屏错落排 ---------- */
+.tcs.narrow .tcs-slab { top: 30vh; height: 22vh; }
+.tcs.narrow .tcs-stripe { top: calc(30vh + 22vh + 2.4vh); }
+.tcs.narrow .tcs-hero { left: -3vw; bottom: auto; top: 12vh; height: min(32vh, 70vw); }
+.tcs.narrow .tcs-title { left: 4vw; top: 2vh; }
+.tcs.narrow .tcs-title .wm-ransom span { font-size: clamp(36px, 11vw, 92px); }
+.tcs.narrow .tcs-title em { display: none; }
+.tcs.narrow .tcs-count { position: absolute; left: calc(100% + 10px); top: 0.6vh; margin: 0; white-space: nowrap; }
+.tcs.narrow .tcs-lesson { display: none; }
+.tcs.narrow .tcs-side { top: 13vh; left: 0; right: 0; width: auto; max-width: none; bottom: 0; justify-content: flex-start; padding: 0 4vw 3vh; gap: 1.4vh; }
+.tcs.narrow .tcs-side .tcs-bubble { margin: 0 0 0 40vw; max-width: none; min-height: 22vh; padding: 1.4vh 3vw 1.6vh 7vw; display: flex; flex-direction: column; justify-content: center; }
+.tcs.narrow .tcs-bubble p { font-size: clamp(15px, 4.2vw, 30px); }
+.tcs.narrow .tcs-ask { margin-top: 5vh; font-size: clamp(13px, 2.4vw, 18px); }
+.tcs.narrow .tcs-cards { gap: 1.6vh; }
+.tcs.narrow .tcs-card { width: calc(100% - 6vw); margin-left: calc(var(--i, 0) * 3vw); min-height: 0; padding: 1.2vh 6vw 1.3vh 3vw; gap: 3vw; }
+.tcs.narrow .tcs-card::before { box-shadow: inset 5px 0 0 #18afff; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+.tcs.narrow .tcs-card.focus::before { box-shadow: inset 5px 0 0 #f77a31; }
+.tcs.narrow .tcs-no { font-size: clamp(30px, 7vw, 60px); }
+.tcs.narrow .tcs-text { font-size: clamp(15px, 3vw, 24px); }
+.tcs.narrow .tcs-select { right: 6vw; top: -10px; }
+.tcs.narrow .tc-own { align-self: flex-end; margin-right: 0; }
+.tcs.narrow .tcs-lang { top: auto; bottom: auto; top: 8.6vh; right: 4vw; }
+.tcs.narrow .tcs-terms { gap: 8px; }
+.tcs.narrow .tcs-term b { font-size: clamp(14px, 3.6vw, 20px); }
+.tcs.narrow .tcs-ghost { font-size: 30vw; bottom: 1vh; }
+
+/* 长辈模式：字再大一号 */
+:root[data-mode="elder"] .tcs-text { font-size: clamp(18px, min(1.7vw, 3vh), 26px); }
+:root[data-mode="elder"] .tcs-bubble p { font-size: clamp(20px, min(2.3vw, 3.8vh), 32px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tcs * { transition: none !important; }
+}
+
+/* 举手 / 恍然大悟：手举过头，整张图同高时身体会小一号 → 放大 13%，脚底和耳尖跟别的姿势对齐（比例对照见 LEARNINGS） */
+.tcs-hero.p-raise, .tcs-hero.p-aha { height: calc(var(--hero-h) * 1.13); }
+.tcs.narrow .tcs-hero.p-raise, .tcs.narrow .tcs-hero.p-aha { height: calc(30vh * 1.13); top: calc(12vh - 30vh * 0.13); }
+/* "指着"那张原图朝左指（指到画外）→ 翻过来，让他指着右边的卡 */
+.tcs-hero.p-point { scale: -1 1; }
+/* 课名小字压在立绘白耳朵上看不清 → 深色斜条底 */
+.tcs-lesson { --slant: 6px; padding: 2px 14px 3px 10px; color: #e8f6ff; background: #0b1254; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+/* 竖排：提示 / 图书馆那一行挪到卡片下面（不压立绘的腿） */
+.tcs.narrow .tcs-side > .tc-head, .tcs.narrow .tcs-side > .tc-own { order: 1; }
+.tcs.narrow .tcs-side > .tc-head { margin-top: 1vh; }
+/* 放得下就居中、放不下从顶上排（justify-content:center 溢出时会把顶部裁掉） */
+.tcs-side { justify-content: flex-start; }
+.tcs-side > :first-child { margin-top: auto; }
+.tcs-side > :last-child { margin-bottom: auto; }
+.tcs.narrow .tcs-side > :first-child { margin-top: 0; }
+/* 矮屏（手机横着拿）：间距、卡高都收紧 */
+@media (max-height: 500px) {
+  .tcs-side { top: 1vh; bottom: 1vh; gap: 1.2vh; padding-top: 1vh; }
+  .tcs-cards { gap: 2vh; padding: 0.6vh 0; }
+  .tcs-card { min-height: 0; padding-top: 1vh; padding-bottom: 1.1vh; }
+  .tcs-bubble { padding-top: 1vh; padding-bottom: 1.2vh; }
+  .tcs-title .wm-ransom span { font-size: 15vh; }
+}
+
+/* ---------- 共用（Stage.tsx：摸底题、营地选词、报纸纠正） ---------- */
+.tcs-hero.flip { scale: -1 1; }
+.tcs-sub { display: block; margin-top: 0.3vh; font-size: 0.62em; font-weight: 700; letter-spacing: 0.04em; opacity: 0.72; }
+/* 判完：对的卡变知乎蓝亮底、错的划掉变灰 */
+.tcs-card.right { color: #0b1254; }
+.tcs-card.right::before { background: #e8f6ff; box-shadow: inset 0.6vw 0 0 #1772f6; }
+.tcs-card.right .tcs-no { color: #1772f6; }
+.tcs-card.right .tcs-stamp { color: #1772f6; border-color: #1772f6; background: #fff; }
+.tcs-card.wrong { color: rgba(232, 246, 255, 0.6); }
+.tcs-card.wrong::before { background: #3b4470; box-shadow: none; }
+.tcs-card.wrong .tcs-text { text-decoration: line-through 2px #f77a31; }
+.tcs-card.sel::before { background: #fff; box-shadow: inset 0.6vw 0 0 #f77a31; }
+/* 右列底下的大动作键（"下一题""交给他"） */
+.tcs-go {
+  --slant: 14px; align-self: flex-end; margin-right: 3vw; padding: 1.2vh 40px 1.4vh 30px; border: 0; cursor: pointer; font: inherit;
+  font-size: clamp(16px, min(1.6vw, 2.8vh), 24px); font-weight: 900; letter-spacing: 0.1em; color: #0b1254; background: #f77a31;
+  filter: drop-shadow(0.6vh 0.6vh 0 #fff);
+}
+.tcs-go:hover { background: #fff; filter: drop-shadow(0.6vh 0.6vh 0 #f77a31); }
+.tcs-go:disabled { cursor: default; opacity: 0.4; }
+.tcs-note { align-self: flex-start; max-width: 100%; margin-left: 1vw; font-size: clamp(13px, 1.15vw, 16px); font-weight: 800; line-height: 1.6; color: #e8f6ff; }
+.tcs-note b { color: #f77a31; }
+.tcs.narrow .tcs-go { margin-right: 0; }
+.tcs-go.ghosty { color: #e8f6ff; background: transparent; box-shadow: inset 0 0 0 2px rgba(232, 246, 255, 0.5); filter: none; font-size: clamp(13px, 1.2vw, 16px); padding: 0.8vh 28px 0.9vh 22px; }
+.tcs-go.ghosty:hover { color: #0b1254; background: #e8f6ff; }
+.tcs-side > .ldr { align-self: center; }
+/* 摸底结果：巨型斜排的学段名 + 对错格 */
+.tcs-result { align-self: flex-start; display: flex; flex-direction: column; gap: 0.6vh; margin-left: 2vw; transform-origin: 0 100%; }
+.tcs-result small { font-size: clamp(12px, 1.1vw, 15px); font-weight: 900; letter-spacing: 0.22em; color: #18afff; }
+.tcs-result b {
+  font-size: clamp(64px, min(13vw, 22vh), 220px); font-weight: 900; font-style: italic; line-height: 0.95; letter-spacing: -0.02em; color: #fff;
+  text-shadow: 0.05em 0.05em 0 #f77a31, 0.1em 0.1em 0 #0b1254;
+}
+.tcs-score { display: flex; align-items: flex-end; gap: 0.6vw; }
+.tcs-score i { width: clamp(14px, 1.6vw, 26px); height: clamp(22px, 3.6vh, 40px); background: rgba(232, 246, 255, 0.22); transform-origin: 50% 100%; clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+.tcs-score i.on { background: #f77a31; }
+.tcs-score em { margin-left: 1vw; font-size: clamp(14px, 1.3vw, 18px); font-style: normal; font-weight: 900; color: #e8f6ff; }
+.tcs-score strong { font-size: 1.7em; font-style: italic; color: #f77a31; }
+.tcs.narrow .tcs-result { margin: 4vh 0 0; }
+.tcs.narrow .tcs-result b { font-size: clamp(64px, 26vw, 180px); }
+/* 燕鸥小姐圆滚滚的、和高一样宽：矮一点，别压到右边的卡；脚和举着的明信片都要露出来 */
+.tcs-hero.wide { height: calc(var(--hero-h) * 0.74); left: 3vw; bottom: 3vh; }
+.tcs.narrow .tcs-hero.wide { height: min(20vh, 42vw); left: 1vw; top: 14vh; }
+
+/* 营地选词：这张卡画的是什么（大贴纸 + 中文大字） */
+.tcs-prompt { align-self: flex-start; display: flex; align-items: center; gap: 1.6vw; margin-left: 1vw; transform-origin: 0 50%; }
+.tcs-prompt img {
+  width: clamp(72px, min(10vw, 17vh), 170px); aspect-ratio: 1; object-fit: contain; padding: 0.8vh; background: #fff;
+  clip-path: polygon(4% 0, 100% 3%, 96% 100%, 0 95%); filter: drop-shadow(0.8vh 0.8vh 0 #f77a31);
+}
+.tcs-prompt span { display: flex; flex-direction: column; }
+.tcs-prompt small { font-size: clamp(11px, 1vw, 14px); font-weight: 900; letter-spacing: 0.2em; color: #18afff; }
+.tcs-prompt b { font-size: clamp(40px, min(6vw, 10vh), 96px); font-weight: 900; font-style: italic; line-height: 1; color: #fff; text-shadow: 0.06em 0.06em 0 #f77a31; }
+.tcs-zh { display: block; margin-top: 0.4vh; font-size: 0.62em; font-weight: 700; color: #3b4470; }
+.tcs-row { display: flex; align-items: center; justify-content: flex-end; gap: 1.4vw; margin-right: 3vw; }
+.tcs-row .tcs-go { margin-right: 0; }
+.tcs-go svg { width: 1em; height: 1em; vertical-align: -0.12em; }
+/* 判完：一条斜色带，对 = 知乎蓝，不对 = 橙 */
+.tcs-fb {
+  --slant: 18px; position: relative; display: flex; align-items: center; gap: 1.2vw; margin-right: 3vw; padding: 1.4vh 1.6vw 1.4vh 2vw;
+  color: #0b1254; background: #e8f6ff; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+.tcs-fb.no { background: #ffe3cf; }
+.tcs-fb > b { --slant: 8px; flex: none; padding: 0.4vh 18px 0.6vh 14px; font-size: clamp(18px, min(2vw, 3.4vh), 30px); font-weight: 900; font-style: italic; color: #fff; background: #1772f6; }
+.tcs-fb.no > b { background: #f77a31; }
+.tcs-fb p { flex: 1; margin: 0; font-size: clamp(14px, 1.3vw, 18px); font-weight: 800; line-height: 1.5; }
+.tcs-fb strong { font-size: 1.3em; color: #1772f6; }
+.tcs-fb.no strong { color: #c85410; }
+.tcs-fb .tcs-go { flex: none; margin: 0; filter: none; }
+.tcs-say { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: #0b1254; }
+.cp-pick-ph { padding: 4vh 0; text-align: center; font-size: 28px; font-weight: 900; opacity: 0.25; }
+.tcs.narrow .tcs-prompt { margin-left: 0; }
+.tcs.narrow .tcs-prompt b { font-size: clamp(34px, 10vw, 72px); }
+.tcs.narrow .tcs-row, .tcs.narrow .tcs-fb { margin-right: 0; }
+.tcs.narrow .tcs-fb { flex-wrap: wrap; padding: 1.2vh 4vw; }
+.tcs.narrow .tcs-fb p { flex-basis: 60%; }
+/* 单词选项：卡矮、字大（单词本身就是要看清的东西） */
+.tcs-cards.words { gap: 1.8vh; padding: 0.8vh 0; }
+.tcs-cards.words .tcs-card { min-height: 0; padding-top: 0.9vh; padding-bottom: 1vh; width: calc(100% - 12vw); }
+.tcs-cards.words .tcs-no { font-size: clamp(28px, min(3.6vw, 6.4vh), 56px); }
+.tcs-cards.words .tcs-text { font-size: clamp(22px, min(2.6vw, 4.6vh), 42px); font-weight: 900; line-height: 1.15; letter-spacing: 0.01em; }
+.tcs-cards.words .tcs-sub { font-size: 0.5em; }
+.tcs.narrow .tcs-cards.words .tcs-text { font-size: clamp(20px, 6vw, 36px); }
+@media (max-height: 500px) { .tcs-cards.words { gap: 1.2vh; } }
+/* 竖屏：词卡贴纸靠右放在气泡下面，不压立绘的腿 */
+.tcs.narrow .tcs-prompt { align-self: flex-end; margin: 0.6vh 2vw 1vh 0; flex-direction: row-reverse; text-align: right; }
+.tcs.narrow .tcs-prompt span { align-items: flex-end; }
+.tcs.narrow .tcs-prompt img { width: clamp(64px, 18vw, 120px); }
+/* 报纸"纠正他"：头条原文贴在右列顶上（证据） */
+.tcs-quote {
+  align-self: flex-start; max-width: min(100%, 720px); margin: 0 0 0 1vw; padding: 1.4vh 1.6vw 1.6vh 1.8vw; color: #191b1f; background: #fffdf8;
+  box-shadow: inset 0.5vw 0 0 #f77a31; filter: drop-shadow(0.8vh 0.8vh 0 rgba(11, 18, 84, 0.6));
+  clip-path: polygon(0 0, 100% 2%, 98% 100%, 1% 97%);
+}
+.tcs-quote small { display: block; font-size: clamp(11px, 0.95vw, 13px); font-weight: 900; color: #1772f6; }
+.tcs-quote b { display: block; margin-top: 0.3vh; font-size: clamp(15px, min(1.5vw, 2.7vh), 22px); font-weight: 900; line-height: 1.4; }
+.tcs-quote p { margin: 0.6vh 0 0; font-size: clamp(12px, 1.05vw, 15px); line-height: 1.6; color: #444; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tcs.narrow .tcs-quote { margin: 1vh 0 0; max-width: none; }
+.tcs.narrow .tcs-quote p { display: none; }
+/* 冰钓选鱼饵：斜贴的大字块墙（主界面短片的贴纸字），每块角度、大小都不一样 */
+.tcs-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4vh 1vw; padding: 1vh 2vw 1vh 0.6vw; }
+.tcs-tag {
+  --slant: 10px; position: relative; padding: 0.7vh 22px 0.9vh 18px; border: 0; cursor: pointer; font: inherit; font-weight: 900; line-height: 1.1;
+  font-size: clamp(16px, min(1.7vw, 3vh), 26px); color: #e8f6ff; background: #0b1254; box-shadow: inset 4px 0 0 #18afff;
+}
+.tcs-tag.s1 { font-size: clamp(19px, min(2.1vw, 3.7vh), 32px); background: #1772f6; color: #fff; box-shadow: none; }
+.tcs-tag.s3 { font-size: clamp(14px, min(1.4vw, 2.5vh), 22px); background: #e8f6ff; color: #0b1254; box-shadow: inset 4px 0 0 #f77a31; }
+.tcs-tag.any { font-size: clamp(26px, min(3.2vw, 5.6vh), 52px); font-style: italic; padding: 0.6vh 30px 0.8vh 24px; color: #0b1254; background: #fff; box-shadow: none; filter: drop-shadow(0.6vh 0.6vh 0 #f77a31); }
+.tcs-tag:hover, .tcs-tag:focus-visible { color: #0b1254; background: #f77a31; box-shadow: none; outline: none; }
+.tcs-tag.on { color: #fff; background: #f77a31; box-shadow: none; filter: drop-shadow(0.6vh 0.6vh 0 #fff); }
+.tcs-tag-on { --slant: 5px; position: absolute; right: 6px; top: -1.4vh; padding: 0 8px; font-size: 11px; font-style: normal; letter-spacing: 0.15em; color: #fff; background: #0b1254; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+.tcs-type { display: flex; gap: 1vw; max-width: min(100%, 620px); margin-left: 0.6vw; }
+.tcs-type input {
+  flex: 1; min-width: 0; padding: 1.2vh 16px; border: 0; font: inherit; font-size: clamp(14px, 1.3vw, 18px); font-weight: 800; color: #0b1254; background: #fff;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); outline: none;
+}
+.tcs-type input:focus { box-shadow: inset 0 -4px 0 #f77a31; }
+.tcs-type button { --slant: 10px; padding: 0 26px; border: 0; cursor: pointer; font: inherit; font-size: clamp(14px, 1.3vw, 18px); font-weight: 900; color: #0b1254; background: #f77a31; }
+.tcs-type button:disabled { opacity: 0.45; cursor: default; }
+small.tcs-note { font-size: clamp(11px, 0.95vw, 13px); font-weight: 700; opacity: 0.7; }
+.tcs.narrow .tcs-tags { padding: 1vh 0; gap: 1.2vh 2.4vw; margin-top: 2vh; }
+.tcs.narrow .tcs-tag { font-size: clamp(15px, 4vw, 24px); }
+.tcs.narrow .tcs-tag.any { font-size: clamp(24px, 7vw, 44px); }
+.tcs.narrow .tcs-type { margin: 0; max-width: none; }
+/* 字块墙放大一号：右边空着太多 */
+.tcs-tags { gap: 2vh 1.3vw; }
+.tcs-tag { font-size: clamp(18px, min(2.1vw, 3.7vh), 34px); padding: 0.9vh 26px 1.1vh 22px; }
+.tcs-tag.s1 { font-size: clamp(21px, min(2.6vw, 4.5vh), 42px); }
+.tcs-tag.s3 { font-size: clamp(16px, min(1.7vw, 3vh), 27px); }
+.tcs-tag.any { font-size: clamp(30px, min(4.2vw, 7.4vh), 68px); }
+@media (max-height: 500px) { .tcs-tags { gap: 1.2vh 1vw; } }
+
+/* ============================================================
+   换构图 / 换配色（2026-11-27 用户："每个选项界面都长得一样，会审美疲劳"）
+   ChoiceStage 的 look：mirror 立绘换到右边 · poster 海报式居中 · paper 浅色纸面 · sun 暖橙 · dusk 夜色极光
+   位置只在宽屏换（竖屏手机本来就是上下排）；颜色两种都换。
+   ============================================================ */
+
+/* ---- mirror：立绘在右、内容在左、斜板反着斜、标题贴右上 ---- */
+.tcs.look-mirror .tcs-scrim { background: linear-gradient(200deg, #0b3a8e, #041238 70%); }
+.tcs.look-mirror .tcs-slab { rotate: 9deg; transform-origin: 100% 50%; left: auto; right: -15vw; top: 46vh; height: 24vh; background: #0b1254; box-shadow: 0 -1.2vh 0 #1772f6; }
+.tcs.look-mirror .tcs-stripe { rotate: 9deg; transform-origin: 100% 50%; left: auto; right: -15vw; top: calc(46vh + 24vh + 3vh); background: #3fd8ff; }
+.tcs.look-mirror .tcs-ghost { right: auto; left: -2vw; }
+.tcs.look-mirror:not(.narrow) .tcs-hero { left: auto; right: 1vw; scale: -1 1; }
+.tcs.look-mirror:not(.narrow) .tcs-title { left: auto; right: 3vw; align-items: flex-end; text-align: right; }
+.tcs.look-mirror:not(.narrow) .tcs-side { left: 3vw; right: auto; width: calc(100vw - max(36vw, calc(var(--hero-h) * 0.66 + 3vw)) - 3vw); padding: 2vh 1vw 2vh 2vw; top: 18vh; }
+.tcs.look-mirror:not(.narrow) .tcs-bubble { align-self: flex-end; clip-path: polygon(4% 0, 100% 6%, 97% 56%, 103% 66%, 94% 76%, 91% 100%, 0 88%); padding-left: 1.6vw; padding-right: 3.4vw; }
+.tcs.look-mirror:not(.narrow) .tcs-card { margin-left: calc((2 - var(--i, 0)) * 3.2vw); }
+
+/* ---- poster：标题压在正中上方、立绘缩到左下角、选项横在中间偏下 ---- */
+.tcs.look-poster .tcs-scrim { background: #0b1254 repeating-linear-gradient(90deg, transparent 0 7vw, rgba(23, 114, 246, 0.14) 7vw 7.25vw); }
+.tcs.look-poster .tcs-slab { rotate: 0deg; top: 0; height: 34vh; left: 0; width: 100vw; background: #1772f6; box-shadow: 0 1.4vh 0 #f77a31; }
+.tcs.look-poster .tcs-stripe { rotate: -2deg; top: 36.5vh; height: 0.8vh; background: #fff; }
+.tcs.look-poster .tcs-ghost { right: 50%; translate: 50% 0; bottom: -4vh; }
+.tcs.look-poster:not(.narrow) .tcs-title { left: 50%; translate: -50% 0; top: 5vh; align-items: center; text-align: center; }
+.tcs.look-poster:not(.narrow) .tcs-title .wm-ransom span { font-size: clamp(56px, min(9vw, 15vh), 150px); }
+.tcs.look-poster:not(.narrow) .tcs-hero { --hero-h: min(52vh, 38vw); height: var(--hero-h); left: 0; bottom: -2vh; }
+.tcs.look-poster:not(.narrow) .tcs-side { top: 38vh; bottom: 3vh; left: max(22vw, calc(var(--hero-h) * 0.5)); right: 4vw; width: auto; max-width: none; justify-content: flex-start; }
+.tcs.look-poster:not(.narrow) .tcs-card { width: calc(100% - 9vw); }
+
+/* ---- paper：浅色纸面（墨蓝字、墨蓝描边立绘），给"信 / 瓶子里的字条"这种 ---- */
+.tcs.look-paper { color: #0b1254; }
+.tcs.look-paper .tcs-scrim { background: #f3eee4 radial-gradient(rgba(11, 18, 84, 0.08) 1.2px, transparent 1.4px) 0 0 / 18px 18px; }
+.tcs.look-paper .tcs-slab { background: #0b1254; box-shadow: 0 -1.2vh 0 #1772f6; height: 22vh; top: 50vh; }
+.tcs.look-paper .tcs-stripe { top: calc(50vh + 22vh + 2.6vh); background: #f77a31; }
+.tcs.look-paper .tcs-ghost { -webkit-text-stroke-color: rgba(11, 18, 84, 0.12); }
+.tcs.look-paper .tcs-title .wm-ransom .r0 { color: #0b1254; text-shadow: 0.06em 0.06em 0 #18afff; }
+.tcs.look-paper .tcs-title em { color: #1772f6; }
+.tcs.look-paper .tcs-lesson { color: #fff6e8; }
+.tcs.look-paper .tcs-count { background: #0b1254; color: #fff; }
+.tcs.look-paper .tcs-hero { filter: drop-shadow(3px 0 0 #0b1254) drop-shadow(-3px 0 0 #0b1254) drop-shadow(0 3px 0 #0b1254) drop-shadow(1.4vh 1.4vh 0 #f77a31); }
+
+/* ---- sun：暖橙（海边、沙滩、贝壳） ---- */
+.tcs.look-sun .tcs-scrim { background: linear-gradient(170deg, #ff9a52, #e2483d 75%); }
+.tcs.look-sun .tcs-slab { background: #fff6e8; box-shadow: 0 -1.2vh 0 #ffd2a8; rotate: -6deg; top: 50vh; height: 26vh; }
+.tcs.look-sun .tcs-stripe { rotate: -6deg; top: calc(50vh + 26vh + 2.6vh); background: #0b1254; }
+.tcs.look-sun .tcs-ghost { -webkit-text-stroke-color: rgba(255, 246, 232, 0.3); }
+.tcs.look-sun .tcs-title .wm-ransom .r0 { color: #0b1254; text-shadow: 0.06em 0.06em 0 #fff6e8; }
+.tcs.look-sun .tcs-title .wm-ransom .r1 { background: #0b1254; color: #fff; }
+.tcs.look-sun .tcs-title em { color: #fff6e8; }
+.tcs.look-sun .tcs-count { filter: drop-shadow(4px 4px 0 #0b1254); }
+.tcs.look-sun .tcs-hero { filter: drop-shadow(3px 0 0 #0b1254) drop-shadow(-3px 0 0 #0b1254) drop-shadow(0 3px 0 #0b1254) drop-shadow(1.4vh 1.4vh 0 #fff6e8); }
+
+/* ---- dusk：夜色 + 极光带（两条斜的半透明光带代替大斜板） ---- */
+.tcs.look-dusk .tcs-scrim { background: radial-gradient(120% 90% at 70% 0%, #2a1c6e, #0a0620 70%); }
+.tcs.look-dusk .tcs-slab { background: linear-gradient(90deg, rgba(63, 224, 197, 0) 0%, rgba(63, 224, 197, 0.55) 30%, rgba(125, 107, 255, 0.5) 70%, rgba(125, 107, 255, 0) 100%); box-shadow: none; top: 8vh; height: 20vh; rotate: -16deg; }
+.tcs.look-dusk .tcs-stripe { background: linear-gradient(90deg, transparent, #3fe0c5, transparent); top: 32vh; height: 0.8vh; rotate: -16deg; }
+.tcs.look-dusk .tcs-ghost { -webkit-text-stroke-color: rgba(63, 224, 197, 0.22); }
+.tcs.look-dusk .tcs-title .wm-ransom .r0 { text-shadow: 0.06em 0.06em 0 #3fe0c5; }
+.tcs.look-dusk .tcs-title .wm-ransom .r1 { background: #3fe0c5; }
+.tcs.look-dusk .tcs-title em { color: #3fe0c5; }
+.tcs.look-dusk .tcs-hero { filter: drop-shadow(3px 0 0 #3fe0c5) drop-shadow(-3px 0 0 #3fe0c5) drop-shadow(0 3px 0 #3fe0c5) drop-shadow(1.4vh 1.4vh 0 #7d6bff); }
+
+/* ---- ice：浅冰蓝（冰面、冰架上的东西），斜板换成一整块带锯齿边的浮冰，卡片反着错开 ---- */
+.tcs.look-ice { color: #0b1254; }
+.tcs.look-ice .tcs-scrim { background: linear-gradient(175deg, #f2faff, #c4e7ff 55%, #84c8f5); }
+.tcs.look-ice .tcs-slab {
+  rotate: 4deg; top: 60vh; height: 60vh; background: linear-gradient(180deg, #ffffff, #d9f0ff 40%, #a9dcfb); box-shadow: none;
+  clip-path: polygon(0 6%, 9% 0, 17% 5%, 28% 1%, 41% 7%, 55% 2%, 68% 8%, 80% 1%, 91% 5%, 100% 0, 100% 100%, 0 100%);
+}
+.tcs.look-ice .tcs-stripe { rotate: 4deg; top: 57.6vh; height: 0.6vh; background: #18afff; }
+.tcs.look-ice .tcs-ghost { -webkit-text-stroke-color: rgba(11, 18, 84, 0.1); }
+.tcs.look-ice .tcs-title .wm-ransom .r0 { color: #0b1254; text-shadow: 0.06em 0.06em 0 #18afff; }
+.tcs.look-ice .tcs-title .wm-ransom .r1 { background: #0b1254; color: #fff; }
+.tcs.look-ice .tcs-title em { color: #1772f6; }
+.tcs.look-ice .tcs-lesson { color: #e8f6ff; }
+.tcs.look-ice .tcs-count { background: #0b1254; color: #fff; filter: drop-shadow(4px 4px 0 #18afff); }
+.tcs.look-ice .tcs-count b { color: #7fd3ff; }
+.tcs.look-ice .tcs-hero { filter: drop-shadow(3px 0 0 #0b1254) drop-shadow(-3px 0 0 #0b1254) drop-shadow(0 3px 0 #0b1254) drop-shadow(1.4vh 1.4vh 0 #18afff); }
+.tcs.look-ice:not(.narrow) .tcs-card { margin-left: calc((2 - var(--i, 0)) * 3.2vw); }
+.tcs.look-ice .tcs-bubble { filter: drop-shadow(0.8vh 0.8vh 0 #18afff); }
+
+/* ---- ember：火堆边（暗红到黑，火星往上飘），标题沉到右下角，描边大字挂左上 ---- */
+.tcs.look-ember .tcs-scrim { background: radial-gradient(90% 70% at 22% 100%, #8a3214, #2a120a 55%, #120806); overflow: hidden; }
+.tcs.look-ember .tcs-scrim::after {
+  content: ""; position: absolute; inset: -20vh 0 0; pointer-events: none; opacity: 0.8;
+  background:
+    radial-gradient(2px 2px at 12% 80%, #ffb37a 98%, transparent) 0 0 / 23vw 31vh,
+    radial-gradient(1.5px 1.5px at 60% 40%, #ffd166 98%, transparent) 0 0 / 17vw 23vh,
+    radial-gradient(2.5px 2.5px at 35% 15%, #f77a31 98%, transparent) 0 0 / 29vw 37vh;
+  animation: tcs-embers 9s linear infinite;
+}
+@keyframes tcs-embers { to { transform: translateY(-20vh); } }
+@media (prefers-reduced-motion: reduce) { .tcs.look-ember .tcs-scrim::after { animation: none; } }
+.tcs.look-ember .tcs-slab { rotate: 0deg; top: 74vh; height: 32vh; background: linear-gradient(90deg, rgba(247, 122, 49, 0), rgba(247, 122, 49, 0.45) 35%, rgba(255, 209, 102, 0.3) 60%, rgba(247, 122, 49, 0)); box-shadow: none; }
+.tcs.look-ember .tcs-stripe { rotate: 0deg; top: 72vh; height: 0.5vh; background: linear-gradient(90deg, transparent, #ffd166, transparent); }
+.tcs.look-ember .tcs-ghost { -webkit-text-stroke-color: rgba(247, 122, 49, 0.2); }
+.tcs.look-ember:not(.narrow) .tcs-ghost { right: auto; left: -2vw; bottom: auto; top: -5vh; }
+.tcs.look-ember .tcs-title .wm-ransom .r0 { color: #fff6e8; text-shadow: 0.06em 0.06em 0 #c8401c; }
+.tcs.look-ember .tcs-title .wm-ransom .r1 { background: #ffd166; color: #2a120a; }
+.tcs.look-ember .tcs-title em { color: #ffb37a; }
+.tcs.look-ember .tcs-count { filter: drop-shadow(4px 4px 0 #c8401c); }
+.tcs.look-ember .tcs-count b { color: #c8401c; }
+.tcs.look-ember .tcs-bubble { filter: drop-shadow(0.8vh 0.8vh 0 #c8401c); }
+.tcs.look-ember .tcs-bubble small { color: #c8401c; }
+.tcs.look-ember .tcs-ask { background: #ffd166; }
+.tcs.look-ember .tcs-card::before { background: #2e150c; box-shadow: inset 0.6vw 0 0 #f77a31; }
+.tcs.look-ember .tcs-no { color: #ffb37a; }
+.tcs.look-ember .tcs-card.focus::before { background: #fff6e8; box-shadow: inset 0.6vw 0 0 #c8401c; }
+.tcs.look-ember .tcs-card.focus .tcs-no { color: #c8401c; }
+.tcs.look-ember .tcs-hl { background: #ffd166; }
+.tcs.look-ember .tcs-hero { filter: drop-shadow(3px 0 0 #ffb37a) drop-shadow(-3px 0 0 #ffb37a) drop-shadow(0 3px 0 #ffb37a) drop-shadow(1.4vh 1.4vh 0 #c8401c); }
+.tcs.look-ember:not(.narrow) .tcs-title { top: auto; bottom: 4vh; left: auto; right: 3vw; align-items: flex-end; text-align: right; transform-origin: 100% 100%; }
+.tcs.look-ember:not(.narrow) .tcs-side { bottom: 24vh; top: 3vh; }
+/* 标题挪到右上 / 右下的两套：右上角的"收起 / 等一下"换到左上，别压标题 */
+.tcs.look-mirror:not(.narrow) .tcs-fold { right: auto; left: 2vw; }
+/* 浅底的两套：右上角的按钮换成墨蓝，不然浅底浅字看不清 */
+.tcs:is(.look-ice, .look-paper) .tcs-fold { background: #0b1254; color: #fff; }
+.tcs:is(.look-ice, .look-paper) .tcs-fold:hover { background: #f77a31; color: #0b1254; }
+/* poster 底色和默认卡片同一个墨蓝：卡片换亮一档的蓝 + 青色边，才分得出来；选项多的时候间距收紧，四张也放得下 */
+.tcs.look-poster .tcs-card::before { background: #1c2f9e; box-shadow: inset 0.6vw 0 0 #3fd8ff, 0.5vh 0.5vh 0 rgba(0, 0, 0, 0.35); }
+.tcs.look-poster .tcs-card.focus::before { background: #fff; box-shadow: inset 0.6vw 0 0 #f77a31; }
+.tcs.look-poster:not(.narrow) .tcs-side { top: 36vh; gap: 1.2vh; }
+.tcs.look-poster:not(.narrow) .tcs-cards { gap: 1.8vh; padding: 0.6vh 0; }
+.tcs.look-poster:not(.narrow) .tcs-card { min-height: max(52px, 8.6vh); padding-top: 1vh; padding-bottom: 1.1vh; }
+.tcs.look-poster .tcs-slab { height: 31vh; }
+.tcs.look-poster .tcs-stripe { top: 33vh; }
+.tcs.look-poster:not(.narrow) .tcs-title { top: 3vh; }
+.tcs.look-poster:not(.narrow) .tcs-title .wm-ransom span { font-size: clamp(52px, min(8vw, 12.5vh), 140px); }
+.tcs.look-poster:not(.narrow) .tcs-side { top: 33vh; bottom: 1.5vh; }
+/* 暖橙 / 火堆底上，橙色的"交"按钮会融进背景：换墨蓝底白字；没选的时候也别淡到看不见 */
+.tcs:is(.look-sun, .look-ember) .tcs-go:not(.ghosty) { background: #0b1254; color: #fff; filter: drop-shadow(0.6vh 0.6vh 0 #fff6e8); }
+.tcs:is(.look-sun, .look-ember) .tcs-go:not(.ghosty):hover { background: #fff; color: #0b1254; }
+.tcs:is(.look-sun, .look-ember) .tcs-go:disabled { opacity: 0.6; }
+.tcs.look-sun .tcs-go.ghosty { color: #0b1254; box-shadow: inset 0 0 0 2px rgba(11, 18, 84, 0.5); }
+
+/* 锁着的门 */
+.tcs-card.lock { background: transparent; box-shadow: inset 0 0 0 2px rgba(232, 246, 255, 0.35); filter: none; }
+.tcs-card.lock .tcs-text { color: rgba(232, 246, 255, 0.55); }
+.tcs-card.lock .tcs-no { opacity: 0.4; }
+.tcs-lock { position: absolute; right: 7%; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 44px; height: 44px; color: #0b1254; background: #ffe08a;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }

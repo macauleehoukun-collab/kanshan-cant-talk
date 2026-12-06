@@ -1,0 +1,94 @@
+/* ============================================================
+   加载动画（Loader.tsx）
+   同心环的写法参考开源 react-spinners-css 的 <Ripple/>（MIT）：空心环从中心长大、渐隐，几圈错开时间；
+   画面手法参考 01_UI动效短片 · 存档短片的同心环过场。颜色换成知乎蓝 / 冰白 / 一圈知乎橙。
+   ============================================================ */
+.ldr { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; transform-origin: 50% 50%; pointer-events: none; }
+.ldr-stage { position: relative; width: var(--ld-s); height: var(--ld-s); }
+.ldr-md { --ld-s: 168px; }
+.ldr-lg { --ld-s: 230px; }
+
+/* 一圈圈往外扩的环 */
+.ldr-rings { position: absolute; inset: 0; }
+.ldr-rings i {
+  position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; border-radius: 50%;
+  translate: -50% -50%; scale: 0.08; opacity: 0;
+  border: calc(var(--ld-s) * 0.07) solid #1772f6;
+  animation: ld-ring 2.52s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.ldr-rings i.r1 { border-color: #e8f6ff; }
+.ldr-rings i.r2 { border-color: #18afff; }
+.ldr-rings i:nth-child(4) { border-color: #f77a31; border-width: calc(var(--ld-s) * 0.035); }
+@keyframes ld-ring {
+  0% { scale: 0.08; opacity: 0; }
+  12% { opacity: 1; }
+  70% { opacity: 0.85; }
+  100% { scale: 1.18; opacity: 0; }
+}
+
+/* 中间一块深色圆底：让看山从环里"站"出来 */
+.ldr-disc {
+  position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; translate: -50% -50%; border-radius: 50%;
+  background: #0b1254; box-shadow: 0 0 0 4px #e8f6ff, 6px 6px 0 4px #f77a31;
+}
+.ldr-light .ldr-disc { background: #1772f6; }
+/* 官方看山：往镜头这边一冲、落回去（存档短片 0:41.3 角色冲向镜头） */
+.ldr-ks {
+  position: absolute; left: 50%; top: 50%; width: 56%; height: 56%; translate: -50% -56%; object-fit: contain;
+  animation: ld-ks 2.52s cubic-bezier(0.34, 1.5, 0.64, 1) infinite; user-select: none;
+}
+@keyframes ld-ks {
+  0%, 62%, 100% { scale: 1; }
+  70% { scale: 1.16; }
+  80% { scale: 0.97; }
+}
+
+/* 一句"在等什么"：拼贴字，每个字角度、底色不一样，挨个轻轻跳 */
+.ldr-say { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin: 4px 0 0; max-width: 92vw; }
+.ldr-say span {
+  display: inline-block; padding: 1px 5px 2px; font-size: 18px; font-weight: 900; line-height: 1.25;
+  animation: ld-hop 1.6s ease-in-out infinite;
+}
+.ldr-say .k0 { background: #fff; color: #0b1254; rotate: -4deg; }
+.ldr-say .k1 { background: #1772f6; color: #fff; rotate: 3deg; font-size: 20px; }
+.ldr-say .k2 { background: #0b1254; color: #e8f6ff; rotate: -2deg; outline: 2px solid #e8f6ff; outline-offset: -2px; }
+.ldr-say .k3 { background: #f77a31; color: #0b1254; rotate: 5deg; font-size: 16px; }
+@keyframes ld-hop { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -5px; } 90% { translate: 0 1px; } }
+.ldr-lg .ldr-say span { font-size: 22px; }
+.ldr-lg .ldr-say .k1 { font-size: 25px; }
+
+/* 三根斜切小条一格一格亮 */
+.ldr-bars { display: flex; gap: 5px; }
+.ldr-bars b { width: 26px; height: 7px; background: rgba(232, 246, 255, 0.25); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); animation: ld-bar 1.2s steps(1) infinite; }
+.ldr-bars b:nth-child(2) { animation-delay: 0.4s; }
+.ldr-bars b:nth-child(3) { animation-delay: 0.8s; }
+@keyframes ld-bar { 0% { background: #f77a31; } 33%, 100% { background: rgba(232, 246, 255, 0.25); } }
+.ldr-light .ldr-bars b { background: #d5e3f7; }
+@keyframes ld-bar-l { 0% { background: #f77a31; } 33%, 100% { background: #d5e3f7; } }
+.ldr-light .ldr-bars b { animation-name: ld-bar-l; }
+
+.ldr-sub { font-size: 12px; font-weight: 700; color: rgba(232, 246, 255, 0.75); }
+.ldr-light .ldr-sub { color: #6b7080; }
+
+/* 小号：一行字旁边一个小环 */
+.ldr-sm { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; }
+.ldr-sm .ldr-rings.sm { position: relative; inset: auto; display: inline-block; width: 26px; height: 26px; flex: none; --ld-s: 26px; }
+.ldr-sm .ldr-rings.sm i { border-width: 3px; border-color: #1772f6; }
+.ldr-sm .ldr-rings.sm i:nth-child(2) { border-color: #f77a31; }
+.ldr-sm.ldr-dark { color: #e8f6ff; }
+.ldr-sm.ldr-light { color: #0b1254; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ldr-rings i, .ldr-ks, .ldr-say span, .ldr-bars b { animation-duration: 0s; animation-iteration-count: 1; }
+  .ldr-rings i { scale: 0.7; opacity: 0.6; }
+}
+@media (max-width: 760px) {
+  .ldr-md { --ld-s: 136px; }
+  .ldr-lg { --ld-s: 180px; }
+  .ldr-say span { font-size: 16px; }
+}
+
+/* 放在汤锅 / 长桌右边那一列里：上下居中 */
+.ldr-in-main { margin: auto; }
+.pp-ldr { margin: 28px auto; }
+.zd-ldr { margin-top: 8px; }

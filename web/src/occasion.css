@@ -1,0 +1,38 @@
+/* 一年里的几个日子（Occasion.tsx）：长在 ChoiceStage 里，右列多出来的几样 */
+.oc-line { display: block; }
+.oc-picks .tcs-cards { gap: 1.8vh; padding: 0.6vh 0; }
+.oc-picks .tcs-card { min-height: max(54px, 8.6vh); padding-top: 1vh; padding-bottom: 1.1vh; }
+.oc-line + .oc-line { margin-top: 0.3em; }
+.oc-card { align-self: flex-start; max-width: min(560px, 100%); filter: drop-shadow(6px 6px 0 #f77a31); }
+.oc-card b { font-size: clamp(17px, min(1.8vw, 3.2vh), 26px); }
+.oc-write { display: flex; align-items: flex-end; gap: 1.2vw; }
+.oc-write textarea {
+  flex: 1; min-width: 0; resize: none; padding: 1vh 14px; border: 0; outline: 0; font: inherit; font-size: clamp(15px, 1.3vw, 19px); font-weight: 700; color: #0b1254; background: #fff;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: inset 4px 0 0 #f77a31;
+}
+.oc-send, .oc-done {
+  --slant: 14px; flex: none; padding: 0.7vh 30px 0.9vh 18px; border: 0; cursor: pointer; font: inherit; font-size: clamp(18px, 1.8vw, 26px); font-weight: 900; letter-spacing: 0.15em;
+  color: #0b1254; background: #f77a31; filter: drop-shadow(5px 5px 0 #fff);
+}
+.oc-send:disabled { cursor: default; opacity: 0.45; filter: none; }
+.oc-done { align-self: flex-end; }
+.oc-note { margin: 0; padding: 0.8vh 12px; font-size: 13px; line-height: 1.5; color: #0b1254; background: #ffe2cf; }
+.oc-after { display: flex; flex-direction: column; gap: 1.4vh; }
+.oc-said {
+  margin: 0; padding: 1.2vh 1.6vw 1.4vh; font-size: clamp(16px, min(1.6vw, 2.9vh), 24px); font-weight: 900; line-height: 1.45; color: #0b1254; background: #fff;
+  clip-path: polygon(1.5% 0, 100% 0, 98.5% 100%, 0 100%); filter: drop-shadow(5px 5px 0 #1772f6); rotate: -1deg;
+}
+.oc-said small { display: block; font-size: 0.55em; letter-spacing: 0.2em; color: #f77a31; }
+.oc-mail { margin: 0; font-size: clamp(13px, 1.1vw, 16px); font-weight: 900; color: #e8f6ff; }
+.tcs.narrow .oc-write { flex-direction: column; align-items: stretch; }
+.tcs.narrow .oc-send { align-self: flex-end; }
+:root[data-mode="elder"] .oc-said, :root[data-mode="elder"] .oc-card b { font-size: clamp(19px, 1.8vw, 26px); }
+
+/* 外国狐问热梗（Meme.tsx） */
+.mm-zh { display: block; margin-top: 0.4em; font-size: 0.68em; font-weight: 700; color: #44507a; }
+.mm-ref { align-self: flex-start; max-width: min(560px, 100%); text-decoration: none; color: #0b1254; }
+.mm-skip { align-self: flex-start; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: clamp(13px, 1.1vw, 15px); font-weight: 900; color: #e8f6ff; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.mm-peek { position: absolute; z-index: 2; clip-path: circle(44% at 50% 50%); pointer-events: none; }
+.mm-peek-fox { position: absolute; left: 30%; bottom: -6%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transform-origin: 70% 100%; }
+.mm-peek-fox img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(10, 30, 80, 0.4)); }
+.mm-peek-tag { --slant: 7px; position: absolute; z-index: 3; padding: 2px 12px 3px; font-size: 12px; font-weight: 900; white-space: nowrap; color: #0b1254; background: #ff8a3d; pointer-events: none; }

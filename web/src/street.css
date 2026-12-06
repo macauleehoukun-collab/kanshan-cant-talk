@@ -1,0 +1,146 @@
+/* ============================================================
+   知乎问题街（Street.tsx）：跟冰钓同一种平面 2D——色块 + 深色描边。
+   配色和冰钓（夜里的深蓝）错开：北极冬天的傍晚，靛蓝天压到地平线上的桃色、低低的太阳。
+   ============================================================ */
+.st { --ink: #0b1254; --peach: #ffd9a8; position: fixed; inset: 0; z-index: 40; overflow: hidden; overflow: clip; background: #eef3ff; user-select: none; -webkit-user-select: none; }
+.st-sky, .st-layer { position: absolute; inset: 0; pointer-events: none; }
+.st-layer g { will-change: transform; }
+.st-layer.front { z-index: 4; }
+.st-star { animation: st-twinkle 3s ease-in-out infinite; }
+@keyframes st-twinkle { 50% { opacity: 0.3; } }
+.st-aurora { animation: st-sway 10s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes st-sway { 50% { transform: translateX(-24px) skewX(-5deg); } }
+
+/* 路上的东西跟着路走 */
+.st-world { position: absolute; left: 0; top: 0; width: 0; height: 100%; z-index: 2; will-change: transform; }
+.st-step { position: absolute; width: calc(14px * var(--u)); height: calc(6px * var(--u)); border-radius: 50%; background: #b6c5ee; pointer-events: none; }
+.st-animal { position: absolute; display: flex; flex-direction: column; align-items: center; }
+.st-animal img { height: 100%; width: auto; display: block; position: relative; z-index: 1; }
+.st-shadow { position: absolute; left: 12%; right: 12%; bottom: calc(-5px * var(--u)); height: calc(10px * var(--u)); border-radius: 50%; background: rgba(11, 18, 84, 0.14); }
+
+.st-me { position: absolute; z-index: 3; display: flex; justify-content: center; pointer-events: none; }
+.st-me img { position: absolute; z-index: 1; left: 50%; bottom: 0; height: 100%; width: auto; translate: -50% 0; opacity: 0; }
+.st-me img.on { opacity: 1; }
+
+/* 说话：平面白泡泡 + 深色描边 + 小尾巴 */
+.st-say {
+  position: absolute; z-index: 3; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, 60vw); margin: 0;
+  padding: 8px 14px 9px; font-size: calc(15px * var(--u) + 2px); font-weight: 800; line-height: 1.4; color: var(--ink);
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); transform-origin: 50% 100%;
+}
+.st-say::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; translate: -50% 0; rotate: 45deg; background: #fff; border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); }
+.st-say.me { background: #e6f0ff; }
+.st-say.me::after { background: #e6f0ff; }
+/* 心里话：跟冰屋里一样的虚线泡泡 */
+.st-thought {
+  position: absolute; z-index: 3; bottom: calc(100% + 18px); left: 40%; width: max-content; max-width: min(300px, 64vw); padding: 10px 16px;
+  font-size: calc(15px * var(--u) + 2px); line-height: 1.5; font-weight: 600; color: #3f4450; background: rgba(255, 255, 255, 0.97);
+  border: 2px dashed #8b90a8; border-radius: 18px; transform-origin: 0 100%;
+}
+.st-thought i { position: absolute; border-radius: 50%; background: #fff; border: 2px dashed #8b90a8; }
+.st-thought .t1 { width: 12px; height: 12px; left: 10px; bottom: -17px; }
+.st-thought .t2 { width: 7px; height: 7px; left: 0; bottom: -29px; }
+
+/* 举着的牌子：一块斜着的白板插在木棍上 */
+.st-sign {
+  position: absolute; z-index: 2; bottom: calc(100% + 26px); left: 50%; translate: -28% 0; width: min(300px, 56vw); padding: 10px 14px 12px; border: 3px solid var(--ink); border-radius: 4px;
+  font: inherit; text-align: left; color: var(--ink); background: #fff; box-shadow: 6px 6px 0 var(--ink); cursor: pointer;
+}
+.st-sign:hover { background: #fff8ee; }
+.st-sign b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; font-size: calc(15px * var(--u) + 2px); line-height: 1.4; font-weight: 900; }
+.st-sign-tag { display: inline-block; padding: 1px 10px 2px; font-size: 12px; font-weight: 900; color: #fff; background: #1772f6; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.st-sign-stick { position: absolute; left: 28%; top: 100%; width: 6px; height: 600px; max-height: var(--stick, 30px); translate: -50% 3px; background: #b07a4a; border: 2px solid var(--ink); border-top: 0; }
+
+.st-snow { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.st-snow i { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0.85; animation: st-fall linear infinite; }
+@keyframes st-fall { to { transform: translate3d(-120px, 110vh, 0); } }
+@media (hover: none) { .st-star, .st-aurora { animation: none; } .st-snow i.a:nth-child(n + 9) { display: none; } }
+
+/* ---------- 顶上 ---------- */
+.st-hud { position: absolute; z-index: 6; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; gap: 12px; padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); pointer-events: none; }
+.st-hud > * { pointer-events: auto; }
+.st-back {
+  --slant: 10px; display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 7px 20px 8px 16px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 900;
+  color: var(--ink); background: #fff; filter: drop-shadow(3px 3px 0 var(--ink));
+}
+.st-plate { display: flex; align-items: stretch; filter: drop-shadow(4px 4px 0 var(--ink)); }
+.st-plate b { padding: 3px 18px 4px 14px; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 4px; color: #fff; background: #f77a31; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.st-plate span { display: flex; align-items: center; margin-left: -6px; padding: 0 14px; font: 400 15px/1 "Anton", Impact, sans-serif; letter-spacing: 1px; color: #fff; background: var(--ink); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.st-pocket-btn {
+  --slant: 9px; margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 6px 18px 7px; border: 0; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 900; letter-spacing: 2px; color: var(--ink); background: var(--peach); filter: drop-shadow(3px 3px 0 var(--ink));
+}
+.st-pocket-btn b { padding: 0 7px; color: #fff; background: #1772f6; }
+
+/* ---------- 细看 ---------- */
+.st-scrim { position: absolute; inset: 0; z-index: 7; background: rgba(11, 18, 84, 0.42); }
+.st-read {
+  position: absolute; z-index: 8; left: 50%; top: 50%; translate: -50% -50%; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 80px); overflow: auto;
+  padding: 22px 26px 20px; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 4px; box-shadow: 10px 10px 0 var(--ink);
+}
+.st-read h3 { margin: 12px 0 8px; font-size: 22px; line-height: 1.35; font-weight: 900; }
+.st-read p { margin: 0; font-size: 15px; line-height: 1.7; color: #3a3f55; }
+.st-ks-line { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 8px 12px; background: #eef3ff; border: 2px dashed #8b90a8; border-radius: 14px; }
+.st-ks-line img { width: 40px; height: auto; flex: none; }
+.st-ks-line span { font-size: 14px; font-weight: 700; line-height: 1.5; }
+.st-read-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.st-go, .st-keep { --slant: 9px; display: inline-flex; padding: 8px 20px 9px; border: 0; font: inherit; font-size: 15px; font-weight: 900; text-decoration: none; cursor: pointer; filter: drop-shadow(3px 3px 0 var(--ink)); }
+.st-go { color: #fff; background: #1772f6; }
+.st-keep { color: var(--ink); background: var(--peach); }
+.st-keep.on { color: #fff; background: #f77a31; }
+.st-on { margin-left: auto; border: 0; padding: 6px 4px; background: none; font: inherit; font-size: 14px; font-weight: 800; color: #5b6080; cursor: pointer; text-decoration: underline; }
+
+/* ---------- 口袋 ---------- */
+.st-pocket {
+  position: absolute; z-index: 8; right: 14px; top: 70px; max-height: calc(100% - 96px); width: min(360px, calc(100vw - 28px)); display: flex; flex-direction: column;
+  color: var(--ink); background: #fff; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+}
+.st-pocket header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; }
+.st-pocket header b { --slant: 8px; padding: 3px 16px; font-size: 18px; font-weight: 900; color: #fff; background: #f77a31; }
+.st-pocket header button { border: 0; background: none; font: inherit; font-weight: 800; color: #5b6080; cursor: pointer; }
+.st-pocket ul { list-style: none; margin: 0; padding: 0 12px 12px; overflow: auto; }
+.st-pocket li { display: flex; gap: 8px; align-items: flex-start; padding: 10px 4px; border-bottom: 2px dashed #d6dcf0; }
+.st-pocket li a { flex: 1; color: inherit; text-decoration: none; }
+.st-pocket li b { display: block; font-size: 14px; line-height: 1.45; }
+.st-pocket li span { font-size: 12px; font-weight: 700; color: #1772f6; }
+.st-pocket li button { border: 0; background: none; font-size: 18px; color: #8a8fa8; cursor: pointer; }
+.st-empty { margin: 8px 18px; color: #6b7080; }
+
+/* 窄屏：牌子窄一点，往左挪（别跑出屏幕右边） */
+.st.narrow .st-sign { width: min(250px, 66vw); translate: -70% 0; }
+.st.narrow .st-plate span { display: none; }
+
+:root[data-mode="elder"] .st-say, :root[data-mode="elder"] .st-thought, :root[data-mode="elder"] .st-sign b { font-size: calc(17px * var(--u) + 3px); }
+:root[data-mode="elder"] .st-read p { font-size: 17px; }
+
+/* 路灯：天黑了才亮（--lamp 0–1，跟着时间慢慢变） */
+.st-glow { opacity: calc(var(--lamp) * 0.3); }
+.st-bulb { fill: color-mix(in srgb, #ffb35c calc(var(--lamp) * 100%), #d9dfee); }
+
+/* 心里话往看山左上方冒（右边是小动物举的牌子） */
+.st:not(.narrow) .st-thought { left: auto; right: 52%; transform-origin: 100% 100%; }
+.st:not(.narrow) .st-thought .t1 { left: auto; right: 6px; bottom: -17px; }
+.st:not(.narrow) .st-thought .t2 { left: auto; right: -8px; bottom: -29px; }
+/* 窄屏：泡泡放到牌子上面一层 */
+.st.narrow .st-thought { left: -10%; bottom: calc(100% + 130px); max-width: 78vw; }
+.st.narrow .st-thought .t1 { left: 46%; bottom: -17px; }
+.st.narrow .st-thought .t2 { left: 44%; bottom: -60px; }
+.st.narrow .st-sign-stick { left: 70%; }
+
+/* 天气（每段随机）：a 组是小雪，b 组是大雪才加的；晴天全淡掉；雾是一层白纱。都慢慢过渡 */
+.st-snow i { transition: opacity 2.4s ease; }
+.st-snow i.b { width: 8px; height: 8px; opacity: 0; }
+.st-snow.w-heavy i.b { opacity: 0.9; }
+.st-snow.w-clear i { opacity: 0; }
+.st-snow.w-fog i.a:nth-child(2n) { opacity: 0; }
+.st-fog { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 3s ease;
+  background: linear-gradient(to bottom, rgba(238, 243, 255, 0) 18%, rgba(238, 243, 255, 0.62) 58%, rgba(238, 243, 255, 0.3) 80%, rgba(238, 243, 255, 0) 100%); }
+.st-fog.on { opacity: 1; }
+.st-steam { animation: st-steam 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes st-steam { 0%, 100% { opacity: 0.5; translate: 0 2px; } 50% { opacity: 1; translate: 0 -5px; } }
+@media (hover: none) { .st-steam { animation: none; } .st-snow i.b:nth-child(n + 26) { display: none; } }
+.st-plate em { position: relative; display: flex; align-items: center; margin-left: -6px; padding: 0 14px 0 16px; font-style: normal; font-size: 15px; font-weight: 900; letter-spacing: 2px; color: var(--ink); background: #fff; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+/* 结伴的第二只：贴着第一只站在后面，脚底和地线对齐 */
+.st-pal { position: absolute; bottom: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; }
+.st-pal img { height: 100%; width: auto; display: block; position: relative; z-index: 1; }
+.st-pal .st-say { bottom: calc(100% + 6px); }

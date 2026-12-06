@@ -1,0 +1,145 @@
+/* 夜间日记（NightDiary.tsx）。前缀 nd-。
+   配色和成长报告（宝蓝）、日历（墨蓝）错开：夜里的深青黑 + 油灯的琥珀光 + 米白纸。 */
+.nd {
+  --ink: #0f2a3d; --paper: #fbf3e2; --rule: rgba(23, 114, 246, 0.2); --amber: #ffb35c; --orange: #f77a31;
+  position: fixed; inset: 0; z-index: 47; overflow: hidden; overflow: clip; color: #fff; background: #061620; touch-action: pan-y;
+}
+.nd-bg { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(170deg, #0a2433 0%, #061620 55%, #030c12 100%); }
+.nd-bg i { position: absolute; display: block; }
+/* 星星：一层静态的点（不做动画，手机也轻） */
+.nd-stars {
+  inset: 0 0 40% 0; opacity: 0.8;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 18%, #fff 60%, transparent), radial-gradient(1.2px 1.2px at 28% 8%, #cfe9ff 60%, transparent),
+    radial-gradient(1.4px 1.4px at 47% 22%, #fff 60%, transparent), radial-gradient(1px 1px at 63% 6%, #fff 60%, transparent),
+    radial-gradient(1.8px 1.8px at 78% 15%, #ffe7c2 60%, transparent), radial-gradient(1.2px 1.2px at 90% 30%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 36% 34%, #cfe9ff 60%, transparent), radial-gradient(1.3px 1.3px at 56% 40%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 8% 44%, #fff 60%, transparent), radial-gradient(1.5px 1.5px at 70% 32%, #cfe9ff 60%, transparent);
+}
+/* 极光：一条斜的渐变带，慢慢挪（只动 transform） */
+.nd-aurora {
+  left: -20%; right: -20%; top: 4%; height: 34%;
+  background: linear-gradient(100deg, transparent 10%, rgba(63, 216, 160, 0.22) 30%, rgba(63, 216, 200, 0.08) 45%, rgba(120, 140, 255, 0.16) 62%, transparent 80%);
+  clip-path: polygon(0 40%, 18% 22%, 40% 38%, 62% 14%, 84% 30%, 100% 18%, 100% 52%, 82% 64%, 60% 46%, 40% 70%, 18% 54%, 0 72%);
+  animation: nd-drift 14s ease-in-out infinite alternate;
+}
+@keyframes nd-drift { to { transform: translateX(6%) skewX(-6deg); } }
+/* 油灯的光：一圈琥珀色，轻轻跳 */
+.nd-lamp {
+  right: -12vmax; top: -16vmax; width: 80vmax; height: 80vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 179, 92, 0.42), rgba(255, 140, 60, 0.16) 45%, transparent 72%);
+  animation: nd-flicker 3.2s steps(1) infinite;
+}
+@keyframes nd-flicker { 0%, 100% { opacity: 1; } 22% { opacity: 0.9; } 48% { opacity: 0.97; } 71% { opacity: 0.86; } }
+@media (hover: none) { .nd-aurora, .nd-lamp { animation: none; } }
+
+/* 贴左边、被裁掉一截的竖排日期 */
+.nd-giant {
+  position: absolute; z-index: 1; left: -0.16em; top: -0.06em; writing-mode: vertical-rl; font-size: min(26vh, 17vw); line-height: 0.92; font-weight: 900;
+  letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 2px rgba(255, 220, 170, 0.34); pointer-events: none; user-select: none; white-space: nowrap;
+}
+.nd-beam {
+  position: absolute; z-index: 1; left: -30vw; right: -30vw; top: 62vh; height: 15vh; pointer-events: none;
+  background: linear-gradient(90deg, rgba(247, 122, 49, 0) 0%, rgba(247, 122, 49, 0.9) 30%, #ffb35c 58%, rgba(255, 179, 92, 0) 100%);
+}
+
+.nd-top { position: absolute; z-index: 5; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 14px; }
+.nd-close {
+  --slant: 10px; display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 7px 20px 8px 16px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 900;
+  color: var(--ink); background: var(--paper); filter: drop-shadow(3px 3px 0 var(--orange));
+}
+.nd-meta { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 13px; font-weight: 800; color: #ffe2bd; }
+.nd-meta b { --slant: 8px; padding: 3px 14px; font-size: 15px; color: #061620; background: var(--amber); }
+
+/* 看山 */
+.nd-hero {
+  position: absolute; z-index: 2; right: 1vw; bottom: -2vh; height: 86vh; max-width: 40vw; object-fit: contain; object-position: bottom; pointer-events: none;
+  filter: drop-shadow(0 0 0 #000) drop-shadow(-10px 6px 0 rgba(255, 179, 92, 0.35));
+}
+
+/* 那一页 */
+.nd-stage { position: absolute; z-index: 3; inset: 64px 0 96px; display: grid; place-items: center; pointer-events: none; }
+.nd-page {
+  position: relative; pointer-events: auto; width: min(52vw, 640px); max-height: 100%; overflow: hidden; margin-left: -8vw;
+  padding: 34px 34px 40px 96px; color: var(--ink); background:
+    linear-gradient(90deg, transparent 74px, rgba(247, 122, 49, 0.55) 74px, rgba(247, 122, 49, 0.55) 76px, transparent 76px),
+    repeating-linear-gradient(180deg, transparent 0 37px, var(--rule) 37px 38px) 0 30px / 100% 100% no-repeat,
+    var(--paper);
+  /* 上边撕过的毛边 */
+  clip-path: polygon(0 2.4%, 4% 0.6%, 9% 2%, 15% 0.4%, 22% 1.8%, 30% 0.2%, 38% 1.6%, 46% 0.4%, 55% 2%, 63% 0.6%, 71% 1.8%, 80% 0.2%, 88% 1.6%, 95% 0.4%, 100% 1.4%, 100% 100%, 0 100%);
+  filter: drop-shadow(10px 12px 0 rgba(0, 0, 0, 0.35));
+}
+.nd-hole { position: absolute; left: 22px; width: 16px; height: 16px; border-radius: 50%; background: #061620; box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.4); }
+.nd-hole.h1 { top: 16%; } .nd-hole.h2 { top: 48%; } .nd-hole.h3 { top: 80%; }
+.nd-margin { position: absolute; left: 30px; top: 70px; display: grid; gap: 12px; width: 44px; }
+.nd-doodle { width: 44px; height: 44px; fill: none; stroke: #1772f6; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nd-doodle.big { width: 52px; height: 52px; }
+.nd-lines { position: relative; font-family: "Kaiti SC", STKaiti, KaiTi, "楷体", serif; font-size: clamp(17px, 1.6vw, 22px); line-height: 38px; }
+.nd-lines p { margin: 0; }
+.nd-lines p.draw { font-style: italic; color: #6a7f8f; }
+.nd-date { font-family: inherit; font-size: 0.78em; color: var(--orange); letter-spacing: 0.06em; }
+.nd-page.drawing .nd-margin { position: static; display: flex; flex-wrap: wrap; gap: 18px; width: auto; margin: 6px 0 6px; }
+.nd-page.drawing .nd-margin .nd-doodle { width: 76px; height: 76px; }
+.nd-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 4px; vertical-align: -0.14em; background: var(--ink); animation: nd-blink 1s steps(1) infinite; }
+@keyframes nd-blink { 50% { opacity: 0; } }
+.nd-words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.nd-words span {
+  padding: 3px 12px 4px; font-size: 17px; font-weight: 900; font-style: italic; color: #fff; background: #1772f6;
+  clip-path: polygon(4% 0, 100% 8%, 96% 100%, 0 90%);
+}
+.nd-seal {
+  position: absolute; right: 22px; bottom: 18px; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%;
+  font-size: 22px; font-weight: 900; line-height: 1; color: var(--orange); border: 3px solid var(--orange); background: rgba(247, 122, 49, 0.06);
+}
+.nd-seal small { font-size: 10px; letter-spacing: 0.1em; margin-top: -14px; }
+.nd-wip {
+  position: absolute; right: 18px; top: 18px; padding: 2px 10px; font-size: 12px; font-weight: 900; color: #fff; background: var(--orange);
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+}
+.nd-err { pointer-events: auto; padding: 8px 18px; font-weight: 800; color: var(--ink); background: var(--paper); }
+
+/* 前后一篇：两块错开的斜切大牌 */
+.nd-nav { position: absolute; z-index: 4; left: 0; right: 0; bottom: 16px; display: flex; justify-content: space-between; padding: 0 3vw; pointer-events: none; }
+.nd-turn {
+  pointer-events: auto; display: grid; justify-items: start; gap: 0; min-width: 132px; padding: 8px 26px 10px 22px; border: 0; cursor: pointer; font: inherit; color: #061620;
+  background: var(--paper); clip-path: polygon(0 8%, 100% 0, 92% 100%, 4% 92%); transition: background 0.15s, color 0.15s;
+}
+.nd-turn.next { justify-items: end; clip-path: polygon(8% 0, 100% 8%, 96% 92%, 0 100%); translate: 0 -10px; }
+.nd-turn small { font-size: 11px; font-weight: 900; letter-spacing: 0.14em; opacity: 0.7; }
+.nd-turn b { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: 0.02em; }
+.nd-turn:not(:disabled):hover { color: var(--paper); background: var(--orange); }
+/* 没有前 / 后一篇就不摆那个按钮（灰着的空按钮会叠在看山腿上） */
+.nd-turn:disabled { cursor: default; visibility: hidden; }
+
+/* 窄屏 / 竖屏：看山在右上角，纸铺满下面 */
+.nd.narrow .nd-giant { font-size: min(15vh, 22vw); }
+.nd.narrow .nd-hero { right: -4vw; top: 46px; bottom: auto; height: 30vh; max-width: 52vw; }
+.nd.narrow .nd-stage { inset: calc(46px + 22vh) 12px 84px; align-items: start; }
+.nd.narrow .nd-page { width: 100%; margin-left: 0; padding: 26px 18px 30px 66px; background:
+    linear-gradient(90deg, transparent 54px, rgba(247, 122, 49, 0.55) 54px, rgba(247, 122, 49, 0.55) 56px, transparent 56px),
+    repeating-linear-gradient(180deg, transparent 0 33px, var(--rule) 33px 34px) 0 22px / 100% 100% no-repeat, var(--paper); }
+.nd.narrow .nd-lines { font-size: 16px; line-height: 34px; }
+.nd.narrow .nd-hole { left: 14px; width: 12px; height: 12px; }
+.nd.narrow .nd-margin { left: 16px; top: 60px; width: 32px; gap: 8px; }
+.nd.narrow .nd-doodle { width: 32px; height: 32px; }
+.nd.narrow .nd-seal { width: 66px; height: 66px; font-size: 17px; right: 12px; bottom: 12px; }
+.nd.narrow .nd-turn { min-width: 108px; padding: 6px 18px 8px 16px; }
+.nd.narrow .nd-turn b { font-size: 24px; }
+.nd.narrow .nd-beam { top: 30vh; height: 9vh; }
+.nd.narrow .nd-meta span { display: none; }
+/* 矮的横屏（812×375 之类） */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .nd-stage { inset: 52px 0 70px; }
+  .nd-lines { font-size: 14.5px; line-height: 27px; }
+  /* 矮横屏：纸往左边的竖排大字那边加宽，一行多放几个字；还放不下就在纸里滚（横线跟着字走） */
+  .nd-page { width: min(70vw, 640px); margin-left: -22vw; overflow-y: auto; scrollbar-width: none; padding: 12px 22px 14px 80px; background:
+    linear-gradient(90deg, transparent 62px, rgba(247, 122, 49, 0.55) 62px, rgba(247, 122, 49, 0.55) 64px, transparent 64px),
+    repeating-linear-gradient(180deg, transparent 0 26px, var(--rule) 26px 27px) 0 8px / 100% 100% no-repeat, var(--paper);
+    background-attachment: local; }
+  .nd-page::-webkit-scrollbar { display: none; }
+  .nd-margin { top: 48px; left: 22px; width: 34px; gap: 6px; }
+  .nd-doodle { width: 34px; height: 34px; }
+  .nd-turn { padding: 4px 18px 6px 14px; min-width: 100px; }
+  .nd-turn b { font-size: 22px; }
+  .nd-nav { bottom: 8px; }
+}

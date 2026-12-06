@@ -1,0 +1,137 @@
+/* 每日报纸：冰原日报（Paper.tsx）。整张报纸是暖白的新闻纸 + 细网格；看山读报那块是深色斜板（WordMenu 住在里面） */
+.paper-prop {
+  position: absolute; z-index: 2; pointer-events: auto; border: 0; padding: 0; background: none; cursor: pointer;
+  aspect-ratio: 420 / 278; transform-origin: 50% 100%; filter: drop-shadow(0 8px 6px rgba(9, 64, 142, 0.22));
+  transition: filter 0.35s var(--ease-out);
+}
+.paper-prop img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.paper-prop:hover { filter: drop-shadow(0 8px 6px rgba(9, 64, 142, 0.22)) brightness(1.06) drop-shadow(0 0 12px rgba(255, 255, 255, 0.8)); }
+.paper-prop:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 10px; }
+.paper-prop .bk-tag { top: -30%; }
+.paper-prop:hover .bk-tag, .paper-prop:focus-visible .bk-tag, .paper-prop.spot .bk-tag { opacity: 1; }
+.paper-prop.spot .bk-tag { background: #f77a31; color: #191b1f; }
+/* 今天还没看：报纸轻轻一跳（只在冰屋里，transform 合成器做） */
+.paper-prop.fresh img { animation: pp-nudge 3.2s ease-in-out infinite; transform-origin: 50% 100%; will-change: transform; }
+@keyframes pp-nudge { 0%, 82%, 100% { transform: none; } 88% { transform: rotate(-4deg) translateY(-3px); } 94% { transform: rotate(2deg); } }
+
+.paper {
+  position: fixed; inset: 0; z-index: 40; overflow: auto; color: #191b1f;
+  background:
+    linear-gradient(rgba(25, 27, 31, 0.045) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, rgba(25, 27, 31, 0.03) 1px, transparent 1px) 0 0 / 28px 100%,
+    #f4efe4;
+}
+.pp-hud { position: fixed; z-index: 3; left: max(16px, 2vw); top: max(14px, 2vh); }
+.pp-wrap {
+  min-height: 100%; display: grid; grid-template-columns: minmax(320px, 0.95fr) minmax(0, 1.25fr); gap: clamp(16px, 3vw, 44px);
+  padding: 72px max(16px, 3vw) 32px;
+}
+
+/* 左：看山读报 */
+.pp-read {
+  position: relative; align-self: start; padding: 22px 22px 18px; color: #fff; background: #0b1254;
+  clip-path: polygon(0 0, 100% 3%, 97% 100%, 2% 97%); filter: drop-shadow(8px 8px 0 #f77a31);
+}
+.pp-ks { position: relative; display: flex; align-items: flex-end; gap: 10px; min-height: 140px; }
+.pp-ks > img { flex: none; width: clamp(110px, 12vw, 150px); filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.35)); }
+.pp-bubble {
+  position: relative; margin: 0 0 30px; padding: 12px 16px; font-size: 17px; font-weight: 800; line-height: 1.6; color: #0b1254; background: #fffdf8;
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 18% 86%, 6% 100%, 8% 86%, 0 86%); padding-bottom: 22px;
+}
+.pp-bubble.ok { background: #ffd9bf; }
+.pp-read .wm { margin: 0; padding-top: 0; }
+.pp-read .wm-zh { font-size: clamp(18px, 2vw, 24px); letter-spacing: 1px; }
+.pp-read .wm-ransom span { font-size: clamp(30px, 3.4vw, 46px); }
+.pp-read .wm-ask { font-size: 14px; }
+.pp-read .wm-band { display: none; }
+.pp-read .wm-it:disabled .wm-zh { color: rgba(255, 255, 255, 0.35); text-decoration: line-through 3px #f77a31; }
+.pp-read .wm-note { display: none; }
+.pp-stamp {
+  display: inline-block; margin: 4px 0 6px 8px; padding: 6px 18px 8px; font-size: 30px; font-weight: 900; letter-spacing: 6px; color: #f77a31;
+  border: 4px solid #f77a31; border-radius: 6px;
+}
+
+/* 右：报纸 */
+.pp-sheet { position: relative; min-width: 0; }
+.pp-mast { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 5px double #191b1f; }
+.pp-mast .wm-ransom .r0 { color: #191b1f; text-shadow: 3px 3px 0 #18afff; }
+.pp-mast .wm-ransom .r1 { background: #f77a31; color: #191b1f; }
+.pp-mast .wm-ransom .r2 { color: #1772f6; -webkit-text-stroke: 0; }
+.pp-mast p { display: flex; flex-direction: column; gap: 2px; margin: 0 0 6px; }
+.pp-mast p b { font-size: 15px; font-weight: 900; }
+.pp-mast p span { font-size: 12px; color: #6b7080; letter-spacing: 1px; }
+/* 再印一份：报头右边一枚歪着的戳 */
+.pp-reprint {
+  margin: 0 0 6px auto; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 14px 7px;
+  border: 2.5px solid #f77a31; background: #fff4ea; color: #191b1f; cursor: pointer; font: inherit;
+  clip-path: polygon(0 6px, 6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+  box-shadow: inset 0 0 0 2px #fff4ea, inset 0 0 0 3.5px rgba(247, 122, 49, 0.45);
+}
+.pp-reprint b { font-size: 15px; font-weight: 900; font-style: italic; letter-spacing: 3px; color: #f77a31; }
+.pp-reprint small { font-size: 11px; color: #6b7080; letter-spacing: 1px; }
+.pp-reprint:hover { background: #f77a31; }
+.pp-reprint:hover b, .pp-reprint:hover small { color: #fff; }
+.pp-reprint:disabled { opacity: 0.5; cursor: default; }
+.pp-wait { margin: 24px 0; font-size: 15px; color: #6b7080; }
+.pp-stories { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; }
+.pp-stories li { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 14px 0 12px; border-top: 2px solid #191b1f; min-width: 0; }
+.pp-stories li.lead { grid-column: 1 / -1; padding-top: 26px; }
+.pp-stories h3 { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.45; }
+.pp-stories li.lead h3 { font-size: clamp(22px, 2.4vw, 30px); }
+.pp-tag { --slant: 7px; position: absolute; top: -12px; left: 0; padding: 2px 12px 3px; font-size: 12px; font-weight: 900; color: #fff; background: #0b1254; }
+.pp-by { display: flex; align-items: center; gap: 8px; margin: 0; color: inherit; text-decoration: none; font-size: 13px; }
+.pp-by img, .pp-by i { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #c9daf5; }
+.pp-by span { display: flex; flex-direction: column; min-width: 0; }
+.pp-by b { color: #1772f6; }
+.pp-by small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #6b7080; }
+.pp-by.q, .pp-by.friend { font-size: 12px; font-weight: 800; color: #6b7080; }
+.pp-by.friend b { color: #1772f6; }
+.pp-text { margin: 0; font-size: 14px; line-height: 1.75; color: #3b3f47; overflow-wrap: anywhere; }
+.pp-more { align-self: flex-start; font-size: 13px; font-weight: 800; color: #1772f6; text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .pp-wrap { grid-template-columns: 1fr; padding-top: 64px; }
+  .pp-stories { grid-template-columns: 1fr; }
+  .pp-ks { min-height: 110px; }
+}
+
+/* 纠正：存档短片那种斜切条目卡（No·1 大号码 + 一句话），选中 / 悬停变橙，错的划掉 */
+.pp-fix { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.pp-ask { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0; font-size: 14px; font-weight: 800; line-height: 1.6; color: #dff7ff; }
+.pp-ask b { --slant: 7px; flex: none; padding: 2px 12px 3px; font-size: 13px; color: #0b1254; background: #f77a31; }
+.pp-opts { list-style: none; margin: 0; padding: 0 8px 4px 0; display: flex; flex-direction: column; gap: 8px; }
+.pp-opts li { transform-origin: 0 50%; }
+.pp-opts button {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 16px 9px 12px; border: 0; cursor: pointer; text-align: left;
+  font: inherit; color: #0b1254; background: #fffdf8; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  transition: background 0.15s, translate 0.18s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.pp-opts button:hover:not(:disabled), .pp-opts button:focus-visible { background: #f77a31; translate: 10px 0; outline: none; }
+.pp-no { flex: none; display: flex; align-items: baseline; font-size: 28px; font-weight: 900; font-style: italic; line-height: 1; color: #1772f6; }
+.pp-no small { font-size: 12px; letter-spacing: 1px; }
+.pp-opts button:hover:not(:disabled) .pp-no, .pp-opts button:focus-visible .pp-no { color: #0b1254; }
+.pp-t { font-size: 15px; font-weight: 800; line-height: 1.5; }
+.pp-opts button.crossed { cursor: default; background: rgba(255, 253, 248, 0.25); color: rgba(255, 255, 255, 0.55); }
+.pp-opts button.crossed .pp-t { text-decoration: line-through 2px #f77a31; }
+.pp-opts button.crossed .pp-no { color: rgba(255, 255, 255, 0.4); }
+.pp-opts button.armed { background: #f77a31; translate: 10px 0; }
+.pp-opts button.armed .pp-no { color: #0b1254; }
+.pp-opts button.armed .pp-again { color: #0b1254; }
+.pp-opts em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 900; color: #f77a31; }
+
+/* 五种模式：长辈 / 幼幼 / 小朋友读的字要大（报纸是正文最多的一页） */
+:root[data-mode="elder"] .pp-bubble, :root[data-mode="toddler"] .pp-bubble { font-size: 20px; }
+:root[data-mode="elder"] .pp-t, :root[data-mode="toddler"] .pp-t, :root[data-mode="kid"] .pp-t { font-size: 18px; }
+:root[data-mode="elder"] .pp-text, :root[data-mode="kid"] .pp-text, :root[data-mode="toddler"] .pp-text { font-size: 16px; line-height: 1.8; }
+:root[data-mode="elder"] .pp-ask, :root[data-mode="toddler"] .pp-ask { font-size: 16px; }
+:root[data-mode="elder"] .pp-stories h3 { font-size: 20px; }
+:root[data-mode="elder"] .pp-by { font-size: 15px; }
+:root[data-mode="elder"] .pp-by small { font-size: 13px; }
+/* "纠正他"大按钮：点开整屏构图 */
+.pp-go {
+  --slant: 16px; align-self: flex-start; display: flex; align-items: baseline; gap: 14px; margin-top: 6px; padding: 12px 40px 14px 26px; border: 0; cursor: pointer; font: inherit;
+  color: #0b1254; background: #f77a31; filter: drop-shadow(5px 5px 0 #fffdf8);
+}
+.pp-go b { font-size: 30px; font-weight: 900; font-style: italic; letter-spacing: 0.06em; }
+.pp-go span { font-size: 14px; font-weight: 800; }
+.pp-go:hover { background: #fffdf8; filter: drop-shadow(5px 5px 0 #f77a31); }

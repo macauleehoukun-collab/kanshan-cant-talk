@@ -1,0 +1,193 @@
+/* ============================================================
+   每天第一次打开的"第 N 天"（DayTurn.tsx）
+   P3R 日历：巨字压小英文、日期一格格、三角光标、蓝色海水圆盘 + 白色斜切。
+   手机流畅：只动 transform / opacity，不用 filter、backdrop-filter。
+   ============================================================ */
+.dt {
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; overflow: clip; cursor: pointer;
+  /* 不透：底下主界面的字（"看山的家……"、泡泡）会压在日期条上 */
+  background: #061331; transform-origin: 50% 50%;
+  color: #fff; user-select: none; -webkit-tap-highlight-color: transparent;
+  --cell: clamp(42px, 6.2vw, 82px);
+}
+
+/* 海水大圆盘 */
+.dt-disc {
+  position: absolute; left: 34%; top: 50%; width: min(132vh, 104vw); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #36c6ff 0%, #1772f6 38%, #0b3fae 66%, #0a2a78 100%);
+  box-shadow: 0 0 0 10px rgba(232, 246, 255, 0.9), 14px 14px 0 10px #f77a31;
+}
+.dt-disc i {
+  position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(232, 246, 255, 0.55);
+  scale: 0.2; opacity: 0; animation: dt-ring 3.3s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+@keyframes dt-ring { 0% { scale: 0.15; opacity: 0; } 15% { opacity: 0.9; } 100% { scale: 1; opacity: 0; } }
+
+/* 白色斜切（P3R 日历右边那块白） */
+.dt-slab {
+  position: absolute; inset: 0; background: #f4f8ff;
+  clip-path: polygon(64% 100%, 100% 22%, 100% 100%);
+}
+.dt-slab::after {
+  content: ""; position: absolute; inset: 0; background: #f77a31;
+  clip-path: polygon(61.6% 100%, 100% 17.4%, 100% 19.6%, 63.1% 100%);
+}
+
+/* 巨字 */
+.dt-count { position: absolute; left: 5vw; top: 9vh; }
+.dt-tag {
+  display: inline-block; background: #0b1254; color: #e8f6ff; font-weight: 900; letter-spacing: 0.12em;
+  font-size: clamp(11px, 1.6vh, 15px); padding: 4px 14px 4px 10px; box-shadow: 4px 4px 0 #f77a31;
+}
+.dt-big {
+  display: flex; align-items: flex-end; gap: 0.04em; line-height: 0.86; margin-top: 0.06em;
+  font-size: clamp(84px, 31vh, 320px); font-weight: 900; font-style: italic; letter-spacing: -0.04em;
+  transform-origin: 0 100%;
+}
+.dt-odo { display: inline-flex; }
+.dt-digit {
+  /* 只上下裁（里程表滚动要藏住上一格），左右放开：斜体数字的尖会伸出格子，用 overflow 会被切掉 */
+  display: inline-block; height: 1em; overflow: visible; clip-path: inset(-0.04em -0.6em -0.04em -0.6em); color: #fff;
+  text-shadow: 0.05em 0.05em 0 #0b1254;
+}
+.dt-digit.k1 { color: #e8f6ff; }
+.dt-digit.k2 { color: #fff; }
+.dt-roll { display: block; height: 1em; }
+.dt-roll.col { height: 2em; }
+.dt-roll.col > span { display: block; height: 1em; }
+.dt-di {
+  font-size: 0.3em; line-height: 1; padding: 0.08em 0.16em; font-style: normal; margin-bottom: 0.18em;
+  box-shadow: 0.06em 0.06em 0 #0b1254;
+}
+.dt-di.k0 { background: #fff; color: #1772f6; rotate: -8deg; align-self: flex-start; margin-top: 0.3em; }
+.dt-di.k1 { background: #f77a31; color: #fff; rotate: 6deg; }
+.dt-sub {
+  margin-top: 1.4vh; font-weight: 800; font-size: clamp(14px, 2.6vh, 24px); letter-spacing: 0.04em;
+  display: flex; align-items: baseline; gap: 2px; flex-wrap: wrap;
+}
+.dt-sub b { font-size: 1.5em; font-style: italic; margin: 0 2px; }
+.dt-streak {
+  margin-left: 14px; font-size: 0.72em; background: #e8f6ff; color: #0b1254; padding: 3px 10px;
+  transform: skewX(-10deg); display: inline-block;
+}
+
+/* 日期条 */
+.dt-strip {
+  position: absolute; left: 5vw; bottom: 7vh; display: flex; list-style: none; margin: 0; padding: 0;
+}
+.dt-strip li {
+  position: relative; width: var(--cell); display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-weight: 900; color: rgba(232, 246, 255, 0.8);
+}
+.dt-strip li small { font-size: calc(var(--cell) * 0.2); opacity: 0.8; }
+.dt-strip li b { font-size: calc(var(--cell) * 0.46); font-style: italic; line-height: 1; }
+.dt-strip li.after { opacity: 0.38; }
+.dt-strip li.today { color: #fff; }
+.dt-strip li.today b {
+  font-size: calc(var(--cell) * 0.62); background: #fff; color: #1772f6; padding: 0 0.12em; transform: skewX(-8deg);
+  box-shadow: 4px 4px 0 #0b1254;
+}
+.dt-snow { width: calc(var(--cell) * 0.28); height: calc(var(--cell) * 0.28); color: #8fe0ff; }
+.dt-cursor {
+  position: absolute; left: 50%; bottom: calc(var(--cell) * -0.42); width: calc(var(--cell) * 0.36); height: calc(var(--cell) * 0.32);
+  margin-left: calc(var(--cell) * -0.18); background: #f77a31; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* 看山 + 身高尺 */
+.dt-me {
+  position: absolute; right: 5vw; bottom: 4vh; height: 74vh; display: flex; align-items: flex-end; gap: 1.2vw;
+}
+.dt-ruler {
+  position: relative; width: clamp(34px, 3.6vw, 52px); height: 100%;
+  background: repeating-linear-gradient(to top, transparent 0 calc(100% / 12 - 2px), rgba(232, 246, 255, 0.7) calc(100% / 12 - 2px) calc(100% / 12));
+  -webkit-mask: linear-gradient(to right, #000 0 40%, transparent 40%); mask: linear-gradient(to right, #000 0 40%, transparent 40%);
+}
+.dt-ruler::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #e8f6ff; }
+.dt-ruler-wrap { position: relative; height: 100%; }
+.dt-ruler-wrap .tick {
+  position: absolute; left: calc(clamp(34px, 3.6vw, 52px) * 0.46); translate: 0 50%; font-size: clamp(10px, 1.4vh, 13px); font-weight: 900;
+  color: #e8f6ff; text-shadow: 1px 1px 0 #0b1254;
+}
+.dt-fill { position: absolute; left: -3px; bottom: 0; width: 10px; background: #fff; box-shadow: 3px 0 0 #0b1254; }
+.dt-fill::after { content: ""; position: absolute; left: -4px; right: -4px; top: -4px; height: 8px; background: #f77a31; }
+.dt-ghost { position: absolute; left: -10px; width: 30px; border-top: 3px dashed #f77a31; }
+.dt-cm {
+  position: absolute; right: calc(100% + 10px); translate: 0 50%; display: flex; align-items: baseline; gap: 2px;
+  background: #0b1254; color: #fff; padding: 2px 8px; font-weight: 900; white-space: nowrap; transform: skewX(-10deg);
+  box-shadow: 3px 3px 0 #f77a31;
+}
+.dt-cm b { font-size: clamp(16px, 3vh, 28px); font-style: italic; }
+.dt-cm small { font-size: 11px; }
+.dt-ks {
+  height: 74%; width: auto; object-fit: contain; transform-origin: 50% 100%; pointer-events: none;
+}
+.dt.grew .dt-ks { height: 80%; }
+
+/* 长了一格：橙色横带 */
+.dt-grow {
+  position: absolute; left: 3vw; right: 38vw; top: 47vh; display: grid; grid-template-columns: auto 1fr; align-items: center;
+  column-gap: 18px; padding: 10px 24px 12px; background: #f77a31; color: #fff; transform-origin: 30% 50%;
+  clip-path: polygon(0 12%, 100% 0, 98% 100%, 1% 88%); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.12);
+}
+.dt-grow small { grid-row: 1; font-size: clamp(13px, 2.2vh, 20px); font-weight: 900; background: #0b1254; padding: 2px 10px; transform: skewX(-10deg); }
+.dt-grow b { grid-row: 1 / span 2; grid-column: 2; font-size: clamp(44px, 11vh, 112px); font-weight: 900; line-height: 1; letter-spacing: 0.04em; text-shadow: 0.05em 0.05em 0 #0b1254; }
+.dt-grow span { grid-row: 2; grid-column: 1; font-size: clamp(13px, 2.2vh, 20px); font-weight: 900; font-style: italic; }
+.dt-grow q { grid-column: 1 / span 2; font-size: clamp(14px, 2.4vh, 20px); font-weight: 700; quotes: "「" "」"; margin-top: 4px; }
+
+/* 下一次长高还差什么 */
+/* 放在"几月几日"那一行下面：巨字 + 标签 + 日期行的高度加起来，再空一点 */
+.dt-next {
+  position: absolute; left: 5vw; width: min(40vw, 440px);
+  top: calc(9vh + 26px + clamp(84px, 31vh, 320px) * 0.92 + 1.4vh + clamp(14px, 2.6vh, 24px) * 2.6 + 4vh);
+}
+.dt-next small {
+  display: inline-block; font-weight: 900; font-size: clamp(11px, 1.7vh, 14px); background: #fff; color: #0b1254; padding: 2px 10px;
+  transform: skewX(-10deg); box-shadow: 3px 3px 0 #1772f6;
+}
+.dt-next ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.dt-next li {
+  position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; overflow: hidden;
+  padding: 4px 10px; background: rgba(11, 18, 84, 0.7); font-weight: 800; font-size: clamp(12px, 1.8vh, 15px);
+  clip-path: polygon(0 0, 100% 0, 98% 100%, 0 100%);
+}
+.dt-next li i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(23, 114, 246, 0.75); z-index: 0; }
+.dt-next li span, .dt-next li b { position: relative; z-index: 1; }
+.dt-next li.ok i { background: rgba(247, 122, 49, 0.85); }
+.dt-preview {
+  position: absolute; right: 12px; top: 12px; font-size: 12px; font-weight: 900; background: #0b1254; padding: 2px 8px;
+}
+
+/* 不宽不窄（4:3、5:4 这类）：巨字小一号，尺子和看山往右收，不压到"天"字 */
+@media (max-aspect-ratio: 3/2) and (min-aspect-ratio: 4/5) {
+  .dt-big { font-size: clamp(76px, 24vh, 260px); }
+  .dt-me { height: 62vh; right: 3vw; }
+  .dt-next { width: min(36vw, 400px); top: calc(9vh + 26px + clamp(76px, 24vh, 260px) * 0.92 + 1.4vh + clamp(14px, 2.6vh, 24px) * 2.6 + 4vh); }
+}
+
+/* 手机竖屏 / 平板竖屏：巨字在上，看山在右中，日期条贴底 */
+@media (max-aspect-ratio: 4/5) {
+  .dt { --cell: 11.2vw; }
+  .dt-disc { left: 50%; top: 40%; width: 140vw; }
+  .dt-slab { clip-path: polygon(46% 0, 100% 0, 100% 30%); }
+  .dt-slab::after { clip-path: polygon(42% 0, 44.5% 0, 100% 32.6%, 100% 34%); }
+  .dt-count { top: 7vh; }
+  .dt-big { font-size: clamp(80px, 17vh, 200px); }
+  .dt-me { right: 2vw; bottom: 13vh; height: 42vh; }
+  /* 放到日期下面、尺子右边那块空地上（原来贴底，盖住了尺子上的身高牌） */
+  .dt-next { top: 39vh; bottom: auto; left: auto; right: 4vw; width: 54vw; }
+  .dt.grew .dt-next { top: 47vh; }
+  .dt-strip { left: 4vw; bottom: 4vh; }
+  .dt-grow { left: 0; right: 0; top: 35.5vh; padding: 8px 16px 10px; column-gap: 12px; }
+  .dt-grow b { font-size: clamp(34px, 11vw, 64px); white-space: nowrap; }
+}
+/* 手机横屏（矮）：字小一点，看山不出框 */
+@media (max-height: 460px) and (min-aspect-ratio: 4/5) {
+  .dt { --cell: clamp(34px, 5.2vw, 52px); }
+  .dt-count { top: 5vh; }
+  .dt-big { font-size: 26vh; }
+  .dt-me { height: 82vh; }
+  .dt-next { top: auto; bottom: calc(5vh + var(--cell) * 1.6); }
+  .dt-next ul { gap: 3px; }
+  .dt-strip { bottom: 5vh; }
+  .dt-grow { top: 40vh; padding: 6px 16px 8px; }
+}

@@ -1,0 +1,79 @@
+/* ============================================================
+   串门（Kin.tsx）：问题街上碰到别人家的看山，停下来聊一会儿。
+   跟问题街同一种平面 2D：色块 + 深色描边 + 硬投影。整屏：两只看山各占一边，中间一句一句冒话。
+   ============================================================ */
+.kin-sprite { position: relative; display: block; height: 100%; aspect-ratio: 395 / 520; transform: scaleX(-1); }
+.kin-sprite img { display: block; width: 100%; height: 100%; }
+.kin-sprite svg { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; }
+
+.kin-stage { --ink: #0b1254; position: absolute; inset: 0; z-index: 9; overflow: hidden; overflow: clip; color: var(--ink); background: rgba(11, 18, 84, 0.55); }
+.kin-band { position: absolute; left: -10%; right: -10%; pointer-events: none; }
+.kin-band.a { top: 12%; height: 46%; rotate: -8deg; background: #ffd9a8; border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink); }
+.kin-band.b { top: 52%; height: 60%; rotate: -8deg; background: #f77a31; border-top: 4px solid var(--ink); }
+.kin-ghost {
+  position: absolute; left: 1vw; top: 6vh; writing-mode: vertical-rl; font-size: min(26vh, 22vw); font-weight: 900; line-height: 0.9; letter-spacing: -0.04em;
+  color: transparent; -webkit-text-stroke: 3px rgba(11, 18, 84, 0.25); pointer-events: none;
+}
+
+.kin-head { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: max(14px, env(safe-area-inset-top)) 18px 12px; background: #0b1254; border-bottom: 4px solid #0b1254; }
+.kin-tag { padding: 2px 12px 3px; font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #fff; background: var(--ink); clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+.kin-head h2 { margin: 0; padding: 2px 18px 4px; font-size: clamp(20px, 3.4vw, 32px); font-weight: 900; font-style: italic; color: var(--ink); background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); rotate: -2deg; }
+.kin-head small { font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 1px 0 var(--ink); }
+.kin-close { --slant: 9px; margin-left: auto; padding: 7px 20px 8px; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 900; color: var(--ink); background: #fff; filter: drop-shadow(3px 3px 0 var(--ink)); }
+
+.kin-me, .kin-them { position: absolute; z-index: 2; bottom: -2vh; height: min(52vh, 40vw); pointer-events: none; transition: translate 0.25s; }
+.kin-me { left: 2vw; }
+.kin-them { right: 2vw; }
+.kin-me img { height: 100%; width: auto; display: block; }
+.kin-me.talk, .kin-them.talk { translate: 0 -10px; }
+
+/* 中间：一句一句 */
+.kin-talk {
+  position: absolute; z-index: 3; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 70px); bottom: 3vh; translate: -50% 0; width: min(560px, 46vw);
+  display: flex; flex-direction: column; gap: 14px; overflow: auto; scrollbar-width: none; padding: 6px 10px 10px;
+}
+.kin-talk::-webkit-scrollbar { display: none; }
+.kin-wait { align-self: center; margin: 22vh 0 0; padding: 8px 16px; font-size: 17px; font-weight: 800; background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); }
+.kin-talk ol { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.kin-talk li {
+  position: relative; max-width: 78%; padding: 9px 15px 10px; font-size: calc(15px + 0.25vw); font-weight: 800; line-height: 1.45;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink);
+}
+.kin-talk li.me { align-self: flex-start; background: #e6f0ff; border-bottom-left-radius: 4px; }
+.kin-talk li.host { align-self: flex-end; background: #fff4e6; border-bottom-right-radius: 4px; }
+
+.kin-after { display: flex; flex-direction: column; gap: 12px; }
+.kin-gifts { display: flex; justify-content: space-between; gap: 10px; margin: 4px 0 0; }
+.kin-gifts span { padding: 5px 12px 6px; font-size: 14px; font-weight: 800; color: #fff; background: var(--ink); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.kin-gifts b { color: #ffd9a8; }
+.kin-brought { position: relative; padding: 14px 18px 16px; background: #fff; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); rotate: -1.2deg; }
+.kin-brought small { display: inline-block; padding: 1px 10px 2px; font-size: 12px; font-weight: 900; color: #fff; background: #1772f6; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.kin-brought > b { display: block; margin: 8px 0 4px; font-size: calc(18px + 0.4vw); font-weight: 900; line-height: 1.35; }
+.kin-ask { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: #3f4450; }
+.kin-act { display: flex; align-items: center; gap: 12px; }
+.kin-go { --slant: 10px; padding: 8px 26px 9px; border: 0; cursor: pointer; font: inherit; font-size: 17px; font-weight: 900; letter-spacing: 2px; color: #fff; background: #f77a31; filter: drop-shadow(4px 4px 0 var(--ink)); }
+.kin-go:disabled { opacity: 0.6; }
+.kin-note { display: flex; flex-wrap: wrap; gap: 8px; }
+.kin-note input { flex: 1 1 200px; min-width: 0; padding: 9px 12px; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: #fff; border: 2.5px solid var(--ink); border-radius: 4px; }
+.kin-note button { --slant: 8px; padding: 8px 18px; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 900; color: var(--ink); background: #ffd9a8; filter: drop-shadow(3px 3px 0 var(--ink)); }
+.kin-note button:disabled { opacity: 0.5; cursor: default; }
+.kin-note em { flex-basis: 100%; font-style: normal; font-size: 13px; font-weight: 800; color: #fff; }
+.kin-noted { margin: 0; padding: 8px 12px; font-size: 15px; font-weight: 800; background: #fff; border: 2.5px solid var(--ink); }
+.kin-noted span { margin-left: 6px; font-size: 13px; font-weight: 700; color: #6b7080; }
+
+/* 手机竖屏：两只看山缩到底下两角，话放在上面 */
+@media (max-aspect-ratio: 1/1) {
+  .kin-ghost { font-size: 26vw; opacity: 0.7; }
+  .kin-me, .kin-them { height: 22vh; bottom: -1vh; }
+  .kin-talk { top: calc(max(14px, env(safe-area-inset-top)) + 108px); bottom: 21vh; width: calc(100vw - 28px); }
+  .kin-head h2 { font-size: 20px; }
+  .kin-talk li { max-width: 86%; }
+}
+
+/* 街上那只：比小动物多一个名牌 */
+.st-animal.kin .kin-sprite { height: 100%; }
+.st-kin-call {
+  position: absolute; z-index: 2; bottom: calc(100% + 18px); left: 50%; translate: -50% 0; width: max-content; padding: 8px 18px 9px; border: 3px solid var(--ink); border-radius: 4px;
+  font: inherit; font-size: calc(15px * var(--u) + 2px); font-weight: 900; color: #fff; background: #f77a31; box-shadow: 5px 5px 0 var(--ink); cursor: pointer;
+}
+.st-kin-call small { display: block; font-size: 12px; font-weight: 800; color: #ffe9d2; }

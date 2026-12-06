@@ -1,0 +1,158 @@
+/* ============================================================
+   极夜推理（Mystery.tsx）：比汤锅那一屏更深的夜，一盏油灯的暖光；
+   左边案卷 + 看山，右边三张斜放的嫌疑人卡（冰晶切面名牌、各一种颜色）。
+   指认时证词变成一句一句能点的字条（知乎橙的虚线）。复用 soup.css 的纸卡、HUD、按钮。
+   ============================================================ */
+
+.mystery:not(.fg-node) {
+  position: fixed; inset: 0; z-index: 42; overflow: hidden; overflow: clip; color: #191b1f;
+  background: linear-gradient(180deg, #060a33 0%, #0e1b6e 58%, #15288f 100%);
+}
+.my-glow {
+  position: absolute; left: -10vw; bottom: -20vh; width: 70vw; height: 80vh; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 170, 90, 0.32), rgba(255, 138, 61, 0.1) 55%, transparent);
+  will-change: opacity; animation: my-flicker 4.5s ease-in-out infinite;
+}
+@keyframes my-flicker { 0%, 100% { opacity: 1; } 40% { opacity: 0.82; } 55% { opacity: 0.95; } 70% { opacity: 0.86; } }
+.my-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.my-aurora { fill: #7d6bff; opacity: 0.22; will-change: transform; animation: soup-sway 12s ease-in-out infinite; transform-origin: 50% 0; }
+/* 竖排巨字：背景里的"极夜推理"，像冰面下透出来的字 */
+.my-big {
+  position: absolute; right: max(10px, 1.5vw); top: 64px; writing-mode: vertical-rl; pointer-events: none; user-select: none;
+  font-size: min(16vh, 150px); font-weight: 900; font-style: italic; line-height: 1; letter-spacing: 0.06em;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(184, 243, 255, 0.16);
+}
+
+.my-hud { z-index: 6; }
+.soup-plate.my-plate span { background: #7d6bff; }
+
+/* ---------- 版面：左 案卷 + 看山 / 右 嫌疑人 / 底下 一条操作栏 ---------- */
+.my-main {
+  position: absolute; z-index: 4; top: 70px; bottom: 16px; left: max(16px, 3vw); right: max(16px, 3vw);
+  display: grid; grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.6fr); grid-template-rows: minmax(0, 1fr) auto; gap: 14px 18px;
+}
+.my-intro { grid-column: 1 / -1; align-self: center; justify-self: center; width: min(600px, 100%); display: flex; flex-direction: column; gap: 10px; }
+
+.my-cast { list-style: none; margin: 4px 0 2px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.my-cast li { --hue: #1772f6; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.my-cast .my-mark { color: #fff; background: var(--hue); }
+.my-cast small { font-size: 11px; font-weight: 800; color: #6b7080; }
+.my-cast.busy li { will-change: transform; animation: my-hop 1.1s ease-in-out infinite; }
+@keyframes my-hop { 0%, 60%, 100% { transform: translateY(0); } 25% { transform: translateY(-8px) rotate(-6deg); } }
+
+.my-left { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.my-file > .soup-k { max-width: calc(100% - 96px); }
+.my-file { position: relative; flex: 0 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
+.my-lost { margin: 0; font-size: 13px; font-weight: 800; color: #535861; }
+.my-lost b { font-size: 16px; color: #e0661a; }
+.my-story { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.75; color: #0b1254; }
+.my-clues { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.my-clues li { padding: 6px 10px; font-size: 13px; line-height: 1.6; color: #3b3f47; background: #f1efff; border-left: 4px solid #7d6bff; }
+.my-clues b { margin-right: 8px; font-weight: 900; color: #3d2fb0; }
+
+.my-ks { position: relative; flex: 1 0 auto; min-height: 120px; display: flex; align-items: flex-end; }
+.my-ks img { width: min(17vh, 150px); filter: none; pointer-events: none; }
+.my-bubble {
+  position: absolute; left: min(15vh, 132px); bottom: min(9vh, 80px); right: 0; margin: 0; padding: 10px 14px; font-size: 13px; line-height: 1.6; color: #3b3f47;
+  background: #e9fbff; filter: drop-shadow(4px 4px 0 #050a2e); transform-origin: 0 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% + 0px));
+}
+.my-bubble b { display: block; font-size: 15px; font-weight: 900; color: #0b1254; }
+.my-bubble small { display: block; margin-top: 2px; font-weight: 800; color: #e0661a; }
+
+/* ---------- 嫌疑人 ---------- */
+.my-sus { min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-content: start; padding: 4px 8px 10px 2px; scrollbar-width: thin; }
+.my-card {
+  --hue: #1772f6; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 0 0 14px; background: #fffdf8;
+  filter: drop-shadow(6px 6px 0 #050a2e); transition: filter 0.25s;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+.my-card.on { filter: drop-shadow(6px 6px 0 var(--hue)); }
+.my-card.culprit { filter: drop-shadow(6px 6px 0 #ff8a3d); }
+.my-card header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #fff; background: var(--hue); }
+.my-card header b { font-size: 17px; font-weight: 900; letter-spacing: 1px; }
+.my-card header em { --slant: 6px; padding: 1px 10px 2px; font-size: 12px; font-style: normal; font-weight: 900; color: #0b1254; background: #fff; }
+/* 冰晶切面的名牌：不规则六边形里一个大字 */
+.my-mark {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; font-size: 22px; font-weight: 900; color: var(--hue); background: #fff;
+  clip-path: polygon(24% 0, 82% 6%, 100% 52%, 76% 100%, 16% 94%, 0 44%);
+}
+.my-ask {
+  --slant: 7px; margin-left: auto; padding: 4px 12px 5px; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 900; letter-spacing: 1px;
+  color: var(--hue); background: #fff; transition: translate 0.15s, background 0.15s, color 0.15s;
+}
+.my-ask:hover { translate: -1px -1px; }
+.my-ask[aria-pressed="true"] { color: #fff; background: #0b1254; }
+
+.my-say-text { margin: 0; padding: 0 14px; font-size: 15px; line-height: 1.85; color: #191b1f; }
+.my-say-text .missed { text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, 0.35); color: #8a8f99; }
+.my-flaw { padding: 1px 2px; font-weight: 900; color: #0b1254; background: linear-gradient(transparent 55%, #ffc9a3 55%); }
+/* 指认的时候：一句一句是能点的字条 */
+.my-part {
+  display: inline; margin: 0 1px; padding: 1px 3px; border: 0; border-bottom: 2px dashed #ff8a3d; cursor: pointer; font: inherit; line-height: 1.85;
+  text-align: left; color: inherit; background: rgba(255, 138, 61, 0.08); transition: background 0.15s, color 0.15s;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.my-part:hover { background: rgba(255, 138, 61, 0.22); }
+.my-part.picked { color: #fff; background: #ff8a3d; border-bottom-color: #0b1254; }
+.my-part.missed { color: #8a8f99; border-bottom-color: #c6cad3; background: none; text-decoration: line-through; }
+.mystery:not(.fg-node).accusing .my-card { animation: my-nudge 0.5s var(--ease-out, ease-out); }
+@keyframes my-nudge { 30% { translate: 0 -4px; } }
+
+.my-talk { list-style: none; margin: 0 12px; padding: 8px 0 0; max-height: 220px; overflow: auto; border-top: 2px dotted #dfe3ea; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; }
+.my-talk li { display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.55; }
+.my-talk .q { align-self: flex-end; max-width: 92%; padding: 3px 9px; color: #fff; background: #0b1254; }
+.my-talk .a { align-self: flex-start; max-width: 96%; padding: 4px 9px; color: #191b1f; background: color-mix(in srgb, var(--hue) 13%, #fff); border-left: 3px solid var(--hue); }
+
+/* ---------- 底下的操作栏 ---------- */
+.my-bar { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+.my-in.idle input { background: rgba(255, 255, 255, 0.82); }
+.my-in input:disabled { cursor: not-allowed; }
+.my-left-n { align-self: center; margin-right: 4px; font-size: 12px; font-weight: 800; color: #b8f3ff; }
+.my-accuse { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; background: #ff8a3d; filter: drop-shadow(5px 5px 0 #050a2e); }
+.my-accuse p { flex: 1 1 260px; margin: 0; font-size: 15px; font-weight: 800; line-height: 1.6; color: #0b1254; }
+.my-accuse b { font-weight: 900; }
+.my-yes { --slant: 9px; padding: 7px 22px 8px; border: 0; cursor: pointer; font: inherit; font-size: 16px; font-weight: 900; letter-spacing: 2px; color: #fff; background: #0b1254; }
+.my-yes:disabled { opacity: 0.6; }
+.my-no { padding: 6px 10px; border: 2px solid #0b1254; cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; color: #0b1254; background: none; }
+.my-say { align-self: flex-start; }
+
+/* ---------- 真相 ---------- */
+.my-truth {
+  position: absolute; z-index: 7; right: 0; bottom: 0; width: min(560px, 100%); max-height: 78%; overflow: auto;
+  display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin;
+}
+.my-truth header { display: flex; align-items: center; }
+.my-who { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.6; color: #0b1254; }
+.my-who b { margin: 0 4px; font-size: 22px; font-weight: 900; color: #e0661a; }
+.my-quote { margin: 0; padding: 8px 12px; font-size: 15px; font-weight: 900; line-height: 1.6; color: #0b1254; background: #fff2e8; border-left: 5px solid #ff8a3d; }
+.my-quote span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: #3b3f47; }
+.my-fact { margin: 0; font-size: 14px; font-weight: 800; line-height: 1.6; color: #0b1254; }
+.my-fact b { --slant: 6px; margin-right: 8px; padding: 1px 10px 2px; font-size: 12px; color: #fff; background: #1772f6; }
+.my-fold { position: absolute; z-index: 7; right: 0; bottom: 0; }
+
+/* 中等宽度：嫌疑人竖着排 */
+@media (max-width: 1180px) {
+  .my-sus { grid-template-columns: minmax(0, 1fr); }
+  .my-card { flex-direction: row; flex-wrap: wrap; padding-bottom: 12px; }
+  .my-card header { flex: 1 0 100%; }
+  .my-talk { flex: 1 0 100%; }
+}
+/* 手机：一整列滚动，操作栏贴底 */
+@media (max-width: 760px) {
+  .my-big { display: none; }
+  .my-plate span { display: none; }
+  .my-main { display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; top: 62px; bottom: 0; left: 12px; right: 12px; padding-bottom: 12px; }
+  .my-left, .my-sus { flex: none; overflow: visible; }
+  .my-file { overflow: visible; }
+  .my-ks { min-height: 0; }
+  .my-ks img { display: none; }
+  .my-bubble { position: static; }
+  .my-bar { position: sticky; bottom: 0; padding-top: 8px; background: linear-gradient(transparent, #0e1b6e 22%); }
+  .my-truth { position: relative; max-height: none; width: 100%; }
+  .my-fold { position: sticky; bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .my-glow, .my-aurora { animation: none; }
+  .mystery:not(.fg-node).accusing .my-card, .my-cast.busy li { animation: none; }
+}

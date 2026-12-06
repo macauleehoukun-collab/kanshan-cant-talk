@@ -1,0 +1,195 @@
+/* ============================================================
+   冰屋日历（Calendar.tsx）：墙上的黏土日历 → 翻开的一整个月 + 这一周
+   平面：斜色带、硬投影、斜切；雪花是知乎橙，今天是知乎蓝
+   纸面是固定的奶油色：上面的字用固定颜色，不用 var(--text)（深色模式下会变浅）
+   ============================================================ */
+
+/* ---------- 墙上的那本 ---------- */
+.cal-prop { position: absolute; z-index: 1; translate: -50% 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.cal-prop img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(4px 8px 6px rgba(9, 40, 100, 0.28)); }
+.cal-drop { position: absolute; left: 66%; top: 50%; translate: -50% -50%; color: #ff8a3d; filter: drop-shadow(0 2px 0 #c2410c); pointer-events: none; }
+.cal-tag {
+  --slant: 6px; position: absolute; left: 50%; top: calc(100% + 4px); translate: -50% 0; white-space: nowrap; padding: 2px 12px 3px;
+  font-size: 12px; font-weight: 900; color: #fff; background: #1772f6; filter: drop-shadow(2px 2px 0 #0b1254);
+}
+
+/* ---------- 翻开以后 ---------- */
+.cal { position: fixed; inset: 0; z-index: 40; overflow: hidden; overflow: clip; color: #fff; background: #0e1a6e; }
+.cal-bg { position: absolute; inset: 0; pointer-events: none; }
+.cal-bg i { position: absolute; left: -30%; right: -30%; rotate: 9deg; }
+.cal-bg .b1 { top: 18%; height: 38%; background: #1772f6; }
+.cal-bg .b2 { top: 62%; height: 12%; background: #3fd8ff; opacity: 0.35; }
+.cal-giant {
+  position: absolute; right: -1vw; bottom: -5vh; pointer-events: none; white-space: nowrap;
+  font-size: clamp(120px, 20vw, 280px); line-height: 1; font-weight: 900; font-style: italic; letter-spacing: -0.02em;
+  color: transparent; -webkit-text-stroke: 3px rgba(255, 255, 255, 0.4);
+}
+
+.cal-hud { position: absolute; z-index: 3; left: 16px; top: 14px; display: flex; align-items: flex-start; gap: 10px; }
+.cal-plate { display: flex; align-items: stretch; filter: drop-shadow(4px 4px 0 #0b1254); }
+.cal-plate b { --slant: 10px; padding: 3px 18px 4px 14px; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 4px; color: #0b1254; background: #fff; }
+.cal-plate span { display: flex; align-items: center; margin-left: -6px; padding: 0 14px; font-size: 13px; font-weight: 800; letter-spacing: 1px; background: #0b1254; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+
+.cal-body {
+  position: absolute; z-index: 2; inset: 70px 0 0; overflow: auto; scrollbar-width: none;
+  display: flex; align-items: flex-start; justify-content: center; gap: clamp(20px, 3vw, 44px); padding: 18px 24px 48px;
+}
+.cal-body::-webkit-scrollbar { display: none; }
+
+/* 一整个月：奶油色纸，顶上两个环 */
+.cal-paper {
+  position: relative; flex: none; width: min(520px, 100%); padding: 26px 22px 18px; color: #191b1f; background: #fffdf8;
+  clip-path: polygon(0 14px, 18px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 26px) 100%, 0 100%);
+  filter: drop-shadow(10px 10px 0 #0b1254);
+}
+.cal-ring { position: absolute; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: #0b1254; box-shadow: inset 0 0 0 4px #c9d3e6; }
+.cal-ring.r1 { left: 24%; }
+.cal-ring.r2 { right: 24%; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 12px; }
+.cal-head h3 { margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: clamp(28px, 3.4vw, 40px); font-weight: 900; font-style: italic; letter-spacing: 4px; color: #0b1254; }
+.cal-head h3 small { font-size: 14px; font-weight: 800; letter-spacing: 2px; color: #6b7080; }
+.cal-turn {
+  --slant: 6px; display: grid; place-items: center; width: 40px; height: 34px; padding: 0; border: 0; cursor: pointer;
+  color: #fff; background: #0b1254; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.cal-turn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cal-turn:disabled { opacity: 0.2; cursor: default; }
+.cal-turn:not(:disabled):hover { background: #1772f6; }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-wd { padding: 2px 0 6px; text-align: center; font-size: 12px; font-weight: 900; letter-spacing: 1px; color: #6b7080; }
+.cal-days { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: #eef2f8; }
+.cal-day em { position: absolute; left: 5px; top: 3px; font-size: 12px; font-style: normal; font-weight: 800; color: #535861; }
+.cal-day.blank { background: none; }
+.cal-day.later { background: #f6f7fa; }
+.cal-day.later em { color: #b6bcc8; }
+.cal-day.seen { background: #fff0e4; }
+.cal-day i { display: grid; place-items: center; color: #ff8a3d; filter: drop-shadow(1px 2px 0 #c2410c); }
+.cal-day.today { background: #fff; box-shadow: inset 0 0 0 3px #1772f6; }
+.cal-day.today em { color: #1772f6; }
+.cal-today { --slant: 4px; position: absolute; left: 50%; bottom: -8px; translate: -50% 0; padding: 0 7px; font-size: 10px; font-weight: 900; color: #fff; background: #1772f6; white-space: nowrap; }
+
+.cal-streak { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; font-size: 15px; font-weight: 800; color: #0b1254; }
+.cal-streak .flake { align-self: center; color: #ff8a3d; }
+.cal-streak b { font-size: 34px; font-style: italic; line-height: 1; color: #ff8a3d; }
+.cal-streak small { margin-left: auto; font-size: 12px; color: #6b7080; }
+
+/* 这一周 */
+.cal-week {
+  flex: none; width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; color: #191b1f; background: #fff;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 16px, 100% 100%, 14px 100%, 0 calc(100% - 12px));
+  filter: drop-shadow(8px 8px 0 #ff8a3d);
+}
+.cal-week header { display: flex; align-items: baseline; gap: 10px; }
+.cal-week header b { --slant: 8px; padding: 2px 16px 3px 12px; font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: 3px; color: #fff; background: #0b1254; }
+.cal-week header span { font-size: 13px; font-weight: 800; color: #6b7080; }
+.cal-nums { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cal-nums li { display: flex; flex-direction: column; align-items: flex-start; padding: 6px 8px; background: #eef2f8; border-top: 4px solid #1772f6; }
+.cal-nums li:nth-child(2) { border-color: #3fd8a0; }
+.cal-nums li:nth-child(3) { border-color: #c79bff; }
+.cal-nums li:nth-child(4) { border-color: #ff8a3d; }
+.cal-nums b { font-size: 26px; font-weight: 900; font-style: italic; line-height: 1.1; color: #0b1254; }
+.cal-nums span { font-size: 11px; font-weight: 800; color: #535861; white-space: nowrap; }
+.cal-list { display: flex; flex-direction: column; gap: 4px; }
+.cal-list small, .cal-stuck small { font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #1772f6; }
+.cal-list p { margin: 0; display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 700; line-height: 1.5; color: #191b1f; }
+.cal-list i { flex: none; padding: 0 6px; font-size: 11px; font-style: normal; font-weight: 900; color: #fff; background: #1772f6; }
+.cal-stuck { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #fff8ec; border-left: 5px solid #ff8a3d; }
+.cal-stuck small { color: #c2410c; }
+.cal-stuck p { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 800; color: #191b1f; }
+.cal-stuck em { font-size: 12px; font-style: normal; font-weight: 800; color: #c2410c; }
+.cal-stuck p.cal-belief { display: block; font-size: 13px; font-weight: 700; line-height: 1.6; color: #6b7080; }
+.cal-belief s { color: #535861; text-decoration-color: rgba(194, 65, 12, 0.55); text-decoration-thickness: 2px; }
+.cal-stuck span { font-size: 12px; color: #6b7080; }
+.cal-empty { margin: 0; font-size: 14px; line-height: 1.7; color: #535861; }
+.cal-err { position: absolute; z-index: 4; left: 50%; bottom: 24px; translate: -50% 0; margin: 0; padding: 6px 16px; font-size: 14px; font-weight: 800; color: #0b1254; background: #fff; }
+
+@media (max-width: 760px) {
+  .cal-body { flex-direction: column; align-items: center; inset: 64px 0 0; padding: 12px 16px 40px; gap: 26px; }
+  .cal-paper { padding: 22px 14px 14px; }
+  .cal-giant { display: none; }
+  .cal-day em { left: 3px; top: 1px; font-size: 11px; }
+  .cal-day i svg { width: 20px; height: 20px; }
+  .cal-nums b { font-size: 22px; }
+}
+
+/* 你把他养成了什么样（5.3） */
+.cal-grow { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 2px dashed #d9dee8; }
+.cal-grow > small { font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #1772f6; }
+.cal-base { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
+.cal-base i { padding: 1px 7px; font-size: 11px; font-style: normal; font-weight: 800; color: #535861; background: #eef1f6; }
+.cal-base em { margin-left: 4px; font-size: 11px; font-style: normal; color: #8590a6; }
+.cal-bars { list-style: none; margin: 2px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.cal-bars li { display: flex; align-items: center; gap: 8px; }
+.cal-bars span { flex: none; width: 3.4em; font-size: 12px; font-weight: 900; color: #0b1254; }
+.cal-bars b { position: relative; flex: 1; height: 10px; background: #e5e9f2; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.cal-bars b i { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(90deg, #1772f6, #18afff); }
+.cal-bars b u { position: absolute; top: 0; bottom: 0; width: 2px; background: #f77a31; }
+.cal-likes { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 13px; font-weight: 700; color: #535861; }
+.cal-likes b { color: #0b1254; }
+.cal-likes q { margin-left: 4px; padding: 0 6px; font-weight: 900; color: #c2410c; background: #fff1e6; quotes: "「" "」"; }
+.cal-notes { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; background: #f6f8fc; border-left: 4px solid #1772f6; }
+.cal-notes p { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.6; color: #191b1f; }
+.cal-notes time { margin-right: 8px; font-size: 11px; font-weight: 900; color: #8590a6; }
+
+/* 日子：格子上的小标签 + 日历纸下面"接下来的日子" */
+.cal-occ { --slant: 5px; position: absolute; left: 50%; top: -6px; translate: -50% 0; padding: 0 6px 1px; font-size: 10px; font-weight: 900; white-space: nowrap; color: #fff; background: #1772f6; z-index: 2; }
+.cal-ahead { margin-top: 10px; padding-top: 8px; border-top: 2px dashed #c8d6f0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; color: #0b1254; }
+.cal-ahead > small { flex-basis: 100%; font-size: 11px; font-weight: 900; letter-spacing: 0.2em; color: #1772f6; }
+.cal-ahead .cal-bday-edit { flex-basis: 100%; }
+.cal-ahead p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0; font-size: 14px; }
+.cal-ahead p b { font-weight: 900; }
+.cal-ahead p span { color: #44507a; }
+.cal-ahead p em { font-style: normal; font-weight: 900; color: #ff8a3d; }
+.cal-ahead p.now em { color: #fff; background: #ff8a3d; padding: 0 6px; }
+.cal-peek { border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 900; color: #1772f6; background: none; text-decoration: underline; text-underline-offset: 2px; }
+.cal-tell { --slant: 8px; border: 0; cursor: pointer; padding: 3px 16px 4px 12px; font: inherit; font-size: 13px; font-weight: 900; color: #fff; background: #0b1254; filter: drop-shadow(3px 3px 0 #ff8a3d); }
+.cal-bday-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cal-bday-edit select { font: inherit; font-size: 14px; font-weight: 800; padding: 2px 6px; border: 2px solid #0b1254; background: #fff; color: #0b1254; }
+.cal-bday-err { flex-basis: 100%; font-style: normal; font-size: 12px; color: #c85410; }
+:root[data-mode="elder"] .cal-ahead p { font-size: 17px; }
+
+/* 日历顶栏上的成长报告牌（Report.tsx）：橙色斜牌 + "新"，旧的几期是小蓝牌 */
+.cal-paper-wrap { position: relative; flex: none; width: min(520px, 100%); }
+.cal-paper-wrap > .cal-paper { width: 100%; }
+.cal-ribbons { display: flex; align-items: center; gap: 6px; }
+.cal-ribbon {
+  --slant: 10px; position: relative; display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 20px 6px 14px; border: 0; cursor: pointer; font: inherit;
+  color: #0b1254; background: #f77a31; transform-origin: 0 50%; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  filter: drop-shadow(3px 3px 0 #050a2e);
+}
+.cal-ribbon b { font-size: 15px; font-weight: 900; letter-spacing: 1px; }
+.cal-ribbon small { font-size: 12px; font-weight: 900; font-style: italic; color: #fff; }
+.cal-ribbon em { align-self: center; padding: 0 4px; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: #f05159; }
+.cal-ribbon.old { padding: 5px 14px 6px 10px; background: #fff; }
+.cal-ribbon.old small { color: #1772f6; }
+.cal-ribbon:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* 墙上那本日历夹着的书签（有新的成长报告） */
+.cal-prop-ribbon {
+  position: absolute; right: 18%; top: 8%; width: 13%; height: 54%; transform-origin: 50% 0; pointer-events: none; border-radius: 3px 3px 0 0;
+  /* 和黏土日历同一个光：左上亮、右边暗，带一点软阴影 */
+  background: linear-gradient(90deg, #ffb27a 0%, #f77a31 45%, #d55f1c 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%); filter: drop-shadow(2px 3px 2px rgba(9, 40, 100, 0.35));
+}
+
+/* 夜间日记：他写了日记的那天，格子右上角翘起一角纸，点开读 */
+.cal-day.wrote { cursor: pointer; }
+.cal-day.wrote:hover { background: #ffe2c8; }
+.cal-day i.cal-page {
+  position: absolute; right: 0; top: 0; width: 34%; height: 34%; filter: none; pointer-events: none;
+  background: linear-gradient(225deg, #0e1a6e 0 50%, #fbf3e2 50% 100%); box-shadow: -1px 1px 0 rgba(14, 26, 110, 0.25);
+}
+.cal-day.fresh i.cal-page { background: linear-gradient(225deg, #0e1a6e 0 50%, #ffb35c 50% 100%); animation: cal-page-flap 1.6s ease-in-out infinite; transform-origin: 100% 0; }
+@keyframes cal-page-flap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-8deg) scale(1.1); } }
+@media (hover: none) { .cal-day.fresh i.cal-page { animation: none; } }
+/* 墙上那本日历底下塞着的一页日记（昨晚 / 今晚写的还没看）：和黏土日历同一个光，左上亮、右下暗 */
+.cal-prop-page {
+  position: absolute; left: 34%; bottom: -10%; width: 48%; height: 34%; transform-origin: 30% 0; pointer-events: none; border-radius: 2px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 18%, rgba(23, 114, 246, 0.28) 18% 22%) 0 12% / 100% 100% no-repeat,
+    linear-gradient(135deg, #fffaf0 0%, #f6e7cb 70%, #e8d3ad 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 88% 100%, 0 96%);
+  filter: drop-shadow(2px 3px 2px rgba(9, 40, 100, 0.35));
+}

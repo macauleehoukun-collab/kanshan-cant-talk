@@ -1,0 +1,81 @@
+/* ============================================================
+   词卡盒（Lang.tsx）：远征路上的朋友送的词卡
+   平面：斜色带、明信片、硬投影；知乎蓝为主，橙色只给伦敦的邮票和"学会了"
+   ============================================================ */
+.lg { position: fixed; inset: 0; z-index: 40; overflow: hidden; overflow: clip; color: #fff; background: #1428c8; }
+.lg-bg { position: absolute; inset: 0; pointer-events: none; }
+.lg-bg i { position: absolute; left: -20%; right: -20%; height: 34%; rotate: -12deg; }
+.lg-bg .b1 { top: -8%; background: #0b1254; }
+.lg-bg .b2 { top: 40%; background: #1772f6; }
+.lg-bg .b3 { top: 78%; height: 40%; background: #0b1254; }
+
+.lg-hud { position: absolute; z-index: 3; left: 16px; top: 14px; display: flex; align-items: flex-start; gap: 10px; }
+.lg-plate { display: flex; align-items: stretch; filter: drop-shadow(4px 4px 0 #0b1254); }
+.lg-plate b { --slant: 10px; padding: 3px 18px 4px 14px; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 4px; color: #0b1254; background: #fff; }
+.lg-plate span { display: flex; align-items: center; margin-left: -6px; padding: 0 14px; font-size: 13px; font-weight: 800; letter-spacing: 1px; background: #0b1254; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+
+.lg-me { position: absolute; z-index: 1; left: 2vw; bottom: 0; width: min(30vw, 260px); height: min(30vw, 260px); pointer-events: none; }
+.lg-me img { width: 100%; height: 100%; object-fit: contain; filter: none; }
+
+/* ---------- 一位朋友一行 ---------- */
+.lg-wall { position: absolute; z-index: 2; left: 50%; top: 70px; bottom: 0; translate: -50% 0; width: min(900px, calc(100vw - 32px)); overflow: auto; scrollbar-width: none; padding: 6px 6px 40px; display: flex; flex-direction: column; gap: 22px; }
+.lg-wall::-webkit-scrollbar { display: none; }
+.lg-row { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: start; }
+.lg-who { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #0b1254; background: #fff; filter: drop-shadow(5px 5px 0 #0b1254); clip-path: polygon(0 10px, 12px 0, 100% 0, 100% 100%, 0 100%); }
+.lg-who img { width: 52px; height: 60px; object-fit: contain; }
+.lg-who b { display: block; font-size: 18px; font-weight: 900; font-style: italic; }
+.lg-who small { display: block; font-size: 12px; color: #6b7080; line-height: 1.4; }
+.lg-row.stranger .lg-who { background: rgba(255, 255, 255, 0.5); filter: drop-shadow(5px 5px 0 rgba(11, 18, 84, 0.5)); }
+.lg-row.stranger .lg-who img { filter: brightness(0) opacity(0.35); }
+.lg-decks { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lg-deck { padding: 10px 12px 14px; background: rgba(11, 18, 84, 0.55); }
+.lg-deck-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.lg-lang { --slant: 5px; padding: 0 8px 1px; font-size: 11px; font-weight: 900; letter-spacing: 2px; color: #0b1254; background: #b8f3ff; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.lg-deck-head b { font-size: 16px; font-weight: 900; }
+.lg-mem { margin-left: auto; font-size: 12px; font-style: normal; font-weight: 900; padding: 1px 8px; color: #fff; background: #8fa6d8; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.lg-mem.faint { background: #9aa0ad; }
+.lg-deck.sealed { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(11, 18, 84, 0.3); border: 2px dashed rgba(255, 255, 255, 0.35); }
+.lg-deck.sealed b { font-size: 15px; font-weight: 900; opacity: 0.85; }
+.lg-deck.sealed small { margin-left: auto; font-size: 12px; color: #dff7ff; opacity: 0.8; }
+.lg-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.lg-wc { width: 96px; height: 118px; padding: 0; border: 0; background: none; cursor: pointer; perspective: 600px; }
+.lg-wc-in { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
+.lg-wc-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px;
+  backface-visibility: hidden; color: #0b1254; background: #fffdf8; filter: drop-shadow(4px 4px 0 #0b1254);
+  clip-path: polygon(0 8px, 10px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 10px) 100%, 0 100%);
+}
+.lg-wc-face img { width: 62px; height: 62px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(9, 64, 142, 0.25)); }
+.lg-wc-face small { font-size: 13px; font-weight: 800; }
+.lg-wc-face.back { transform: rotateY(180deg); background: #fff; }
+.lg-wc-face.back b { font-size: 18px; font-weight: 900; color: #1772f6; text-align: center; line-height: 1.2; word-break: break-word; }
+.lg-wc-face.back small { font-size: 11px; color: #6b7080; font-weight: 700; }
+.lg-wc-say { position: absolute; right: 6px; top: 6px; color: #1772f6; }
+.lg-wc-face.back em { position: absolute; bottom: 6px; font-size: 10px; font-style: normal; font-weight: 900; color: #ff8a3d; }
+.lg-empty { margin: 8px 0 0; font-size: 15px; color: #dff7ff; }
+.lg-err { position: absolute; z-index: 5; left: 50%; bottom: 20px; translate: -50% 0; padding: 8px 16px; background: #fff; color: #0b1254; font-weight: 700; }
+
+/* ---------- 冰屋地上的词卡盒 ---------- */
+.cardbox-prop { position: absolute; z-index: 1; translate: -50% 0; aspect-ratio: 0.83; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.cardbox-prop img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 8px 6px rgba(9, 40, 100, 0.3)); }
+.cardbox-tag { --slant: 6px; position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; white-space: nowrap; padding: 2px 12px 3px; font-size: 12px; font-weight: 900; color: #fff; background: #1772f6; filter: drop-shadow(2px 2px 0 #0b1254); }
+
+/* ---------- 宽屏：右边大立绘，词卡墙靠左 ---------- */
+.lg-cast { display: none; }
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
+  .lg-wall { left: 4vw; translate: none; width: min(900px, 56vw); }
+  .lg-cast { display: block; position: absolute; z-index: 1; right: 0; bottom: 0; width: 40vw; height: 100%; pointer-events: none; }
+  .lg-cast-word {
+    position: absolute; right: -1vw; top: 6vh; font-family: Anton, sans-serif; font-style: normal; font-size: 15vw; line-height: 0.8;
+    color: transparent; -webkit-text-stroke: 2px rgba(184, 243, 255, 0.35); writing-mode: vertical-rl; letter-spacing: -0.02em;
+  }
+  .lg-cast-friend { position: absolute; right: 13vw; bottom: 4vh; height: min(78vh, 46vw); width: auto; filter: drop-shadow(10px 10px 0 #0b1254); }
+  .lg-cast-me { position: absolute; right: 1vw; bottom: -2vh; height: min(48vh, 28vw); width: auto; filter: drop-shadow(8px 8px 0 #0b1254); }
+}
+
+@media (max-width: 640px) {
+  .lg-row { grid-template-columns: 1fr; gap: 10px; }
+  .lg-who { align-self: flex-start; }
+  .lg-wc { width: 82px; height: 104px; }
+  .lg-wc-face img { width: 52px; height: 52px; }
+}

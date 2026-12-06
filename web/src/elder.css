@@ -1,0 +1,44 @@
+/* 长辈模式（PLAN H，11-28）：各画面正文统一大一号。只动"要读的字"，小标签 / 角标不动，免得把版面挤坏。
+   有自己长辈规则的画面（雾海、冰碑、报纸、账本、沙漏、大脑、问题街……）在各自 css 末尾，这里不重复。 */
+:root[data-mode="elder"] :is(.cp-zh, .cp-fan-card b) { font-size: 18px; }
+:root[data-mode="elder"] :is(.cp-fb-text p, .cp-word-card small, .cp-note, .cp-who span, .cp-new) { font-size: 16px; }
+:root[data-mode="elder"] :is(.cv-lead, .cv-mem li, .cv-room-sub, .cv-ok, .cv-title span) { font-size: 17px; }
+:root[data-mode="elder"] :is(.cv-hint, .cv-plate span) { font-size: 15px; }
+:root[data-mode="elder"] :is(.xc-camp p, .qc-name b) { font-size: 17px; }
+:root[data-mode="elder"] :is(.xc-note, .xc-wish, .xc-status, .xc-sub, .xp-band span) { font-size: 15px; }
+:root[data-mode="elder"] :is(.fs-a) { font-size: 18px; }
+:root[data-mode="elder"] :is(.fs-taste p, .fs-list li b, .fs-open, .fs-yn button) { font-size: 17px; }
+:root[data-mode="elder"] :is(.fs-note, .fs-plate span) { font-size: 15px; }
+:root[data-mode="elder"] :is(.lg-wc-face small, .lg-empty) { font-size: 17px; }
+:root[data-mode="elder"] :is(.my-say-text, .my-accuse p, .my-quote, .my-bubble b) { font-size: 18px; }
+:root[data-mode="elder"] :is(.my-clues li, .my-talk li, .my-fact, .my-quote span, .my-lost, .my-no) { font-size: 16px; }
+:root[data-mode="elder"] :is(.nd-meta) { font-size: 15px; }
+:root[data-mode="elder"] :is(.nb-points li, .nb-results b, .nb-src span) { font-size: 17px; }
+:root[data-mode="elder"] :is(.nb-meta, .nb-head span, .nb-results small) { font-size: 14px; }
+:root[data-mode="elder"] :is(.soup-rule, .soup-q) { font-size: 18px; }
+:root[data-mode="elder"] :is(.soup-facts li, .soup-hint, .soup-say, .soup-log li, .soup-rule.small, .soup-host b) { font-size: 16px; }
+:root[data-mode="elder"] :is(.cal-list p, .cal-stuck p, .cal-empty, .cal-head h3 small) { font-size: 17px; }
+:root[data-mode="elder"] :is(.cal-week header span, .cal-stuck p.cal-belief, .cal-plate span) { font-size: 15px; }
+:root[data-mode="elder"] :is(.oc-note) { font-size: 16px; }
+
+/* 11-28 下午补：设置、主界面、第 N 天、夜间日记、外语词卡盒、加载 */
+:root[data-mode="elder"] :is(.st-note, .st-tracks span, .st-tracks em, .st-taste > span, .st-ghost, .st-trace) { font-size: 16px; }
+:root[data-mode="elder"] :is(.st-mode small, .st-tab-in small, .st-taste i) { font-size: 14px; }
+:root[data-mode="elder"] :is(.st-name span, .st-field > span, .st-choice button) { font-size: 17px; }
+:root[data-mode="elder"] .mm-plate span { font-size: 14px; }
+:root[data-mode="elder"] .mm-keys { font-size: 14px; }
+:root[data-mode="elder"] .dt-cm small { font-size: 14px; }
+:root[data-mode="elder"] :is(.nd-turn small, .nd-seal small) { font-size: 13px; }
+:root[data-mode="elder"] :is(.lg-who small, .lg-deck.sealed small, .lg-wc-face.back small) { font-size: 15px; }
+:root[data-mode="elder"] :is(.lg-plate span, .lg-mem, .lg-lang) { font-size: 14px; }
+:root[data-mode="elder"] .ldr-sub { font-size: 15px; }
+:root[data-mode="elder"] :is(.ldr-sm, .to-menu) { font-size: 16px; }
+/* 信箱：信封、信头、投递口 */
+:root[data-mode="elder"] :is(.env-title, .mv-sim-go, .mv-sim-own) { font-size: 16px; }
+:root[data-mode="elder"] :is(.env-note, .env-date, .letter-head span, .mv-note, .mv-sim-by, .mv-sim-drop, .mv-band span) { font-size: 14px; }
+:root[data-mode="elder"] :is(.want-note, .banner-sub, .skip-note, .lc-leave) { font-size: 15px; }
+/* 11-29 实机看过补：冰屋里东西的名牌（不认得是什么就靠它）、对话框里的名字和占位那句、设置底下的按键、主界面角标 */
+:root[data-mode="elder"] :is(.bk-tag, .wm-tag, .window-tag, .sh-tag, .ct-flag-tag, .mb-tag, .mu-hatch-tag) { font-size: 15px; }
+:root[data-mode="elder"] :is(.dlg-name, .line.soft) { font-size: 17px; }
+:root[data-mode="elder"] :is(.st-keys, .mm-badge) { font-size: 14px; }
+:root[data-mode="elder"] :is(.mv-send-head span, .mv-send-head .slant, .mv-asks-k) { font-size: 15px; }

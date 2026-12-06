@@ -1,0 +1,123 @@
+/* ============================================================
+   设置（Settings.tsx）：一个会转的大冰盘 + 盘边大字 + 甩进来的内容
+   渐变要平滑（用户 2026-11-26：不要明显的色带）；平面感靠形状、硬投影和斜切
+   ============================================================ */
+.st { position: fixed; inset: 0; z-index: 50; overflow: hidden; overflow: clip; color: #fff; }
+.st-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 90% at 0% 100%, rgba(63, 216, 255, 0.28), transparent 55%),
+    radial-gradient(80% 70% at 100% 0%, rgba(23, 114, 246, 0.55), transparent 60%),
+    linear-gradient(160deg, #0b1254 0%, #13208a 45%, #0e1a6e 100%);
+}
+.st-flash { position: absolute; border-radius: 50%; background: #fff; pointer-events: none; transform-origin: 50% 50%; }
+
+/* 盘：转的支点在盘心 */
+.st-rig { position: absolute; width: 0; height: 0; }
+.st-disc {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 60% 40%, #2a7cff 0%, #1772f6 38%, #1146c7 72%, #0b2c94 100%);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.92), 18px 18px 0 10px #ff8a3d, 0 0 80px rgba(63, 216, 255, 0.35);
+}
+.st-disc-in {
+  position: absolute; border-radius: 50%; border: 2px dashed rgba(184, 243, 255, 0.45);
+  background: radial-gradient(circle, rgba(11, 18, 84, 0.25), transparent 70%);
+}
+.st-ring { position: absolute; overflow: visible; pointer-events: none; }
+.st-ring-text { fill: #fff; font-weight: 900; font-style: italic; letter-spacing: 0.08em; paint-order: stroke; stroke: #0b1254; stroke-width: 6px; }
+
+/* 分页：沿盘边排，选中的转到正前方 */
+.st-tab { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; translate: -100% -50%; transform-origin: 100% 50%; white-space: nowrap; }
+.st-tab-in {
+  --slant: 12px; display: flex; align-items: baseline; gap: 10px; padding: 6px 30px 8px 22px;
+  color: #dff7ff; background: rgba(11, 18, 84, 0.55); transition: background 0.25s, color 0.25s, transform 0.35s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.st-tab-in b { font-size: clamp(18px, 2.4vw, 28px); font-weight: 900; font-style: italic; letter-spacing: 4px; }
+.st-tab-in small { font-size: 11px; letter-spacing: 2px; opacity: 0.7; }
+.st-tab:hover .st-tab-in { background: rgba(11, 18, 84, 0.8); transform: translateX(-6px); }
+.st-tab.on .st-tab-in { color: #0b1254; background: #fff; transform: translateX(-14px) scale(1.12); filter: drop-shadow(5px 5px 0 #ff8a3d); }
+
+.st-link { position: absolute; z-index: 2; height: 18px; background: #fff; transform-origin: 0 50%; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); filter: drop-shadow(4px 4px 0 #ff8a3d); }
+
+/* 底下的大字 */
+.st-giant { position: absolute; right: -2vw; bottom: -4vh; pointer-events: none; }
+.st-giant b {
+  display: block; font-size: clamp(120px, 22vw, 300px); line-height: 1; font-weight: 900; font-style: italic; letter-spacing: -0.02em;
+  color: transparent; -webkit-text-stroke: 3px rgba(255, 255, 255, 0.55); white-space: nowrap;
+}
+
+/* 看山 */
+.st-me { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; transform-origin: 50% 100%; }
+.st-me img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(8px 8px 0 rgba(11, 18, 84, 0.45)); }
+
+/* 内容 */
+.st-content { position: absolute; z-index: 3; }
+.st-page {
+  display: flex; flex-direction: column; gap: 14px; padding: 22px 24px 24px; color: #191b1f; background: #fffdf8;
+  clip-path: polygon(0 18px, 22px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 22px) 100%, 0 100%);
+  filter: drop-shadow(8px 8px 0 #0b1254); max-height: 72vh; overflow: auto; scrollbar-width: none;
+}
+.st-page::-webkit-scrollbar { display: none; }
+.st-page h3 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); font-weight: 900; font-style: italic; letter-spacing: 3px; color: #0b1254; }
+.st-note { margin: 0; font-size: 13px; line-height: 1.7; color: #535861; }
+.st-about { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.8; color: #0b1254; }
+
+.st-modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.st-mode {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px 10px; border: 2px solid #c9d3e6; cursor: pointer;
+  font: inherit; color: #0b1254; background: #fff; box-shadow: 0 3px 0 #c9d3e6;
+}
+.st-mode b { position: relative; z-index: 1; font-size: 15px; font-weight: 900; }
+.st-mode small { position: relative; z-index: 1; font-size: 11px; color: #6b7080; }
+.st-mode.on { border-color: #1772f6; color: #fff; box-shadow: 0 3px 0 #0b1254; }
+.st-mode.on small { color: #dff7ff; }
+.st-mode-bg { position: absolute; inset: -2px; background: #1772f6; }
+.st-name { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+.st-name span { font-size: 14px; font-weight: 800; color: #0b1254; }
+.st-name input { min-width: 0; padding: 8px 12px; border: 2px solid #0b1254; border-radius: 0; font: inherit; font-size: 16px; font-weight: 800; color: #191b1f; background: #fff; }
+.st-name input:focus { outline: none; box-shadow: 4px 4px 0 #ff8a3d; }
+
+.st-field { display: flex; flex-direction: column; gap: 8px; }
+.st-field > span { font-size: 14px; font-weight: 800; color: #0b1254; }
+.st-field.demo > span { color: #ff8a3d; }
+.st-choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-choice button { position: relative; padding: 7px 18px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 900; color: #0b1254; background: #e7eaf0; }
+.st-choice button span { position: relative; z-index: 1; }
+.st-choice button.on { color: #fff; }
+.st-pill { --slant: 6px; position: absolute; inset: 0; background: #1772f6; }
+
+.st-tracks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.st-tracks li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-left: 6px solid var(--track); filter: drop-shadow(3px 3px 0 #c9d3e6); }
+.st-tracks b { font-size: 16px; font-weight: 900; font-style: italic; color: #0b1254; }
+.st-tracks span { font-size: 13px; color: #535861; }
+.st-tracks em { font-style: normal; font-size: 13px; font-weight: 900; color: #0b1254; }
+.st-taste { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #eaf6ff; }
+.st-taste > span { font-size: 13px; font-weight: 800; color: #0b1254; }
+.st-taste > div { display: flex; flex-direction: column; gap: 4px; }
+.st-taste i { position: relative; display: block; padding: 1px 8px; font-size: 12px; font-style: normal; font-weight: 800; color: #0b1254; }
+.st-taste i::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: rgba(23, 114, 246, 0.25); }
+.st-ghost { align-self: flex-start; padding: 6px 14px; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; color: #0b1254; background: #e7eaf0; }
+.st-skip { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-action { --slant: 10px; align-self: flex-start; padding: 10px 24px; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 900; letter-spacing: 2px; color: #fff; background: #0b1254; filter: drop-shadow(3px 3px 0 #ff8a3d); }
+.st-trace { font-size: 12px; color: #535861; }
+.st-trace p { margin: 2px 0; }
+.st-trace .bad { color: #c2410c; }
+
+.st-close {
+  --slant: 9px; position: absolute; z-index: 5; right: max(16px, 2vw); top: max(14px, 2vh); display: flex; align-items: center; gap: 8px; padding: 7px 18px 8px;
+  border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 900; letter-spacing: 3px; color: #0b1254; background: #fff; filter: drop-shadow(4px 4px 0 #ff8a3d);
+}
+.st-keys { position: absolute; z-index: 4; left: 24px; bottom: 14px; margin: 0; font-size: 12px; letter-spacing: 2px; color: rgba(223, 247, 255, 0.7); }
+
+@media (max-width: 760px) {
+  .st-tab { translate: -50% -100%; transform-origin: 50% 100%; }
+  .st-tab-in { padding: 4px 16px 5px 12px; }
+  .st-tab-in small { display: none; }
+  .st-tab.on .st-tab-in { transform: translateY(8px) scale(1.12); }
+  .st-tab:hover .st-tab-in { transform: none; }
+  .st-giant { display: none; }
+  .st-me { z-index: 4; }
+  .st-page { max-height: none; height: 100%; padding: 18px 18px 22px; }
+  .st-modes { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .st-tab-in { transition: none; } }

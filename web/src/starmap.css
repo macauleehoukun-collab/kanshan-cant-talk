@@ -1,0 +1,123 @@
+/* ============================================================
+   学科星图（StarMap.tsx）：圆窗外的极夜星空。平面色带 + 代码画的极光，阴影只用硬投影
+   ============================================================ */
+.sm { position: fixed; inset: 0; z-index: 12; background: #060b33; color: #fff; overflow: hidden; overflow: clip; }
+.sm-scroll { position: absolute; inset: 0; overflow: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.sm-scroll::-webkit-scrollbar { display: none; }
+.sm-sky { position: relative; margin: 0 auto; }
+.sm-bg { position: absolute; top: 0; left: 0; overflow: visible; }
+.sm-aurora { opacity: 0.55; transform-origin: 50% 0; animation: sm-sway 9s ease-in-out infinite; }
+.sm-aurora.a { fill: #3fd8a0; }
+.sm-aurora.b { fill: #3fd8ff; opacity: 0.35; animation-duration: 12s; animation-direction: reverse; }
+@keyframes sm-sway { 0%, 100% { transform: skewX(0) translateX(0); } 50% { transform: skewX(-6deg) translateX(12px); } }
+.sm-polaris path { fill: #fff; filter: drop-shadow(0 0 10px #b8f3ff); animation: sm-twinkle 3s ease-in-out infinite; }
+.sm-polaris-t { fill: #b8f3ff; font-size: 12px; letter-spacing: 3px; font-weight: 700; }
+
+/* 星区 */
+.sm-band { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(184, 243, 255, 0.16); pointer-events: none; }
+.sm-band.alt { background: rgba(255, 255, 255, 0.025); }
+.sm-band-name { position: absolute; left: 12px; top: 8px; display: flex; flex-direction: column; font-size: 11px; color: rgba(184, 243, 255, 0.7); letter-spacing: 1px; line-height: 1.3; }
+.sm-band-name b { font-family: Anton, sans-serif; font-size: 22px; font-weight: 400; letter-spacing: 2px; color: rgba(255, 255, 255, 0.85); }
+.sm-sector.stacked { text-align: left; }
+.sm-sector { position: absolute; top: 6px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 3px; opacity: 0.75; }
+
+/* 连线 */
+.sm-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.sm-lines .pre { stroke: rgba(184, 243, 255, 0.16); stroke-width: 1; }
+.sm-lines .thread { fill: none; stroke-width: 2; stroke-dasharray: 1 8; stroke-linecap: round; opacity: 0.3; transition: opacity 0.3s, stroke-width 0.3s; }
+.sm-lines .thread.on { opacity: 1; stroke-width: 3.5; stroke-dasharray: 2 6; }
+.sm-thread-name { position: absolute; translate: -50% 0; font-size: 11px; font-weight: 900; letter-spacing: 2px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 6px #060b33; }
+
+/* 星星 */
+.sm-star { position: absolute; translate: -50% -50%; display: grid; place-items: center; padding: 6px; border: 0; background: none; cursor: pointer; color: #fff; }
+.sm-star svg path { fill: rgba(184, 243, 255, 0.35); }
+.sm-star.ready svg path { fill: #b8f3ff; }
+.sm-star.ready svg { animation: sm-twinkle 1.8s ease-in-out infinite; }
+.sm-star.lit svg path { fill: #fff; }
+.sm-star.lit svg { filter: drop-shadow(0 0 8px #3fd8ff) drop-shadow(0 0 2px #fff); }
+/* 他快忘了：星星在闪 */
+.sm-star.lit.fade-fading svg, .sm-star.lit.fade-faint svg { animation: sm-flicker 1.4s steps(2) infinite; }
+.sm-star.on svg { scale: 1.35; }
+.sm-star:hover svg { scale: 1.3; }
+.sm-star:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
+.sm-label {
+  position: absolute; top: calc(100% - 4px); left: 50%; translate: -50% 0; white-space: nowrap; pointer-events: none;
+  padding: 1px 8px; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #060b33; background: #b8f3ff;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+.sm-star.lit .sm-label { background: #fff; filter: drop-shadow(2px 2px 0 #1772f6); }
+@keyframes sm-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes sm-flicker { 0% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* HUD */
+.sm-hud { position: absolute; z-index: 2; left: 16px; top: 14px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; max-width: calc(100vw - 32px); pointer-events: none; }
+.sm-hud > * { pointer-events: auto; }
+/* 滚动时阶段名会从 HUD 底下经过：给左上角垫一层夜色，图例和阶段名不打架 */
+.sm-hud::before { content: ""; position: absolute; z-index: -1; left: -16px; top: -14px; right: -48px; bottom: -34px; background: linear-gradient(180deg, rgba(6, 11, 51, 0.97) 68%, rgba(6, 11, 51, 0)); pointer-events: none; }
+.sm-plate { display: flex; align-items: stretch; filter: drop-shadow(4px 4px 0 #1428c8); }
+.sm-plate b { --slant: 10px; padding: 3px 18px 4px 14px; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 4px; color: #0b1254; background: #fff; }
+.sm-plate span { display: flex; align-items: center; gap: 4px; margin-left: -6px; padding: 0 14px; font-size: 13px; font-weight: 800; background: #0b1254; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.sm-plate em { font-style: normal; font-size: 18px; color: #3fd8ff; }
+.sm-legend { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-size: 11px; color: rgba(255, 255, 255, 0.8); }
+.sm-legend li { display: flex; align-items: center; gap: 5px; }
+.sm-legend li::before { content: ""; width: 8px; height: 8px; rotate: 45deg; background: rgba(184, 243, 255, 0.35); }
+.sm-legend li.lit::before { background: #fff; box-shadow: 0 0 6px #3fd8ff; }
+.sm-legend li.ready::before { background: #b8f3ff; }
+
+/* 点开一颗星 */
+.sm-card {
+  position: absolute; z-index: 3; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(460px, calc(100vw - 32px));
+  max-height: calc(100% - 90px); overflow-y: auto; scrollbar-width: none;
+  padding: 16px 20px 18px; background: #fff; color: #191b1f;
+  clip-path: polygon(0 14px, 22px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 22px) 100%, 0 100%);
+  filter: drop-shadow(7px 7px 0 #3fd8ff);
+}
+.sm-card-x { position: absolute; right: 14px; top: 12px; padding: 6px; border: 0; background: none; color: #535861; cursor: pointer; }
+.sm-card-meta { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 12px; font-weight: 700; color: #6b7080; }
+.sm-card-meta span { --slant: 5px; padding: 1px 10px; color: #0b1254; font-weight: 900; }
+.sm-card h3 { margin: 0 0 6px; font-size: 22px; font-weight: 900; color: #0b1254; letter-spacing: 1px; }
+.sm-card-text { margin: 0; font-size: 14px; line-height: 1.7; color: #3b3f47; }
+.sm-card-text b { color: #1772f6; }
+.sm-card blockquote { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid #1772f6; background: #f3f6fd; font-size: 13px; line-height: 1.6; color: #3b3f47; }
+.sm-card-thread { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 0; font-size: 12px; font-weight: 800; filter: brightness(0.75) saturate(1.4); }
+.sm-go { --slant: 8px; margin-top: 10px; padding: 8px 24px; border: 0; cursor: pointer; font-size: 15px; font-weight: 900; font-style: italic; letter-spacing: 3px; color: #fff; background: #1772f6; filter: drop-shadow(3px 3px 0 #0b1254); }
+
+/* 冰屋里的圆窗：点它看星图 */
+.window-prop { position: absolute; border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; }
+.window-prop::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); transition: box-shadow 0.35s; }
+.window-prop:hover::after, .window-prop:focus-visible::after { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), 0 0 30px 8px rgba(63, 216, 255, 0.45); }
+.window-prop:focus-visible { outline: none; }
+.window-tag {
+  --slant: 6px; position: absolute; left: 50%; bottom: -6%; translate: -50% 0; white-space: nowrap; pointer-events: none;
+  padding: 3px 14px; font-size: 12px; font-weight: 800; color: var(--surface, #fff); background: var(--text, #191b1f);
+  opacity: 0; transition: opacity 0.25s, translate 0.35s; filter: drop-shadow(3px 3px 0 var(--accent, #1772f6));
+}
+.window-prop:hover .window-tag, .window-prop:focus-visible .window-tag { opacity: 1; translate: -50% -4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-aurora, .sm-polaris path, .sm-star.ready svg, .sm-star.lit svg { animation: none; }
+}
+
+/* 热榜即课本：星星旁边一块小橙标；卡片里一条"今天的知乎热榜" */
+.sm-hot { --slant: 4px; position: absolute; right: -14px; top: -10px; padding: 0 5px 1px; font-size: 10px; font-style: normal; font-weight: 900; color: #0b1254; background: #ff8a3d; animation: sm-hot-pulse 2.4s ease-in-out infinite; pointer-events: none; }
+@keyframes sm-hot-pulse { 0%, 100% { scale: 1; } 50% { scale: 1.18; } }
+.sm-hotline { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 8px; padding: 8px 10px; text-decoration: none; color: #0b1254; background: #fff4ea; box-shadow: inset 4px 0 0 #ff8a3d; }
+.sm-hotline b { --slant: 5px; align-self: flex-start; padding: 0 8px 1px; font-size: 11px; color: #fff; background: #ff8a3d; }
+.sm-hotline span { font-size: 14px; font-weight: 800; line-height: 1.45; }
+.sm-hotline small { font-size: 12px; color: #8a5a2a; }
+/* 去知乎看看 */
+.sm-zh { --slant: 8px; margin-top: 10px; padding: 5px 18px 6px 14px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 900; color: #fff; background: #1772f6; filter: drop-shadow(3px 3px 0 #0b1254); }
+.sm-zh-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 2px dashed #d6e2f5; }
+.sm-zh-list > small { font-size: 11px; font-weight: 900; letter-spacing: 0.18em; color: #1772f6; }
+.sm-zh-wait { margin: 0; font-size: 13px; color: #6b7080; }
+.sm-zh-item { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; text-decoration: none; color: #191b1f; background: #f3f7fd; box-shadow: inset 3px 0 0 #1772f6; }
+.sm-zh-item:hover { background: #e8f0fc; }
+.sm-zh-who { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; }
+.sm-zh-who img { width: 20px; height: 20px; border-radius: 50%; }
+.sm-zh-who b { color: #1772f6; font-weight: 900; }
+.sm-zh-who em { font-style: normal; color: #8a5a2a; }
+.sm-zh-who small { color: #8590a6; }
+.sm-zh-item strong { font-size: 14px; font-weight: 900; color: #0b1254; line-height: 1.4; }
+.sm-zh-text { font-size: 12px; line-height: 1.55; color: #535861; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:root[data-mode="elder"] .sm-zh-item strong, :root[data-mode="elder"] .sm-hotline span { font-size: 17px; }
+:root[data-mode="elder"] .sm-zh-text { font-size: 15px; }

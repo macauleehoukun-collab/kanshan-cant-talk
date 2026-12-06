@@ -1,0 +1,212 @@
+/* ============================================================
+   来客营地（Camp.tsx）：浮在场景右边的一张斜切卡；手机上是底部抽屉
+   平面色块 + 硬投影；知乎蓝为主，橙色只给"新词""加分题"和对的那一下
+   ============================================================ */
+.cp-sheet {
+  position: fixed; z-index: 30; right: max(20px, 2.4vw); top: 84px; bottom: 22px; width: min(470px, 38vw);
+  display: flex; flex-direction: column; color: #191b1f; background: #fffdf8;
+  clip-path: polygon(0 18px, 22px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 22px) 100%, 0 100%);
+  filter: drop-shadow(8px 8px 0 #0b1254);
+  background-image: repeating-linear-gradient(0deg, transparent 0 31px, rgba(23, 114, 246, 0.06) 31px 32px);
+}
+.cp-sheet button { font: inherit; }
+.cp-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px 10px 22px; }
+.cp-back {
+  --slant: 7px; display: flex; align-items: center; gap: 6px; flex: none; padding: 5px 14px 6px 12px; border: 0; cursor: pointer;
+  font-size: 13px; font-weight: 900; letter-spacing: 1px; color: #fff; background: #0b1254;
+}
+.cp-who { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.cp-who b { font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: 1px; color: #0b1254; }
+.cp-who span { font-size: 13px; color: #6b7080; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-progress { flex: 1; height: 12px; background: #e3e9f5; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); overflow: hidden; }
+.cp-progress i { display: block; height: 100%; background: #1772f6; transform-origin: 0 50%; box-shadow: inset 0 -3px 0 rgba(11, 18, 84, 0.25); }
+.cp-hint {
+  --slant: 7px; display: flex; align-items: center; gap: 4px; flex: none; padding: 5px 14px 6px 12px; border: 0; cursor: pointer;
+  font-size: 13px; font-weight: 900; letter-spacing: 1px; color: #0b1254; background: #b8f3ff;
+}
+.cp-hint:not(:disabled):hover { background: #8fe6fb; }
+.cp-hint:disabled { opacity: 0.45; cursor: default; }
+
+.cp-body { position: relative; flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; padding: 6px 22px 110px; }
+.cp-body::-webkit-scrollbar { display: none; }
+.cp-step, .cp-lobby, .cp-done { display: flex; flex-direction: column; gap: 14px; }
+.cp-ks { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.55; color: #0b1254; }
+.cp-ks-tag { --slant: 6px; display: inline-block; margin-right: 8px; padding: 0 10px 1px; font-size: 12px; font-weight: 900; color: #fff; background: #1772f6; vertical-align: 2px; }
+.cp-again { margin-left: 8px; padding: 0 6px; font-size: 12px; font-style: normal; font-weight: 900; color: #ff8a3d; border: 2px solid #ff8a3d; vertical-align: 2px; }
+.cp-camp { margin: 0; font-size: 13px; color: #6b7080; }
+
+/* ---------- 营地门口：几组词 ---------- */
+.cp-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 14px; }
+.cp-deck {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 150px; padding: 12px; border: 0; cursor: pointer; text-align: left;
+  color: #191b1f; background: #fff; filter: drop-shadow(4px 4px 0 #0b1254);
+  clip-path: polygon(0 10px, 12px 0, 100% 0, 100% 100%, 0 100%);
+}
+.cp-deck img { width: 52px; height: 52px; object-fit: contain; margin-bottom: 4px; filter: drop-shadow(0 3px 2px rgba(9, 64, 142, 0.25)); }
+.cp-deck-lang { font-size: 11px; font-weight: 900; letter-spacing: 2px; color: #1772f6; }
+.cp-deck b { font-size: 16px; font-weight: 900; color: #0b1254; }
+.cp-deck small { margin-top: auto; font-size: 12px; font-weight: 700; color: #6b7080; }
+.cp-deck.new { background: #eaf6ff; }
+.cp-deck.new small, .cp-deck.learning small { color: #1772f6; }
+.cp-deck.locked { cursor: default; opacity: 0.5; filter: drop-shadow(4px 4px 0 #9aa0ad); }
+.cp-deck.locked img { filter: grayscale(1) opacity(0.6); }
+.cp-deck-stamp { position: absolute; right: 8px; top: 10px; rotate: 10deg; padding: 0 6px; font-size: 11px; font-style: normal; font-weight: 900; color: #ff8a3d; border: 2px solid #ff8a3d; }
+
+/* ---------- 认识新词 ---------- */
+.cp-intro { display: flex; flex-direction: column; align-items: center; gap: 14px; perspective: 800px; }
+.cp-new { --slant: 6px; align-self: flex-start; padding: 1px 12px 2px; font-size: 13px; font-weight: 900; letter-spacing: 3px; color: #fff; background: #ff8a3d; }
+.cp-word-card {
+  position: relative; width: min(240px, 100%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 16px 16px;
+  background: #fff; filter: drop-shadow(6px 6px 0 #0b1254);
+  clip-path: polygon(0 12px, 16px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 16px) 100%, 0 100%);
+}
+.cp-word-card img { width: 110px; height: 110px; object-fit: contain; filter: drop-shadow(0 4px 3px rgba(9, 64, 142, 0.25)); }
+.cp-word-card b { font-size: 34px; font-weight: 900; color: #1772f6; letter-spacing: 1px; }
+.cp-word-card small { font-size: 14px; color: #6b7080; letter-spacing: 1px; }
+.cp-zh { font-size: 15px; font-weight: 800; color: #0b1254; }
+.cp-say { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: #1772f6; }
+.cp-word-card .cp-say { position: absolute; right: 12px; top: 12px; }
+.cp-say:hover { background: #0b1254; }
+
+/* ---------- 选、判、拼、写 ---------- */
+.cp-go {
+  --slant: 10px; align-self: stretch; padding: 11px 0 12px; border: 0; cursor: pointer;
+  font-size: 17px; font-weight: 900; letter-spacing: 4px; color: #fff; background: #1772f6; filter: drop-shadow(4px 4px 0 #0b1254);
+}
+.cp-go:disabled { opacity: 0.4; cursor: default; }
+.cp-prompt { display: flex; align-items: center; gap: 12px; }
+.cp-prompt img { width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(9, 64, 142, 0.25)); }
+.cp-prompt b { font-size: 26px; font-weight: 900; color: #0b1254; }
+.cp-pick, .cp-type, .cp-build, .cp-judge { display: flex; flex-direction: column; gap: 14px; }
+.cp-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cp-opt {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 68px; padding: 10px 8px;
+  border: 2px solid #c9d3e6; cursor: pointer; color: #0b1254; background: #fff; box-shadow: 0 4px 0 #c9d3e6;
+}
+.cp-opt i { position: absolute; left: 6px; top: 4px; font-size: 11px; font-style: normal; font-weight: 900; color: #9aa0ad; }
+.cp-opt b { font-size: 19px; font-weight: 900; }
+.cp-opt small { font-size: 12px; color: #6b7080; }
+.cp-opt:not(:disabled):hover { border-color: #1772f6; }
+.cp-opt.sel { border-color: #1772f6; background: #eaf6ff; box-shadow: 0 4px 0 #1772f6; }
+.cp-opt.right { border-color: #1772f6; color: #fff; background: #1772f6; box-shadow: 0 4px 0 #0b1254; }
+.cp-opt.right small { color: #dff7ff; }
+.cp-opt.wrong { border-color: #535861; color: #535861; background: #e7eaf0; box-shadow: 0 4px 0 #535861; }
+.cp-opt.gone { cursor: default; }
+
+.cp-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cp-col { display: flex; flex-direction: column; gap: 8px; }
+.cp-m {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; border: 2px solid #c9d3e6; cursor: pointer;
+  color: #0b1254; background: #fff; box-shadow: 0 4px 0 #c9d3e6; text-align: left;
+}
+.cp-m img { width: 34px; height: 34px; object-fit: contain; }
+.cp-m b { font-size: 16px; font-weight: 900; }
+.cp-m.word { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.cp-m.word small { font-size: 11px; color: #6b7080; }
+.cp-m.sel { border-color: #1772f6; background: #eaf6ff; box-shadow: 0 4px 0 #1772f6; }
+.cp-m.done { opacity: 0.3; cursor: default; box-shadow: none; }
+.cp-m.flash { animation: cp-flash 0.5s ease-in-out 3; }
+@keyframes cp-flash { 50% { border-color: #ff8a3d; box-shadow: 0 4px 0 #ff8a3d; background: #fff3ea; } }
+
+.cp-sentence { position: relative; padding: 16px 52px 16px 16px; background: #fff; border-left: 6px solid #1772f6; filter: drop-shadow(4px 4px 0 #0b1254); }
+.cp-sentence b { font-size: 21px; font-weight: 900; color: #0b1254; line-height: 1.4; }
+.cp-sentence .cp-say { position: absolute; right: 12px; top: 50%; translate: 0 -50%; }
+.cp-sentence.no { border-left-color: #535861; }
+.cp-yn { display: flex; gap: 10px; }
+.cp-yn button { --slant: 9px; flex: 1; padding: 11px 0 12px; border: 0; cursor: pointer; font-size: 16px; font-weight: 900; letter-spacing: 2px; }
+.cp-yn .no { color: #191b1f; background: #e7eaf0; }
+.cp-yn .yes { color: #fff; background: #1772f6; filter: drop-shadow(3px 3px 0 #0b1254); }
+.cp-yn button:disabled { opacity: 0.45; cursor: default; }
+
+.cp-zh-line { font-size: 20px; font-weight: 900; color: #0b1254; padding: 4px 0 2px; border-bottom: 3px solid #1772f6; align-self: flex-start; }
+.cp-slots { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 104px; padding: 10px 0; background: repeating-linear-gradient(180deg, transparent 0 46px, #c9d3e6 46px 48px); }
+.cp-slots.ok .cp-tile { border-color: #1772f6; color: #1772f6; }
+.cp-slots.no .cp-tile { border-color: #535861; color: #535861; }
+.cp-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cp-tile-hole { min-width: 46px; min-height: 42px; background: #e3e9f5; }
+.cp-tile {
+  display: block; min-width: 46px; padding: 7px 12px; border: 2px solid #c9d3e6; cursor: pointer;
+  font-size: 17px; font-weight: 900; color: #0b1254; background: #fff; box-shadow: 0 3px 0 #c9d3e6;
+}
+.cp-tile:not(:disabled):hover { border-color: #1772f6; }
+
+.cp-bonus { --slant: 6px; margin-left: auto; padding: 1px 10px 2px; font-size: 12px; font-weight: 900; letter-spacing: 2px; color: #fff; background: #ff8a3d; }
+.cp-type input { padding: 12px 14px; border: 2px solid #0b1254; border-radius: 0; font: inherit; font-size: 20px; font-weight: 800; color: #191b1f; background: #fff; }
+.cp-type input:focus { outline: none; box-shadow: 5px 5px 0 #ff8a3d; }
+
+/* ---------- 对不对：从底下推上来的一条 ---------- */
+.cp-fb {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 16px 22px 22px;
+  background: #e7eaf0; border-top: 4px solid #535861;
+}
+.cp-fb.ok { background: #dcefff; border-top-color: #1772f6; }
+.cp-fb.skip { background: #eef1f6; border-top-color: #9aa0ad; }
+.cp-fb-text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.cp-fb-text > b { --slant: 7px; padding: 1px 14px 2px; font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: 3px; color: #fff; background: #535861; }
+.cp-fb.ok .cp-fb-text > b { background: #1772f6; }
+.cp-fb-text p { flex-basis: 100%; margin: 2px 0 0; font-size: 14px; line-height: 1.6; color: #3b3f47; }
+.cp-fb-text p b { color: #0b1254; }
+.cp-next { --slant: 9px; flex: none; padding: 10px 26px 11px; border: 0; cursor: pointer; font-size: 16px; font-weight: 900; letter-spacing: 3px; color: #fff; background: #0b1254; }
+.cp-fb.ok .cp-next { background: #1772f6; filter: drop-shadow(3px 3px 0 #0b1254); }
+
+/* ---------- 一组学完：词卡扇开 ---------- */
+.cp-fan { display: flex; justify-content: center; padding: 18px 0 8px; }
+.cp-fan-card {
+  position: relative; width: 92px; margin: 0 -10px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 12px; border: 0; cursor: pointer;
+  background: #fff; filter: drop-shadow(3px 4px 0 #0b1254); transform-origin: 50% 120%;
+}
+.cp-fan-card img { width: 54px; height: 54px; object-fit: contain; }
+.cp-fan-card b { font-size: 15px; font-weight: 900; color: #1772f6; }
+.cp-fan-card small { font-size: 11px; color: #6b7080; }
+.cp-fan-card i { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; white-space: nowrap; padding: 0 5px; font-size: 10px; font-style: normal; font-weight: 900; color: #fff; background: #535861; }
+.cp-tally { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cp-tally span { padding: 2px 10px; font-size: 13px; font-weight: 800; color: #0b1254; background: #e3e9f5; }
+.cp-tally .bonus { color: #fff; background: #ff8a3d; }
+.cp-note { margin: 0; font-size: 13px; line-height: 1.6; color: #6b7080; text-align: center; }
+.cp-err { position: absolute; left: 22px; right: 22px; bottom: 12px; margin: 0; padding: 8px 12px; font-size: 14px; font-weight: 700; color: #0b1254; background: #b8f3ff; }
+
+/* ---------- 朋友：站在场景里看山的左边 ---------- */
+.vf { position: absolute; z-index: 2; translate: -50% 0; aspect-ratio: 0.76; pointer-events: none; }
+.vf img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 8px rgba(9, 40, 100, 0.3)); }
+.vf-say {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; width: max-content; max-width: min(300px, 42vw);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px 12px; pointer-events: auto; cursor: pointer;
+  color: #0b1254; background: #fff; filter: drop-shadow(5px 5px 0 #0b1254);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(50% + 12px) calc(100% - 12px), 50% 100%, calc(50% - 8px) calc(100% - 12px), 0 calc(100% - 12px));
+  padding-bottom: 24px;
+}
+.vf-name { --slant: 5px; margin: -4px 0 2px -4px; padding: 0 10px 1px; font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #fff; background: #ff8a3d; }
+.vf-say b { font-size: 20px; font-weight: 900; line-height: 1.3; }
+.vf-say small { font-size: 13px; color: #6b7080; }
+
+.cp-vsay { display: none; }
+/* 营地开着时：对话框和输入框收起来（场景里的位置不变） */
+.app.in-camp .dock { visibility: hidden; }
+
+@media (max-width: 760px) {
+  /* 手机：练习卡是底部抽屉；对话区撑到同样高，场景就会把看山和朋友摆到抽屉上面 */
+  .app.in-camp .dock { min-height: 54vh; }
+  .cp-sheet {
+    left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 54vh;
+    clip-path: polygon(0 16px, 20px 0, 100% 0, 100% 100%, 0 100%); filter: drop-shadow(0 -4px 0 #0b1254);
+  }
+  .cp-head { padding: 14px 14px 8px 18px; }
+  .cp-body { padding: 4px 16px 104px; }
+  .cp-ks { font-size: 15px; }
+  .cp-word-card img { width: 80px; height: 80px; }
+  .cp-word-card b { font-size: 28px; }
+  .cp-prompt img { width: 56px; height: 56px; }
+  .cp-opt { min-height: 58px; }
+  .cp-fb { padding: 12px 16px 16px; }
+  .vf-say { display: none; }
+  .cp-vsay {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 16px 4px 18px; padding: 6px 10px 7px; border: 0; cursor: pointer; text-align: left;
+    color: #0b1254; background: #fff3ea; border-left: 4px solid #ff8a3d;
+  }
+  .cp-vsay .vf-name { margin: 0; }
+  .cp-vsay b { font-size: 17px; font-weight: 900; }
+  .cp-vsay small { font-size: 12px; color: #6b7080; }
+}
+/* 营地选词用 EntryCards（两列）：单词大一点 */
+.cp-ec .ec-t { font-size: 20px; }
+.cp-ec .ec-t small { font-size: 12px; }

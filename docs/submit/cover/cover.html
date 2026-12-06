@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>看山不会说话 · 封面</title>
+<style>
+  @font-face { font-family: "Anton"; src: url("anton.woff2") format("woff2"); }
+  :root {
+    --navy: #0b1254; --ultra: #1428c8; --blue: #1772f6; --cyan: #3fd8ff; --pale: #b8f3ff; --orange: #f77a31;
+    --cn: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--navy); }
+  .stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: var(--cn);
+    /* 冰层下的海：顶上透亮，越往下越深 */
+    background:
+      radial-gradient(120% 60% at 50% -8%, rgba(184, 243, 255, 0.95) 0%, rgba(63, 216, 255, 0.75) 22%, rgba(23, 114, 246, 0) 52%),
+      linear-gradient(180deg, #3fc8ff 0%, #1d7ff5 26%, #1546d6 55%, #0f2394 80%, var(--navy) 100%);
+  }
+  /* 裂冰纹（平面色阶，不做 3D） */
+  .ice { position: absolute; left: 0; top: 0; width: 1920px; height: 330px; opacity: 0.55; }
+  .ice path { fill: none; stroke: #e8fbff; stroke-width: 2.2; stroke-linejoin: round; }
+  .ice .thin { stroke-width: 1.2; opacity: 0.7; }
+  /* 左边竖排巨字 */
+  .giant {
+    position: absolute; left: 34px; top: 215px; writing-mode: vertical-rl; font-size: 290px; font-weight: 900; line-height: 0.92;
+    color: var(--navy); letter-spacing: -0.02em; opacity: 0.92;
+  }
+  /* 背景描边英文 */
+  .ghost {
+    position: absolute; left: -30px; bottom: -70px; font-family: "Anton", Impact, sans-serif; font-style: italic; font-size: 300px;
+    color: transparent; -webkit-text-stroke: 3px rgba(184, 243, 255, 0.16); letter-spacing: 0.02em; white-space: nowrap;
+  }
+  /* 看山身后的点线圆环 */
+  .ring { position: absolute; left: 250px; top: 170px; width: 760px; height: 760px; }
+  .ks { position: absolute; left: 330px; top: 140px; height: 900px; }
+  .bubble {
+    position: absolute; left: 330px; top: 92px; padding: 18px 30px 20px; font-size: 40px; font-weight: 900; color: var(--navy); background: #fff;
+    clip-path: polygon(0 6px, 100% 0, 97% 86%, 28% 84%, 14% 100%, 16% 84%, 2% 86%);
+    padding-bottom: 34px; transform: rotate(-3deg);
+  }
+  /* 右边：斜排的标题，第一行是"选中"的白色切面块 */
+  .menu { position: absolute; left: 960px; top: 190px; transform: rotate(-8deg); transform-origin: 0 0; }
+  .sel {
+    position: relative; display: flex; align-items: baseline; gap: 22px; padding: 18px 46px 22px 34px; background: #fff;
+    clip-path: polygon(0 10%, 100% 0, 96% 100%, 3% 92%);
+  }
+  .sel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0 82%, var(--cyan) 82% 84%, transparent 84%); opacity: 0.0; }
+  .sel b { white-space: nowrap; font-size: 112px; font-weight: 900; line-height: 1; color: var(--navy); letter-spacing: -0.02em; }
+  .sel b em { font-style: normal; color: #fff; background: var(--orange); padding: 0 6px; margin: 0 2px; }
+  .sel i { white-space: nowrap; font-family: "Anton", Impact, sans-serif; font-size: 46px; color: var(--orange); letter-spacing: 0.02em; }
+  .lines { margin: 34px 0 0 90px; display: flex; flex-direction: column; gap: 4px; }
+  .lines div { display: flex; align-items: baseline; gap: 20px; }
+  .lines b { font-size: 76px; font-weight: 900; line-height: 1.12; color: #fff; text-shadow: 6px 6px 0 var(--navy); letter-spacing: -0.01em; }
+  .lines i { font-family: "Anton", Impact, sans-serif; font-size: 38px; color: var(--cyan); letter-spacing: 0.04em; }
+  .lines div:nth-child(2) { margin-left: 52px; }
+  .lines div:nth-child(3) { margin-left: 104px; }
+  /* 一句话 */
+  .tag {
+    position: absolute; right: 70px; bottom: 150px; text-align: right; color: #fff;
+  }
+  .tag b { display: inline-block; font-size: 40px; font-weight: 900; padding-bottom: 8px; border-bottom: 4px solid #fff; }
+  .tag small { display: block; margin-top: 10px; font-size: 26px; font-weight: 700; color: var(--pale); }
+  /* 角标 */
+  .badge {
+    position: absolute; right: 70px; bottom: 62px; display: flex; align-items: center; gap: 0; transform: skewX(-12deg);
+    font-weight: 900; font-size: 26px;
+  }
+  .badge span { padding: 8px 20px; }
+  .badge .a { background: var(--orange); color: #fff; }
+  .badge .b { background: var(--navy); color: #fff; }
+  .chip {
+    position: absolute; left: 40px; top: 40px; padding: 10px 22px 12px; background: #fff; color: var(--navy); border: 4px solid var(--navy);
+    box-shadow: 8px 8px 0 var(--navy);
+  }
+  .chip b { font-family: "Anton", Impact, sans-serif; font-style: italic; font-size: 56px; line-height: 1; }
+  .chip b small { font-size: 26px; }
+  .chip span { display: block; margin-top: 4px; padding-top: 6px; border-top: 3px solid var(--navy); font-size: 22px; font-weight: 900; }
+  .dots i { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.75); }
+  .dots i.f { background: #fff; border: 0; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg class="ice" viewBox="0 0 1920 330" aria-hidden="true">
+    <path d="M0 120 L140 70 L260 150 L410 60 L560 140 L700 40 L860 130 L1010 70 L1150 160 L1300 50 L1460 130 L1610 60 L1760 150 L1920 90"/>
+    <path d="M140 70 L120 0 M410 60 L430 0 M700 40 L690 0 M1010 70 L1040 0 M1300 50 L1280 0 M1610 60 L1640 0"/>
+    <path d="M260 150 L230 260 L380 300 L560 140 M860 130 L820 250 L990 290 L1150 160 M1460 130 L1430 240 L1600 300 L1760 150"/>
+    <path class="thin" d="M0 230 L230 260 M380 300 L520 330 M990 290 L1120 330 M1600 300 L1920 250 M560 140 L640 260 L820 250 M1150 160 L1240 270 L1430 240"/>
+  </svg>
+  <div class="giant">看山</div>
+  <div class="ghost">KANSHAN CAN'T TALK</div>
+  <svg class="ring" viewBox="0 0 760 760" aria-hidden="true">
+    <circle cx="380" cy="380" r="300" fill="none" stroke="rgba(184,243,255,0.55)" stroke-width="3"/>
+    <circle cx="380" cy="380" r="352" fill="none" stroke="#e8fbff" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 34"/>
+  </svg>
+  <div class="dots" aria-hidden="true">
+    <i class="f" style="left:880px;top:260px"></i><i style="left:930px;top:640px"></i><i style="left:1760px;top:520px"></i><i style="left:1690px;top:740px;width:16px;height:16px"></i><i class="f" style="left:300px;top:930px;width:14px;height:14px"></i>
+  </div>
+  <img class="ks" src="ks_book.png" alt="">
+  <div class="bubble">教教我？</div>
+  <div class="chip"><b>30<small>cm</small></b><span>看山 · 第 1 天</span></div>
+  <div class="menu">
+    <div class="sel"><b>看山<em>不</em>会说话</b><i>CAN'T TALK</i></div>
+    <div class="lines">
+      <div><b>你教他</b><i>YOU TEACH</i></div>
+      <div><b>他学会</b><i>HE LEARNS</i></div>
+      <div><b>他长大</b><i>GROWING UP</i></div>
+    </div>
+  </div>
+  <div class="tag"><b>一只什么都不会的刘看山，只懂你教给他的东西</b><small>冰屋 · 远征 · 冰窟 · 雾海 · 问题街</small></div>
+  <div class="badge"><span class="a">知乎黑客松 S3</span><span class="b">AI × 陪伴与交互</span></div>
+</div>
+</body>
+</html>

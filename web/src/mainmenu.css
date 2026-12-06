@@ -1,0 +1,265 @@
+/* ============================================================
+   主界面（美术跟 P3R：冰层下的蓝、平面色阶、斜排大字；布局/动效另参考 UI 动效短片）
+   层次：海（代码画）→ 泡泡 → 竖排巨字 → 白色几何形 + 看山 → 菜单 → 信息框 / 说明 / 按键
+   全部平面：没有 blur、没有柔和渐变，阴影只用硬投影
+   ============================================================ */
+.mm {
+  position: fixed; inset: 0; z-index: 20; overflow: hidden; overflow: clip; color: #fff;
+  --mm-navy: #0b1254; --mm-ultra: #1428c8; --mm-blue: #1772f6; --mm-cyan: #3fd8ff; --mm-pale: #b8f3ff;
+  background: var(--mm-ultra);
+  font-feature-settings: "palt";
+}
+
+/* 冰洞转场时盖在所有板块上面（看山飞行的那层 z 40 还在更上面） */
+.mm.portal { z-index: 36; }
+.mm-inner { position: absolute; inset: 0; will-change: transform; }
+.mm-rim { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.mm-rim path { fill: none; stroke: #fff; stroke-width: 14; stroke-linejoin: round; filter: drop-shadow(-8px 6px 0 #3fd8ff); }
+
+/* 冰屋墙上那层问号花纹，主界面开着时不要盖在海上 */
+body:has(.app.on-menu) .pattern { opacity: 0; }
+
+/* ---------- 海 ---------- */
+/* 静态兜底图：不支持 WebGL2 时看到的就是它 */
+.mm-sea { position: absolute; inset: -3%; }
+.mm-sea i { position: absolute; inset: 0; background: url(/scene/sea_wide.webp) center / cover no-repeat; }
+@media (max-aspect-ratio: 4/5) { .mm-sea i { background-image: url(/scene/sea_tall.webp); } }
+.sea-shader { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* 泡泡：平面的圈，往上冒，左右晃 */
+.mm-bubbles { position: absolute; inset: 0; pointer-events: none; }
+.mm-bubbles b {
+  position: absolute; bottom: -30px; border-radius: 50%; border: 2px solid var(--mm-pale);
+  animation: mm-bubble 11s linear infinite;
+}
+.mm-bubbles b:nth-child(3n)::after {
+  content: ""; position: absolute; left: 22%; top: 18%; width: 28%; height: 28%; border-radius: 50%; background: #fff;
+}
+@keyframes mm-bubble {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 0.9; }
+  30% { transform: translate(12px, -32vh); }
+  60% { transform: translate(-10px, -66vh); }
+  92% { opacity: 0.9; }
+  100% { transform: translate(6px, -108vh); opacity: 0; }
+}
+
+/* ---------- 竖排中文巨字：跟着选项换 ---------- */
+.mm-giant {
+  position: absolute; z-index: 1; left: 1.5vw; top: 0; bottom: 0; width: 30vh; overflow: hidden; pointer-events: none;
+  display: flex; align-items: center; justify-content: flex-start;
+}
+.mm-giant b {
+  display: block; writing-mode: vertical-rl; text-orientation: upright;
+  font-size: 30vh; line-height: 1; font-weight: 900; letter-spacing: -0.04em; white-space: nowrap;
+  color: var(--mm-navy);
+}
+
+/* ---------- 白色几何形 + 看山 ---------- */
+.mm-stage-wrap { position: absolute; z-index: 2; left: 3vw; top: 0; bottom: 0; width: min(56vw, 110vh); pointer-events: none; }
+.mm-stage { position: absolute; inset: 0; }
+.mm-shape {
+  position: absolute; left: 50%; top: 54%; width: min(78vh, 50vw); aspect-ratio: 1; translate: -50% -50%; overflow: visible;
+}
+.mm-orbit { transform-origin: 100px 100px; animation: mm-spin 26s linear infinite; }
+@keyframes mm-spin { to { transform: rotate(360deg); } }
+
+.mm-ks {
+  position: absolute; left: 50%; top: 4vh; width: min(94vh, 60vw); aspect-ratio: 1; translate: -50% 0; pointer-events: none;
+}
+.mm-ks-bob { position: absolute; inset: 0; animation: mm-float 5.5s ease-in-out infinite; }
+@keyframes mm-float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(-0.6vw, -2.2vh) rotate(-1.5deg); }
+}
+.mm-ks img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  filter: none;
+}
+.mm-ks.gone { opacity: 0; }
+
+/* ---------- 回来的那一刻：冰晶形的气泡（在看山头顶右边） ---------- */
+.mm-greet {
+  position: absolute; z-index: 4; left: 19vw; top: 4vh; max-width: min(340px, 34vw); transform-origin: 30% 100%;
+  padding: 14px 22px 16px 20px; font-size: 18px; line-height: 1.6; font-weight: 900; letter-spacing: 1px; color: var(--mm-navy);
+  background: #fff;
+  clip-path: polygon(0 10%, 8% 0, 100% 4%, 97% 78%, 88% 100%, 14% 92%, 0 100%, 4% 80%);
+  filter: drop-shadow(-8px 6px 0 var(--mm-cyan));
+}
+
+.mm-greet { pointer-events: none; }
+/* 4:3、5:4 这类偏方的屏：看山整个人往下放一点，气泡抬到顶，别盖住他的脸（第一次见面就是看脸） */
+@media (max-aspect-ratio: 3/2) and (min-aspect-ratio: 4/5) {
+  .mm-ks { top: 17vh; width: min(80vh, 54vw); }
+  .mm-greet { top: 2vh; left: 15vw; }
+}
+.mm-greet.asking { pointer-events: auto; }
+.mm-name { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.mm-name input {
+  flex: 1; min-width: 0; margin-top: 8px; padding: 4px 2px; border: 0; border-bottom: 3px solid var(--mm-navy); outline: none; background: none;
+  font: inherit; font-size: 18px; color: var(--mm-navy);
+}
+.mm-name input::placeholder { color: #9aa4c8; }
+.mm-name button {
+  flex: none; margin-top: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: #fff; background: var(--zh-orange); transition: opacity 0.2s, transform 0.2s var(--ease-out);
+}
+.mm-name button:disabled { opacity: 0.3; cursor: default; }
+.mm-name button:not(:disabled):hover { transform: scale(1.1); }
+.mm-badge.guide { background: var(--zh-orange); color: #fff; }
+
+/* ---------- 左上信息框（P3R 左上那个小框的位置和做法） ---------- */
+.mm-plate {
+  position: absolute; z-index: 4; left: max(18px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top));
+  display: flex; flex-direction: column; gap: 2px; padding: 6px 16px 7px 12px; min-width: 132px;
+  background: #fff; color: var(--mm-navy); border: 2px solid var(--mm-navy);
+  box-shadow: 5px 5px 0 var(--mm-navy);
+}
+.mm-plate b { font-family: "Anton", Impact, sans-serif; font-weight: 400; font-style: italic; font-size: 26px; line-height: 1; letter-spacing: 0.02em; }
+.mm-plate b small { margin-left: 4px; font-size: 13px; }
+.mm-plate span { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #3b4a8a; border-top: 1.5px solid var(--mm-navy); padding-top: 3px; }
+
+/* 右上：你是谁（知乎账号）。和左上的身高牌对着，斜一点，像别在胸前的工牌 */
+.mm-id {
+  position: absolute; z-index: 4; top: max(16px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 9px; padding: 6px 16px 6px 8px; max-width: 220px;
+  border: 2px solid var(--mm-navy); background: #1772f6; color: #fff; cursor: pointer; font: inherit;
+  box-shadow: 5px 5px 0 var(--mm-navy);
+  -webkit-tap-highlight-color: transparent;
+}
+.mm-id.in { background: #fff; color: var(--mm-navy); }
+.mm-id-txt { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.mm-id-txt b { font-size: 16px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+.mm-id-txt small {
+  display: flex; align-items: center; gap: 4px; font-family: "Anton", Impact, sans-serif; font-style: italic; font-size: 11px; letter-spacing: 0.12em;
+  color: #bfe1ff;
+}
+.mm-id.in .mm-id-txt small { color: #1772f6; }
+.mm-id-face {
+  flex: none; width: 34px; height: 34px; display: grid; place-items: center; overflow: hidden; background: #1772f6; color: #fff;
+  clip-path: polygon(50% 0, 100% 24%, 92% 82%, 46% 100%, 4% 76%, 0 22%); /* 不规则的冰晶切面 */
+}
+.mm-id-face img { width: 100%; height: 100%; object-fit: cover; }
+.mm-id-face b { font-size: 17px; font-weight: 900; }
+.zhi-mark { width: 13px; height: 13px; flex: none; }
+.zhi-mark.big { width: 30px; height: 30px; filter: drop-shadow(2px 2px 0 var(--mm-navy)); }
+.mm-id:not(.in) .zhi-mark.big rect { fill: #fff; }
+.mm-id:not(.in) .zhi-mark.big text { fill: #1772f6; }
+.mm-name-zh {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 800; color: #1772f6; border-bottom: 2px solid currentColor;
+}
+@media (max-width: 520px) {
+  .mm-id { right: max(12px, env(safe-area-inset-right)); padding: 5px 12px 5px 7px; max-width: calc(100vw - 172px); }
+  .mm-id-txt b { font-size: 14px; max-width: 100px; }
+  .zhi-mark.big { width: 24px; height: 24px; }
+}
+
+/* ---------- 菜单：一摞斜排的中文大字，英文做注脚 ---------- */
+.mm-list {
+  position: absolute; z-index: 3; left: 57%; top: 50%; translate: 0 -52%;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+  rotate: -9deg; transform-origin: 0 50%;
+}
+.mm-item {
+  --fs: calc(var(--size) * clamp(48px, 7.6vw, 116px));
+  position: relative; display: flex; align-items: center; gap: 10px; border: 0; background: none; cursor: pointer;
+  padding: 2px 30px 6px 18px; margin: calc(var(--fs) * -0.06) 0 0 calc(var(--step) * 1.8vw);
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+.mm-item:focus-visible { outline: none; }
+.mm-word { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 12px; }
+.mm-word b {
+  font-size: var(--fs); line-height: 1.08; font-weight: 900; letter-spacing: 0.04em; white-space: nowrap;
+  text-shadow: 0.05em 0.05em 0 var(--mm-navy);
+  transition: color 0.2s var(--ease-out), text-shadow 0.2s var(--ease-out);
+}
+.mm-word i {
+  margin-bottom: calc(var(--fs) * 0.16); font-family: "Anton", Impact, sans-serif; font-weight: 400; font-style: italic;
+  font-size: calc(var(--fs) * 0.24); letter-spacing: 0.08em; white-space: nowrap; color: var(--mm-cyan);
+}
+.mm-item.on .mm-word b { color: var(--mm-navy); text-shadow: none; }
+.mm-item.on .mm-word i { color: var(--zh-orange); }
+/* 选中：一片冰晶切面（不规则六边形），后面错开一层青色，切下来的一角是知乎橙；同一片从上一项滑过来 */
+.mm-hl {
+  position: absolute; z-index: 0; inset: 4% -6px 0 -10px; background: #fff;
+  clip-path: polygon(0 22%, 9% 0, 100% 9%, 98% 66%, 90% 100%, 3% 92%);
+  filter: drop-shadow(10px 8px 0 var(--mm-cyan));
+}
+.mm-hl::before {
+  content: ""; position: absolute; inset: 0; background: var(--zh-orange);
+  clip-path: polygon(90% 100%, 98% 66%, 100% 80%, 96% 100%);
+}
+.mm-hl::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 9%; height: 22%; background: var(--mm-cyan);
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+}
+.mm-item.soon .mm-word b { color: rgba(255, 255, 255, 0.5); }
+.mm-item.soon .mm-word i { color: rgba(184, 243, 255, 0.45); }
+.mm-item.soon.on .mm-word b, .mm-item.soon.on .mm-word i { color: #5b6696; }
+.mm-badge {
+  position: relative; z-index: 1; align-self: flex-start; margin-top: calc(var(--fs) * 0.1); padding: 2px 10px;
+  font-size: 12px; font-weight: 900; letter-spacing: 1px; color: #fff; background: var(--zh-orange); white-space: nowrap; rotate: 8deg;
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 6% 100%);
+}
+.mm-badge.soon { background: var(--mm-navy); color: var(--mm-pale); }
+.mm-item:not(.on) .mm-badge { opacity: 0.85; }
+
+/* ---------- 右下：说明（P3R 右下"Command"那一行） ---------- */
+.mm-sub {
+  position: absolute; z-index: 3; right: max(22px, env(safe-area-inset-right)); bottom: 62px; width: min(420px, 70vw);
+  display: flex; justify-content: flex-end; text-align: right;
+}
+.mm-sub div { display: flex; flex-direction: column; align-items: flex-end; }
+.mm-sub p { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 2px 2px 0 var(--mm-navy); }
+.mm-sub small {
+  margin-top: 4px; padding-top: 3px; min-width: 220px; border-top: 2px solid #fff;
+  font-family: "Anton", Impact, sans-serif; font-style: italic; font-size: 12px; letter-spacing: 0.08em; color: var(--mm-pale); text-align: left;
+}
+
+.mm-keys {
+  position: absolute; z-index: 3; right: max(22px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); margin: 0;
+  display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #fff;
+}
+.mm-keys kbd {
+  min-width: 22px; padding: 1px 7px; border-radius: 999px; font: 900 11px/1.5 inherit; text-align: center;
+  color: var(--mm-navy); background: #fff;
+}
+
+/* ---------- 冰屋里的"回主界面" ---------- */
+.to-menu {
+  --slant: 8px; display: flex; align-items: center; gap: 6px; margin-right: 6px; padding: 0 16px 0 12px; height: 32px; border: 0; cursor: pointer;
+  font-size: 13px; font-weight: 900; font-style: italic; letter-spacing: 2px; color: #fff; background: #191b1f;
+  filter: drop-shadow(3px 3px 0 var(--accent)); align-self: flex-start;
+}
+
+/* ---------- 手机 / 竖屏：看山在上半屏，菜单在下半屏 ---------- */
+@media (max-width: 700px), (max-aspect-ratio: 4/5) {
+  /* 竖排巨字挪到右上、看山身后，不和下面的菜单挤 */
+  .mm-giant { width: 26vw; left: auto; right: 0; top: 9vh; bottom: auto; height: 46vh; justify-content: flex-end; }
+  .mm-giant b { font-size: 24vw; }
+  .mm-stage-wrap { left: 0; right: 0; width: auto; bottom: 34%; }
+  .mm-shape { width: min(92vw, 52vh); top: 54%; }
+  .mm-ks { width: min(118vw, 64vh); top: 2vh; }
+  .mm-list { left: 12%; top: auto; bottom: 15%; translate: 0 0; rotate: -9deg; }
+  .mm-item { --fs: calc(var(--size) * clamp(38px, 12vw, 60px)); margin-left: calc(var(--step) * 4vw); }
+  .mm-sub { left: 16px; right: 16px; width: auto; bottom: max(14px, env(safe-area-inset-bottom)); }
+  .mm-sub p { font-size: 14px; }
+  .mm-sub small { min-width: 160px; }
+  .mm-keys { display: none; }
+  .mm-greet { left: 34vw; top: 7vh; max-width: 60vw; font-size: 15px; padding: 10px 16px 12px 14px; }
+}
+@media (hover: none) { .mm-keys { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .mm-bubbles b, .mm-orbit, .mm-ks-bob { animation: none; }
+}
+
+/* ---------- 看山飞过去（Flight.tsx） ---------- */
+.ks-flyer { position: fixed; z-index: 40; pointer-events: none; transform-origin: 50% 92%; }
+.ks-flyer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ks-flyer img.tone { filter: none; }
+.ks-flying .ks-frame, .ks-flying .xp-me img, .ks-flying .mm-ks, .ks-flying .cv-me, .ks-flying .lg-me, .ks-flying .fg-lobby-ks, .ks-flying .fg-me-ks, .ks-flying .fg-ks { opacity: 0 !important; }
+/* 主界面开着的时候，设置面板要盖在主界面上面 */
+.app.on-menu .scrim { z-index: 29; }
+.app.on-menu .panel-wrap { z-index: 30; }

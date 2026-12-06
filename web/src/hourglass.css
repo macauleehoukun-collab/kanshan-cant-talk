@@ -1,0 +1,106 @@
+/* 冰沙漏（Hourglass.tsx）：窗台上的道具 + 整屏深蓝的"专注"。沙漏是代码画的，雪当沙 */
+.hg-prop {
+  position: absolute; pointer-events: auto; border: 0; padding: 0; background: none; cursor: pointer;
+  aspect-ratio: 297 / 420; transform-origin: 50% 100%; filter: drop-shadow(0 6px 5px rgba(9, 64, 142, 0.25));
+  transition: filter 0.35s var(--ease-out);
+}
+.hg-prop img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.hg-prop:hover { filter: drop-shadow(0 6px 5px rgba(9, 64, 142, 0.25)) brightness(1.06) drop-shadow(0 0 12px rgba(255, 255, 255, 0.85)); }
+.hg-prop:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 10px; }
+.hg-prop .bk-tag { top: -26%; }
+.hg-prop:hover .bk-tag, .hg-prop:focus-visible .bk-tag, .hg-prop.running .bk-tag, .hg-prop.done .bk-tag { opacity: 1; }
+.hg-prop.running .bk-tag { background: #1772f6; color: #fff; }
+.hg-prop.done .bk-tag { background: #f77a31; color: #191b1f; }
+.hg-prop.done img { animation: hg-nudge 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes hg-nudge { 0%, 78%, 100% { transform: none; } 84% { transform: rotate(-6deg); } 90% { transform: rotate(4deg); } 95% { transform: rotate(-2deg); } }
+
+.hg {
+  position: fixed; inset: 0; z-index: 40; overflow: hidden auto; color: #fff; isolation: isolate;
+  background: radial-gradient(120% 90% at 30% 40%, #13208a 0%, #0b1254 55%, #060b36 100%);
+}
+/* 一条斜着的冰色光带，压在沙漏后面 */
+.hg-band {
+  position: fixed; z-index: -1; left: -20vw; right: -20vw; top: 34%; height: 34%;
+  background: linear-gradient(90deg, rgba(24, 175, 255, 0) 0%, rgba(24, 175, 255, 0.22) 40%, rgba(191, 227, 255, 0.12) 70%, rgba(24, 175, 255, 0) 100%);
+  transform: rotate(-11deg);
+}
+.hg-ghost {
+  position: fixed; z-index: -1; right: 2vw; top: 6vh; margin: 0; writing-mode: vertical-rl; letter-spacing: 0.1em;
+  font-size: clamp(90px, 16vw, 210px); font-weight: 900; font-style: italic; line-height: 1; color: transparent;
+  -webkit-text-stroke: 2px rgba(191, 227, 255, 0.16);
+}
+.hg-hud { position: fixed; z-index: 3; left: max(16px, 2vw); top: max(14px, 2vh); display: flex; align-items: center; gap: 12px; }
+.hg-today { --slant: 7px; padding: 3px 14px 4px; font-size: 13px; font-weight: 800; color: #0b1254; background: #bfe3ff; }
+.hg-today b { font-size: 16px; color: #1772f6; }
+
+.hg-wrap {
+  min-height: 100%; overflow: clip; display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(16px, 4vw, 64px);
+  padding: 72px max(16px, 5vw) 40px;
+}
+.hg-stage { position: relative; justify-self: center; width: min(100%, 340px); transform-origin: 50% 60%; }
+.hg-glass { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(10px 10px 0 #050a2e); }
+.hg-body { stroke: #bfe3ff; stroke-width: 3; }
+.hg-shine { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 4; stroke-linecap: round; }
+.hg-cap { fill: #9fd6ff; stroke: #e8f6ff; stroke-width: 2; }
+.hg-frost { fill: none; stroke: #fffdf8; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.hg-stream { stroke: #fffdf8; stroke-width: 2.4; stroke-dasharray: 3 5; animation: hg-stream 0.5s linear infinite; }
+@keyframes hg-stream { to { stroke-dashoffset: -8; } }
+.hg-clock {
+  position: absolute; left: 50%; bottom: -18px; translate: -50% 0; margin: 0; white-space: nowrap;
+  font-size: clamp(54px, 8vw, 92px); font-weight: 900; font-style: italic; letter-spacing: 2px; line-height: 1;
+  font-variant-numeric: tabular-nums; color: #fff; text-shadow: 5px 5px 0 #f77a31; transform: rotate(-6deg);
+}
+.hg-clock i { font-style: normal; animation: hg-blink 1s steps(1) infinite; }
+@keyframes hg-blink { 50% { opacity: 0.25; } }
+
+.hg-side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.hg-side .wm { margin: 0; }
+.hg-line { margin: 0 0 4px; display: inline-block; padding: 8px 14px; font-size: 15px; font-weight: 800; color: #0b1254; background: #fffdf8; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%); }
+.hg-run, .hg-ask { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.hg-run .wm-ransom .r1, .hg-ask .wm-ransom .r1 { background: #f77a31; color: #0b1254; }
+.hg-sub, .hg-q { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.6; color: #dff7ff; }
+.hg-q { font-size: clamp(18px, 2vw, 24px); color: #fff; }
+.hg-ask input {
+  width: min(100%, 520px); height: 48px; padding: 0 16px; border: 0; font: inherit; font-size: 16px; font-weight: 700; color: #0b1254;
+  background: #fffdf8; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); outline: none;
+}
+.hg-ask input:focus { box-shadow: inset 0 -4px 0 #f77a31; }
+.hg-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.hg-btn {
+  --slant: 10px; height: 42px; padding: 0 22px; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 900; letter-spacing: 1px;
+  color: #0b1254; background: #f77a31; filter: drop-shadow(4px 4px 0 #050a2e); transition: translate 0.18s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.hg-btn:hover:not(:disabled) { translate: 4px -2px; }
+.hg-btn:disabled { opacity: 0.45; cursor: default; }
+.hg-btn.ghost { color: #fff; background: #1772f6; }
+/* 停不停：双色块确认（短片里的 NO / OK） */
+.hg-confirm { display: inline-flex; filter: drop-shadow(4px 4px 0 #050a2e); }
+.hg-confirm button { height: 42px; padding: 0 20px; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 900; }
+.hg-confirm .no { color: #0b1254; background: #bfe3ff; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.hg-confirm .ok { margin-left: -6px; color: #fff; background: #e2483d; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%); }
+
+.hg-notes { align-self: stretch; max-width: 560px; background: rgba(5, 10, 46, 0.55); border-left: 5px solid #18afff; }
+.hg-notes-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 14px; border: 0; background: none; cursor: pointer; font: inherit; color: #fff; text-align: left; }
+.hg-notes-head b { --slant: 6px; padding: 1px 12px 2px; font-size: 13px; color: #0b1254; background: #18afff; }
+.hg-notes-head small { font-size: 12px; color: #9fb6e8; }
+.hg-notes-head span { margin-left: auto; font-size: 12px; font-weight: 800; color: #bfe3ff; }
+.hg-notes ol { list-style: none; margin: 0; padding: 0 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+.hg-notes li { display: flex; flex-direction: column; gap: 1px; padding: 6px 0; border-top: 1px dashed rgba(191, 227, 255, 0.25); font-size: 14px; font-weight: 700; }
+.hg-notes li small { font-size: 11px; color: #9fb6e8; }
+.hg-notes li.none { color: #9fb6e8; }
+.hg-notes .find { margin: 0 14px 8px; }
+
+.hg-ks { position: fixed; z-index: 2; left: max(10px, 2vw); bottom: 0; width: clamp(96px, 11vw, 150px); pointer-events: none; }
+.hg-ks img { display: block; width: 100%; filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.35)); }
+
+@media (max-width: 760px) {
+  .hg-wrap { grid-template-columns: 1fr; padding-top: 64px; padding-bottom: 120px; }
+  .hg-stage { width: min(62vw, 240px); }
+  .hg-ghost { font-size: 80px; }
+}
+
+/* 长辈：说明和记下的问题字大一号（幼幼模式不摆沙漏） */
+:root[data-mode="elder"] .hg-line, :root[data-mode="elder"] .hg-sub { font-size: 18px; }
+:root[data-mode="elder"] .hg-notes li { font-size: 17px; }
+:root[data-mode="elder"] .hg-notes li small, :root[data-mode="elder"] .hg-notes-head small { font-size: 13px; }
+:root[data-mode="elder"] .hg-ask input, :root[data-mode="elder"] .hg-btn, :root[data-mode="elder"] .hg-confirm button { font-size: 18px; }

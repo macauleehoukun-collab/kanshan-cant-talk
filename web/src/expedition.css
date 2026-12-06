@@ -1,0 +1,333 @@
+/* ============================================================
+   闯关：墙上的地图（入口）· 远征地图 · 北极熊考看山 · 结算
+   这一轮的方向：可爱一点——圆滚滚、Q 弹、带点歪；斜块语言保留
+   ============================================================ */
+.wallmap {
+  position: absolute; pointer-events: auto; border: 0; padding: 0; background: none; cursor: pointer;
+  aspect-ratio: 1128 / 928; rotate: -4deg; transform-origin: 50% 8%;
+  filter: drop-shadow(0 8px 6px rgba(9, 64, 142, 0.22)); transition: filter 0.35s var(--ease-out);
+}
+.wallmap:hover { filter: drop-shadow(0 8px 6px rgba(9, 64, 142, 0.22)) brightness(1.06) drop-shadow(0 0 14px rgba(255, 255, 255, 0.8)); }
+.wallmap:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 10px; }
+.wallmap .wm-body { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.wallmap .wm-tag {
+  --slant: 6px; position: absolute; left: 50%; bottom: -12%; translate: -50% 0; rotate: 4deg; white-space: nowrap;
+  padding: 3px 14px; font-size: 12px; font-weight: 800; color: var(--surface); background: var(--text);
+  opacity: 0; transition: opacity 0.25s var(--ease-out); filter: drop-shadow(3px 3px 0 var(--accent));
+}
+.wallmap:hover .wm-tag, .wallmap:focus-visible .wm-tag, .wallmap.hot .wm-tag { opacity: 1; }
+.wallmap.hot .wm-tag { background: var(--accent); color: #fff; filter: drop-shadow(3px 3px 0 #191b1f); animation: wiggle 2.6s ease-in-out infinite; }
+/* 看山钉在地图边的纸条：他自己想学的那个问题（wish.py）。手撕的便签纸 + 一颗知乎蓝图钉 */
+.wallmap .wm-wish {
+  position: absolute; left: -6%; bottom: -16%; width: 60%; padding: 1.1em 0.8em 0.8em; text-align: left;
+  font-weight: 800; line-height: 1.35; letter-spacing: 0.02em; color: #2a2f3a; background: #fffbea;
+  clip-path: polygon(0 2%, 30% 0, 62% 3%, 100% 0, 98% 40%, 100% 97%, 70% 100%, 34% 97%, 2% 100%, 0 60%);
+  filter: drop-shadow(2px 3px 0 rgba(9, 64, 142, 0.25)); transform-origin: 50% 0; pointer-events: none;
+}
+.wallmap .wm-wish i {
+  position: absolute; left: 50%; top: 0.25em; width: 0.8em; height: 0.8em; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #7fb4ff, #1772f6 60%, #0b3a8e); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+@keyframes wiggle { 0%, 70%, 100% { rotate: 4deg; } 76% { rotate: -3deg; } 84% { rotate: 6deg; } 92% { rotate: 2deg; } }
+
+/* ---------- 远征地图 ---------- */
+.xp { position: fixed; inset: 0; z-index: 10; background: #0b2563; overflow: hidden; overflow: clip; }
+.xp-cam { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+.xp.leaving { pointer-events: none; }
+/* 冰面上的洞：白冰边 + 一圈青色的光，跟主界面的冰洞同一个语言 */
+.xp-rim {
+  display: none; position: absolute; z-index: 30; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  border: 9px solid #fff;
+  box-shadow: 0 0 0 4px rgba(63, 216, 255, 0.55), 0 0 30px 6px rgba(63, 216, 255, 0.45), inset 0 0 18px rgba(23, 114, 246, 0.35);
+}
+.xp-scroll {
+  position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.xp-scroll::-webkit-scrollbar { display: none; }
+.xp-scroll:active { cursor: grabbing; }
+.xp-world { position: relative; background-size: 100% 100%; background-repeat: no-repeat; user-select: none; }
+
+.xp-node {
+  position: absolute; translate: -50% -50%; border: 0; padding: 0; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.xp-gem {
+  display: grid; place-items: center; width: 42px; height: 40px; rotate: -6deg;
+  border-radius: 14px 16px 13px 17px; /* 有点歪的小冰块 */
+  background: linear-gradient(160deg, #ffffff 30%, #d6ecff); color: var(--accent);
+  border: 3px solid #191b1f; box-shadow: 3px 4px 0 #191b1f, inset 0 -4px 0 rgba(23, 114, 246, 0.14);
+  font-weight: 900; font-style: italic; font-size: 19px; line-height: 1;
+  transition: background 0.3s, color 0.3s, scale 0.35s cubic-bezier(0.34, 1.8, 0.64, 1), translate 0.35s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+/* 悬停：小冰块"啵"地弹起来一点；锁着的只动一点点 */
+@media (hover: hover) {
+  .xp-node:hover .xp-gem { scale: 1.16; translate: 0 -4px; }
+  .xp-node.locked:hover .xp-gem, .xp-node.unbuilt:hover .xp-gem { scale: 1.05; translate: 0 -1px; }
+}
+.xp-node:active .xp-gem { scale: 0.94; transition-duration: 0.1s; }
+.xp-node:nth-of-type(even) .xp-gem { rotate: 5deg; }
+.xp-node.cleared .xp-gem { background: linear-gradient(160deg, #4fa3ff, var(--accent)); color: #fff; }
+.xp-node.locked .xp-gem, .xp-node.unbuilt .xp-gem {
+  background: rgba(255, 255, 255, 0.55); color: rgba(25, 27, 31, 0.55); border-color: rgba(25, 27, 31, 0.45);
+  box-shadow: 2px 3px 0 rgba(25, 27, 31, 0.35);
+}
+.xp-node.unbuilt .xp-gem { border-style: dashed; }
+.xp-node.boss .xp-gem { width: 52px; height: 50px; border-radius: 18px 14px 20px 15px; background: #191b1f; color: #fff; box-shadow: 4px 5px 0 var(--accent); }
+.xp-node.boss.open .xp-gem { color: var(--zh-orange); animation: paw 1.8s ease-in-out infinite; }
+.xp-node.boss.cleared .xp-gem { background: linear-gradient(160deg, #4fa3ff, var(--accent)); box-shadow: 4px 5px 0 #191b1f; }
+.xp-node.boss.locked .xp-gem { background: rgba(25, 27, 31, 0.55); color: rgba(255, 255, 255, 0.6); }
+@keyframes paw { 0%, 100% { rotate: -6deg; scale: 1; } 50% { rotate: 6deg; scale: 1.08; } }
+/* 当前这一关：一圈一圈呼吸的光 */
+.xp-node.current .xp-gem { position: relative; }
+.xp-node.current .xp-gem::after {
+  content: ""; position: absolute; inset: -9px; border-radius: 20px; border: 3px solid #fff;
+  animation: halo 1.6s var(--ease-out) infinite; pointer-events: none;
+}
+@keyframes halo { from { opacity: 0.9; scale: 0.85; } to { opacity: 0; scale: 1.45; } }
+.xp-lock { display: block; }
+.xp-stars { display: flex; gap: 1px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
+.xp-badge {
+  --slant: 5px; position: absolute; bottom: calc(100% + 6px); white-space: nowrap; padding: 2px 10px;
+  font-size: 11px; font-weight: 900; color: #fff; background: var(--zh-orange); filter: drop-shadow(2px 2px 0 #191b1f);
+  animation: bob 1.4s ease-in-out infinite;
+}
+/* 他想学的那一关：一张小纸条挂在冰块上 */
+.xp-wish {
+  position: absolute; top: calc(100% + 4px); left: 50%; translate: -50% 0; rotate: -4deg; white-space: nowrap; padding: 3px 9px 3px 18px;
+  font-size: 11px; font-weight: 900; color: #2a2f3a; background: #fffbea; filter: drop-shadow(2px 2px 0 #1772f6); pointer-events: none;
+}
+.xp-wish::before { content: ""; position: absolute; left: 6px; top: 50%; width: 7px; height: 7px; translate: 0 -50%; border-radius: 50%; background: #1772f6; }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+
+.crystal path { fill: rgba(255, 255, 255, 0.4); stroke: rgba(25, 27, 31, 0.55); stroke-width: 1.4; stroke-linejoin: round; }
+.crystal .facet { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.8; }
+.crystal.on path:first-child { fill: #8fd3ff; stroke: #0b4fb3; }
+.crystal.on .facet { stroke: rgba(255, 255, 255, 0.95); }
+
+.xp-flag {
+  --slant: 8px; position: absolute; translate: -50% 52px; display: flex; align-items: baseline; gap: 6px; z-index: 1;
+  padding: 4px 18px 5px 14px; color: #fff; background: #191b1f; white-space: nowrap; pointer-events: none;
+  filter: drop-shadow(3px 3px 0 var(--accent));
+}
+.xp-flag small { font-size: 11px; opacity: 0.75; letter-spacing: 1px; }
+.xp-flag b { font-size: 17px; font-weight: 900; font-style: italic; letter-spacing: 3px; }
+.xp-flag.locked { background: rgba(25, 27, 31, 0.6); filter: none; }
+.xp-flag.unbuilt { background: rgba(25, 27, 31, 0.45); filter: none; }
+
+.xp-me { position: absolute; translate: -50% -100%; margin-top: -24px; pointer-events: none; z-index: 2; }
+.xp-me img { display: block; width: 54px; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.3)); }
+
+.xp-home { position: absolute; translate: -60% -70%; width: 120px; height: 96px; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.xp-home-tag {
+  --slant: 6px; position: absolute; left: 50%; top: -6px; translate: -50% 0; white-space: nowrap; padding: 3px 14px;
+  font-size: 12px; font-weight: 900; color: #191b1f; background: #fff; opacity: 0; transition: opacity 0.2s, translate 0.3s var(--ease-out);
+  filter: drop-shadow(3px 3px 0 var(--accent));
+}
+.xp-home:hover .xp-home-tag, .xp-home:focus-visible .xp-home-tag { opacity: 1; translate: -50% -4px; }
+
+.xp-head {
+  position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 0; pointer-events: none;
+}
+.xp-band {
+  --slant: 22px; pointer-events: auto; display: flex; align-items: baseline; gap: 14px; padding: 12px 44px 12px 26px;
+  background: var(--accent); color: #fff; filter: drop-shadow(5px 5px 0 #191b1f);
+}
+.xp-band b { font-size: 28px; font-weight: 900; font-style: italic; letter-spacing: 6px; }
+.xp-band span { font-size: 13px; opacity: 0.9; letter-spacing: 2px; }
+.xp-close { pointer-events: auto; width: 38px; height: 38px; background: var(--surface); }
+.xp-hint {
+  position: absolute; z-index: 3; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; margin: 0;
+  padding: 5px 16px; border-radius: 999px; font-size: 12px; letter-spacing: 1px; color: #fff; background: rgba(11, 37, 99, 0.6);
+  backdrop-filter: blur(6px); pointer-events: none; animation: hint-out 5s 1.5s forwards;
+}
+@keyframes hint-out { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+.xp-scrim { position: absolute; inset: 0; z-index: 4; background: rgba(6, 16, 44, 0.35); }
+.xp-card {
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 24px)); margin: 0 auto;
+  filter: drop-shadow(6px 6px 0 var(--accent)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.3));
+}
+.xp-card.boss { filter: drop-shadow(6px 6px 0 var(--zh-orange)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.3)); }
+.xc-edge { --cut: 16px; padding: 3px; background: #191b1f; }
+.xc-box { --cut: 14px; display: flex; flex-direction: column; gap: 8px; padding: 14px 18px 16px; background: var(--surface); color: var(--text); }
+.xc-tags { display: flex; align-items: center; gap: 8px; }
+.xc-ch { --slant: 7px; padding: 2px 16px 2px 12px; font-size: 12px; font-weight: 900; color: #fff; background: #191b1f; }
+.xc-sub { font-size: 12px; font-weight: 800; color: var(--accent); padding: 1px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.xc-title { margin: 2px 0 0; font-size: 21px; font-weight: 900; line-height: 1.35; letter-spacing: 1px; }
+/* 他想学的那一关：卡片里是他自己那句话（小头像 + 便签底） */
+.xc-wish { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px 8px 6px; font-size: 13px; font-weight: 700; line-height: 1.5; color: #2a2f3a; background: #fffbea; box-shadow: 3px 3px 0 #1772f6; rotate: -1deg; }
+.xc-wish img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.xc-note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-soft); }
+.xc-foot { display: flex; align-items: center; gap: 12px; }
+.xc-stars { display: flex; gap: 3px; }
+.xc-status { font-size: 13px; color: var(--text-soft); }
+.xc-go {
+  --slant: 14px; margin-top: 4px; height: 48px; border: 0; cursor: pointer; color: #fff; background: var(--accent);
+  font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: 6px; filter: drop-shadow(4px 4px 0 #191b1f);
+}
+.xp-card.boss .xc-go { background: var(--zh-orange); }
+
+/* ---------- 北极熊 + 题卡 ---------- */
+.bear { position: absolute; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 10px 8px rgba(9, 64, 142, 0.25)); }
+.bear-body { height: 100%; transform-origin: 50% 100%; }
+.bear img { display: block; height: 100%; width: auto; transform-origin: 50% 100%; animation: bear-idle 3.2s ease-in-out infinite; user-select: none; }
+/* 待机：胸口一起一伏，身子左右轻轻晃 */
+@keyframes bear-idle {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  30% { transform: scale(1.01, 1.025) rotate(-1.2deg); }
+  65% { transform: scale(0.995, 0.99) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) { .bear img { animation: none; } }
+.quiz-card {
+  position: absolute; z-index: 7; top: max(14px, env(safe-area-inset-top)); right: max(72px, calc(env(safe-area-inset-right) + 72px));
+  width: min(380px, calc(100vw - 32px)); transform-origin: 90% 0;
+  filter: drop-shadow(6px 6px 0 var(--zh-orange)) drop-shadow(0 10px 18px rgba(9, 64, 142, 0.25));
+}
+.qc-edge { --cut: 14px; padding: 2.5px; background: var(--text); }
+.qc-box { --cut: 12px; padding: 12px 16px 14px; background: var(--surface); color: var(--text); }
+.qc-head { display: flex; justify-content: space-between; align-items: center; }
+.qc-name { --slant: 8px; display: inline-flex; align-items: baseline; gap: 8px; padding: 3px 18px 3px 14px; color: #fff; background: var(--zh-orange); }
+.qc-name b { font-size: 15px; font-weight: 900; font-style: italic; letter-spacing: 3px; }
+.qc-name span { font-size: 11px; opacity: 0.8; }
+.qc-count { display: flex; gap: 5px; }
+.qc-count i { width: 9px; height: 9px; border-radius: 3px; rotate: 45deg; background: var(--line-c); transition: background 0.3s, scale 0.3s; }
+.qc-count i.done { background: var(--accent); }
+.qc-count i.now { background: var(--zh-orange); scale: 1.25; }
+.qc-q { margin: 10px 0 8px; font-size: 18px; font-weight: 900; line-height: 1.45; letter-spacing: 0.5px; }
+.qc-hint { margin: 0; font-size: 12.5px; color: var(--text-soft); }
+.qc-verdict { overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+.qc-stamp {
+  --slant: 8px; align-self: flex-start; margin-top: 4px; padding: 3px 20px; font-size: 16px; font-weight: 900; font-style: italic;
+  letter-spacing: 4px; color: #fff; background: var(--accent);
+}
+.qc-verdict.wrong .qc-stamp { background: var(--zh-red); }
+.qc-why { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--text); }
+.qc-next {
+  --slant: 10px; align-self: flex-end; height: 38px; padding: 0 26px; border: 0; cursor: pointer; color: #fff;
+  background: var(--accent); font-size: 15px; font-weight: 900; font-style: italic; letter-spacing: 3px; filter: drop-shadow(3px 3px 0 #191b1f);
+}
+
+/* ---------- 结算 ---------- */
+.result { position: fixed; inset: 0; z-index: 11; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px; }
+.rs-scrim { position: absolute; inset: 0; background: radial-gradient(110% 80% at 50% 45%, rgba(9, 40, 110, 0.55), rgba(5, 14, 40, 0.86)); }
+.rs-band {
+  position: relative; display: flex; align-items: baseline; gap: 16px; padding: 10px 64px 12px 48px; color: #fff;
+  clip-path: polygon(28px 0, 100% 0, calc(100% - 28px) 100%, 0 100%); background: var(--accent); filter: drop-shadow(7px 7px 0 #191b1f);
+}
+.rs-band.no { background: #535861; }
+.rs-band b { font-size: clamp(44px, 12vw, 72px); font-weight: 900; font-style: italic; letter-spacing: 10px; line-height: 1; white-space: nowrap; }
+.rs-band span { font-size: 14px; letter-spacing: 2px; opacity: 0.9; max-width: 12em; }
+.rs-gems { position: relative; display: flex; gap: 14px; }
+.rs-gem:nth-child(2) { translate: 0 -12px; }
+.rs-gem .crystal { filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.25)); }
+.rs-gem.bonus { position: relative; align-self: flex-end; margin-left: 4px; }
+.rs-gem.bonus .crystal.on path:first-child { fill: #ffb36b; stroke: #c2410c; }
+.rs-gem.bonus small { position: absolute; left: 50%; bottom: -16px; translate: -50% 0; rotate: -14deg; white-space: nowrap; font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 0 1px 0 #c2410c, 0 0 6px rgba(194, 65, 12, 0.6); }
+.rs-why {
+  position: relative; margin: 0; padding: 12px 18px; list-style: none; display: flex; flex-direction: column; gap: 6px;
+  border-radius: 14px; background: rgba(255, 255, 255, 0.94); color: #191b1f; font-size: 14px; min-width: min(320px, 90vw);
+}
+.rs-why li::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 10px; rotate: 45deg; border-radius: 2px; background: var(--accent); translate: 0 -2px; }
+.rs-why .rs-item { display: flex; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px dashed #c4c7ce; }
+.rs-why .rs-item::before { display: none; }
+.rs-why .rs-item img { flex: none; height: 56px; width: auto; filter: drop-shadow(0 3px 2px rgba(9, 64, 142, 0.25)); user-select: none; -webkit-user-drag: none; }
+.rs-why .rs-item b { color: var(--accent); }
+.rs-actions { position: relative; display: flex; gap: 12px; }
+.rs-actions button {
+  --slant: 12px; height: 48px; padding: 0 36px; border: 0; cursor: pointer; font-size: 17px; font-weight: 900; font-style: italic; letter-spacing: 4px;
+}
+.rs-map { color: #fff; background: var(--accent); filter: drop-shadow(4px 4px 0 #191b1f); }
+.rs-retry { color: #fff; background: #191b1f; }
+
+/* ---------- 解锁 ---------- */
+.xp-scroll.busy { pointer-events: none; }
+.xp-me.walking { left: 0; top: 0; translate: none; margin: 0; }
+.xp-shards { position: absolute; left: 50%; top: 20px; width: 0; height: 0; pointer-events: none; }
+.xp-shards i {
+  position: absolute; left: 0; top: 0; translate: -50% -50%; border-radius: 2px;
+  background: linear-gradient(135deg, #ffffff, #9fd8ff); box-shadow: 0 0 0 1.5px #191b1f;
+}
+.xp-shards .xp-ring { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff; }
+.xp-toast {
+  position: absolute; z-index: 3; left: 0; top: calc(max(14px, env(safe-area-inset-top)) + 70px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none;
+  filter: drop-shadow(5px 5px 0 #191b1f);
+}
+.xp-toast small { --slant: 8px; margin-left: 18px; padding: 3px 18px; font-size: 12px; font-weight: 900; letter-spacing: 2px; color: #fff; background: var(--zh-orange); }
+.xp-toast b {
+  --slant: 18px; padding: 8px 40px 9px 26px; font-size: clamp(20px, 5.4vw, 28px); font-weight: 900; font-style: italic;
+  letter-spacing: 3px; color: #191b1f; background: #fff;
+}
+
+@media (max-width: 600px) {
+  .rs-band { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 52px 14px 40px; }
+  .rs-band b { letter-spacing: 8px; }
+  .quiz-card { top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; width: auto; transform-origin: 50% 0; }
+  .qc-q { font-size: 16px; }
+  .xp-band b { font-size: 22px; }
+  .xp-flag b { font-size: 15px; }
+  .xp-gem { width: 38px; height: 36px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-hint { animation: none; opacity: 0.8; }
+}
+
+/* ---------- 路边的来客营地 ---------- */
+.xp-node.camp .xp-gem { width: 44px; height: 40px; border-radius: 6px 6px 14px 14px; background: var(--zh-orange); color: #fff; rotate: 0deg; }
+.xp-node.camp.cleared .xp-gem { background: linear-gradient(160deg, #4fa3ff, var(--accent)); }
+.xp-node.camp.locked .xp-gem { background: rgba(255, 255, 255, 0.5); color: rgba(25, 27, 31, 0.45); }
+.xp-visitor { position: absolute; left: calc(100% - 6px); bottom: -4px; height: 54px; width: auto; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(9, 40, 100, 0.35)); }
+.xp-node.camp .xp-badge { background: #1772f6; }
+.xc-camp { display: flex; align-items: center; gap: 12px; }
+.xc-camp img { flex: none; height: 76px; width: auto; filter: drop-shadow(0 4px 3px rgba(9, 40, 100, 0.3)); }
+.xc-camp p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-soft); }
+.xc-camp b { color: var(--text); }
+
+/* ---------- 按科目分线：四个斜切的科目块，选中的那块白底 + 下面一道科目色 ---------- */
+.xp-tracks {
+  position: absolute; z-index: 3; left: max(16px, env(safe-area-inset-left)); top: calc(max(14px, env(safe-area-inset-top)) + 64px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100vw - 32px);
+}
+.xp-track {
+  --slant: 10px; position: relative; display: flex; align-items: baseline; gap: 6px; padding: 6px 20px 8px 16px; border: 0; cursor: pointer;
+  font: inherit; color: #fff; background: rgba(11, 18, 84, 0.72); filter: drop-shadow(3px 3px 0 #191b1f);
+}
+.xp-track b { font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: 3px; }
+.xp-track small { font-size: 12px; font-weight: 800; opacity: 0.8; }
+.xp-track.on { color: #191b1f; background: #fff; filter: drop-shadow(4px 4px 0 var(--track)); }
+.xp-track-bar { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 4px; background: var(--track); }
+.xp-place {
+  padding: 4px 12px; border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 1px;
+  color: #fff; background: rgba(11, 18, 84, 0.55); text-decoration: underline; text-underline-offset: 3px;
+}
+.xp-flag { filter: drop-shadow(3px 3px 0 var(--track, var(--accent))); }
+.xp-flag.unbuilt { filter: none; }
+
+/* 分级小测 */
+.xp-placing { filter: drop-shadow(6px 6px 0 var(--track)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.3)); }
+.xp-pq { display: flex; flex-direction: column; gap: 12px; }
+.xp-pq-dots { display: flex; gap: 5px; }
+.xp-pq-dots i { width: 22px; height: 6px; background: #e3e9f5; clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
+.xp-pq-dots i.done { background: var(--track); }
+.xp-pq-dots i.on { background: var(--zh-orange); }
+.xp-pq-opts { display: flex; flex-direction: column; gap: 8px; }
+.xp-pq-opts button {
+  padding: 11px 14px; border: 2px solid #c9d3e6; cursor: pointer; text-align: left; font: inherit; font-size: 15px; font-weight: 800;
+  color: #191b1f; background: #fff; box-shadow: 0 3px 0 #c9d3e6;
+}
+.xp-pq-opts button:hover { border-color: var(--track); }
+.xp-pq-skip { align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; color: var(--text-soft); text-decoration: underline; }
+@media (max-width: 640px) {
+  .xp-tracks { top: calc(max(14px, env(safe-area-inset-top)) + 54px); gap: 6px; }
+  .xp-track { padding: 4px 14px 6px 12px; }
+  .xp-track b { font-size: 15px; letter-spacing: 1px; }
+}
+.xp-pq-dots { align-items: center; }
+.xp-pq-count {
+  --slant: 6px; margin-left: auto; padding: 1px 12px 2px; font-size: 18px; font-weight: 900; font-style: italic; line-height: 1.2;
+  color: #fff; background: #0b1254; filter: drop-shadow(3px 3px 0 var(--zh-orange));
+}
+.xp-pq-count small { font-size: 12px; opacity: 0.75; }

@@ -1,0 +1,13 @@
+.env
+vendor/
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+server/data/
+web/android/app/build/
+.DS_Store
+runtime.env
+server/runtime.env
+server/static

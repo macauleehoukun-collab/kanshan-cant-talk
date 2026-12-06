@@ -1,0 +1,174 @@
+/* ============================================================
+   误会博物馆（Museum.tsx）：冰屋地板底下的展厅
+   和整屏选择构图（teachstage.css）同一套语言：深蓝底 + 大斜板 + 橙色细斜带 + 描边大字 + 拼贴标题；
+   多出来的是"展厅"的东西：天花板（冰屋的地板）、活板门漏下的光、冰台、展签、编号条。
+   ============================================================ */
+.mu { position: fixed; inset: 0; z-index: 40; overflow: clip; color: #fff; background: linear-gradient(170deg, #0e1a6e 0%, #071040 60%, #040824 100%); }
+.mu-world { position: absolute; inset: 0; pointer-events: none; }
+/* 天花板 = 冰屋的地板（参差的冰边） */
+.mu-ceiling {
+  position: absolute; left: 0; right: 0; top: 0; height: 11vh; background: linear-gradient(#cfe9ff, #9fcdf5);
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 94% 88%, 86% 76%, 77% 96%, 66% 80%, 58% 100%, 47% 82%, 38% 95%, 27% 78%, 18% 92%, 9% 76%, 0 90%);
+}
+.mu-hole { position: absolute; left: 50%; top: 38%; width: 13vw; height: 5vh; translate: -50% 0; border-radius: 50%; background: #071040; box-shadow: inset 0 -0.8vh 0 #3a6fc0; }
+.mu-beam {
+  position: absolute; left: 50%; top: 8vh; width: 46vw; height: 80vh; translate: -50% 0;
+  background: linear-gradient(rgba(232, 246, 255, 0.36), rgba(232, 246, 255, 0.05) 75%, transparent);
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+}
+.mu-ghost {
+  position: absolute; right: -2vw; bottom: -5vh; font-size: min(17vw, 32vh); font-weight: 900; font-style: italic; line-height: 0.9; letter-spacing: -0.03em;
+  color: transparent; -webkit-text-stroke: 2px rgba(232, 246, 255, 0.12); white-space: nowrap;
+}
+.mu-slab { position: absolute; left: -15vw; width: 130vw; top: 58vh; height: 22vh; rotate: -8deg; background: #1772f6; box-shadow: 0 -1.2vh 0 #18afff; opacity: 0.85; }
+.mu-stripe { position: absolute; left: -15vw; width: 130vw; top: calc(58vh + 22vh + 2.6vh); height: 1.3vh; rotate: -8deg; background: #f77a31; }
+
+.mu-hud { position: absolute; z-index: 5; left: 2vw; top: 13vh; }
+.mu-title { position: absolute; z-index: 4; left: 3vw; top: 18vh; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4vh; transform-origin: 0 0; }
+.mu-title .wm-ransom span { font-size: clamp(30px, min(4.4vw, 7.6vh), 72px); padding: 0 0.1em; }
+.mu-title .wm-ransom .r0 { color: #fff; text-shadow: 0.06em 0.06em 0 #f77a31; }
+.mu-title .wm-ransom .r1 { background: #f77a31; color: #0b1254; }
+.mu-title em { margin-left: 0.4vw; font-size: clamp(11px, 1.1vw, 16px); font-weight: 900; font-style: italic; letter-spacing: 0.2em; color: #18afff; }
+.mu-count { --slant: 10px; margin-top: 0.8vh; padding: 0.3vh 22px 0.5vh 16px; font-size: clamp(12px, 1.1vw, 15px); font-weight: 900; color: #0b1254; background: #fff; filter: drop-shadow(4px 4px 0 #f77a31); }
+.mu-count b { font-size: 1.7em; font-style: italic; color: #1772f6; }
+.mu-count small { font-size: 1em; color: #c85410; }
+
+.mu-filters { position: absolute; z-index: 5; right: 3vw; top: 14vh; display: flex; gap: 0.8vw; }
+.mu-filter {
+  --slant: 9px; padding: 0.6vh 20px 0.8vh 16px; border: 0; cursor: pointer; font: inherit; font-size: clamp(13px, 1.15vw, 16px); font-weight: 900;
+  color: #e8f6ff; background: #0b1254; box-shadow: inset 3px 0 0 #18afff;
+}
+.mu-filter:hover { color: #0b1254; background: #e8f6ff; }
+.mu-filter.on { color: #0b1254; background: #f77a31; box-shadow: none; filter: drop-shadow(3px 3px 0 #fff); }
+
+/* 冰台 + 展品 */
+.mu-stage { position: absolute; z-index: 2; left: 31vw; width: 32vw; top: 16vh; bottom: 16vh; }
+.mu-case { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: grab; touch-action: pan-y; }
+.mu-case:active { cursor: grabbing; }
+.mu-spot { position: absolute; left: 50%; bottom: 8%; width: 90%; height: 24%; translate: -50% 0; border-radius: 50%; background: radial-gradient(rgba(232, 246, 255, 0.5), transparent 70%); }
+.mu-obj { position: relative; z-index: 1; width: min(24vw, 40vh); max-height: 46vh; object-fit: contain; filter: drop-shadow(0 2.4vh 1.6vh rgba(0, 0, 0, 0.35)); margin-bottom: -2vh; pointer-events: none; user-select: none; }
+.mu-plinth {
+  position: relative; width: min(26vw, 44vh); height: 14vh; display: grid; place-items: end center; padding-bottom: 1.6vh;
+  background: linear-gradient(#e8f6ff, #a9d4f7 60%, #7fb6e8); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 1.2vh 0 #fff;
+}
+.mu-plinth span { font-size: clamp(14px, 1.6vw, 24px); font-weight: 900; font-style: italic; letter-spacing: 0.1em; color: #0b1254; }
+.mu-new { --slant: 8px; position: absolute; z-index: 2; right: 8%; top: 12%; padding: 0.3vh 16px 0.5vh 12px; font-size: clamp(12px, 1vw, 15px); font-style: normal; font-weight: 900; letter-spacing: 0.15em; color: #fff; background: #f77a31; }
+
+/* 展签 */
+.mu-plaque {
+  position: absolute; z-index: 3; right: 3vw; top: 22vh; width: min(32vw, 540px); max-height: 60vh; overflow-y: auto; scrollbar-width: none;
+  padding: 2.2vh 2vw 2.2vh 2.2vw; color: #191b1f; background: #fffdf8; box-shadow: inset 0.5vw 0 0 #f77a31;
+  clip-path: polygon(0 0, 100% 1.5%, 98.5% 100%, 1% 98%); filter: drop-shadow(1vh 1vh 0 rgba(4, 8, 36, 0.6));
+}
+.mu-plaque::-webkit-scrollbar { display: none; }
+.mu-kind { display: flex; align-items: center; gap: 10px; margin: 0; }
+.mu-kind b { --slant: 7px; padding: 2px 14px 3px 10px; font-size: 13px; font-weight: 900; color: #fff; background: #1772f6; }
+.mu-kind span { font-size: 13px; font-weight: 800; color: #1772f6; }
+.mu-kind small { margin-left: auto; font-size: 13px; font-weight: 900; font-style: italic; color: #8590a6; }
+.mu-plaque h2 { margin: 1vh 0 1.4vh; font-size: clamp(22px, min(2.4vw, 4.2vh), 36px); font-weight: 900; line-height: 1.25; color: #0b1254; }
+.mu-wrong, .mu-truth, .mu-almost { margin-top: 1.2vh; }
+.mu-plaque small { display: block; font-size: 12px; font-weight: 900; letter-spacing: 0.18em; color: #8590a6; }
+.mu-wrong p { margin: 0.3vh 0 0; font-size: clamp(14px, 1.3vw, 18px); font-weight: 800; line-height: 1.55; color: #6b7280; text-decoration: line-through 2px #f77a31; }
+.mu-truth small { color: #1772f6; }
+.mu-truth p { margin: 0.3vh 0 0; font-size: clamp(15px, 1.4vw, 19px); font-weight: 800; line-height: 1.6; color: #191b1f; }
+.mu-almost p { margin: 0.3vh 0 0; padding-left: 12px; font-size: 14px; line-height: 1.5; color: #6b7280; text-decoration: line-through 1.5px rgba(247, 122, 49, 0.7); box-shadow: inset 3px 0 0 #ffd2b5; }
+.mu-quote { margin: 1.4vh 0 0; padding: 1vh 1vw; font-size: 14px; line-height: 1.6; color: #0b1254; background: #e8f6ff; }
+.mu-plaque footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 1.8vh; padding-top: 1.2vh; border-top: 2px dashed #d9dee8; }
+.mu-donor { font-size: 13px; font-weight: 900; color: #0b1254; }
+.mu-donor.you { color: #c85410; }
+.mu-src { margin-left: auto; font-size: 13px; font-weight: 800; color: #1772f6; }
+
+/* 讲解员 */
+.mu-guide { position: absolute; z-index: 3; left: 0; bottom: 0; width: 30vw; height: 70vh; pointer-events: none; }
+.mu-ks {
+  position: absolute; left: -1vw; bottom: -3vh; height: min(50vh, 34vw); width: auto;
+  filter: drop-shadow(3px 0 0 #18afff) drop-shadow(-3px 0 0 #18afff) drop-shadow(0 3px 0 #18afff) drop-shadow(0 -3px 0 #18afff) drop-shadow(1.2vh 1.2vh 0 #f77a31);
+}
+.mu-bubble {
+  position: absolute; left: 3vw; bottom: calc(min(50vh, 34vw) - 2vh); width: min(26vw, 380px); margin: 0; padding: 1.4vh 1.4vw 1.6vh;
+  font-size: clamp(13px, 1.2vw, 17px); font-weight: 800; line-height: 1.5; color: #0b1254; background: #fff;
+  clip-path: polygon(0 4%, 97% 0, 100% 86%, 22% 92%, 12% 100%, 13% 91%, 3% 92%); padding-bottom: 3vh;
+  filter: drop-shadow(0.6vh 0.6vh 0 #0b1254); transform-origin: 15% 100%;
+}
+.mu-bubble small { display: block; margin-bottom: 0.3vh; font-size: 11px; font-weight: 900; letter-spacing: 0.16em; color: #1772f6; }
+
+/* 底下编号条 */
+.mu-rail { position: absolute; z-index: 4; left: 50%; bottom: 2.4vh; translate: -50% 0; display: flex; align-items: center; gap: 1vw; max-width: 64vw; }
+.mu-ticks { display: flex; gap: 0.6vw; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; }
+.mu-ticks::-webkit-scrollbar { display: none; }
+.mu-tick {
+  position: relative; flex: none; width: clamp(40px, 3.6vw, 56px); aspect-ratio: 1; padding: 4px; border: 0; cursor: pointer;
+  background: #0b1254; box-shadow: inset 0 0 0 2px rgba(232, 246, 255, 0.25); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); transition: translate 0.15s, background 0.15s;
+}
+.mu-tick img { width: 100%; height: 100%; object-fit: contain; }
+.mu-tick.you { box-shadow: inset 0 -4px 0 #f77a31, inset 0 0 0 2px rgba(232, 246, 255, 0.25); }
+.mu-tick:hover { translate: 0 -4px; background: #1a2b8a; }
+.mu-tick.on { background: #e8f6ff; translate: 0 -6px; box-shadow: inset 0 0 0 3px #f77a31; }
+.mu-tick i { position: absolute; right: 6px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #f77a31; }
+.mu-arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; cursor: pointer; color: #0b1254; background: #e8f6ff; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); }
+.mu-arrow:hover { background: #f77a31; }
+
+.mu-ldr { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 5; }
+.mu-empty { position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; max-width: 80vw; text-align: center; font-size: 16px; font-weight: 800; color: #e8f6ff; }
+
+/* ---------- 竖屏 / 窄屏：上下排，能往下滚 ---------- */
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .mu { overflow-y: auto; overflow-x: clip; display: flex; flex-direction: column; align-items: stretch; padding: 13vh 4vw 12vh; gap: 2vh; }
+  .mu-world { position: fixed; }
+  .mu-hud { position: fixed; top: 12.5vh; left: auto; right: 4vw; }
+  .mu-title { position: relative; left: 0; top: 0; }
+  .mu-title .wm-ransom span { font-size: clamp(28px, 8.4vw, 60px); }
+  .mu-filters { position: relative; right: 0; top: 0; flex-wrap: wrap; gap: 2vw; }
+  .mu-stage { position: relative; left: 0; width: auto; top: 0; bottom: auto; height: 34vh; flex: none; }
+  .mu-obj { width: min(52vw, 26vh); }
+  .mu-plinth { width: min(58vw, 30vh); height: 9vh; }
+  .mu-guide { position: relative; width: auto; height: auto; min-height: 20vh; display: flex; align-items: flex-end; flex: none; }
+  .mu-ks { position: relative; left: -2vw; bottom: 0; height: 20vh; flex: none; }
+  .mu-bubble { position: relative; left: 0; bottom: auto; width: auto; flex: 1; align-self: center; font-size: clamp(14px, 3.6vw, 18px); padding: 1.4vh 3vw 3vh; }
+  .mu-plaque { position: relative; right: 0; top: 0; width: auto; max-height: none; overflow: visible; padding: 2vh 5vw; flex: none; }
+  .mu-rail { position: fixed; left: 0; right: 0; translate: none; max-width: none; bottom: 0; padding: 1vh 3vw 1.4vh; justify-content: center; background: linear-gradient(transparent, #040824 40%); }
+  .mu-tick { width: 44px; }
+}
+/* 矮屏（手机横着拿）：展签放宽、字收紧 */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .mu-hud { top: 12vh; }
+  .mu-title { top: 22vh; }
+  .mu-title em, .mu-count { display: none; }
+  .mu-plaque { top: 18vh; max-height: 66vh; padding: 1.6vh 1.6vw; }
+  .mu-plaque h2 { margin: 0.6vh 0 0.8vh; }
+  .mu-guide .mu-bubble { display: none; }
+  .mu-rail { bottom: 1vh; }
+  .mu-tick { width: 36px; }
+}
+
+/* 冰屋地板上的活板门 */
+.mu-hatch { position: absolute; z-index: 1; pointer-events: auto; padding: 0; border: 0; cursor: pointer; background: none; }
+.mu-hatch img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 6px rgba(20, 50, 110, 0.25)); }
+.mu-hatch.fresh img { animation: mu-hatch-bump 3.2s ease-in-out infinite; }
+@keyframes mu-hatch-bump { 0%, 82%, 100% { translate: 0 0; } 86% { translate: 0 -5px; } 90% { translate: 0 0; } 94% { translate: 0 -2px; } }
+.mu-hatch-tag {
+  --slant: 7px; position: absolute; left: 50%; top: -8px; translate: -50% -100%; padding: 2px 12px 3px; white-space: nowrap; font-size: 12px; font-weight: 900;
+  color: #fff; background: #0b1254; opacity: 0; transition: opacity 0.2s;
+}
+.mu-hatch:hover .mu-hatch-tag, .mu-hatch.spot .mu-hatch-tag, .mu-hatch:focus-visible .mu-hatch-tag { opacity: 1; }
+
+:root[data-mode="elder"] .mu-truth p, :root[data-mode="elder"] .mu-wrong p { font-size: clamp(17px, 1.6vw, 22px); }
+:root[data-mode="elder"] .mu-bubble { font-size: clamp(15px, 1.4vw, 19px); }
+/* 回冰屋键和标题错开 */
+@media (min-aspect-ratio: 1/1) and (min-width: 761px) {
+  .mu-hud { top: 12.5vh; }
+  .mu-title { top: 20vh; }
+  .mu-ks { left: 0.5vw; }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .mu-hud { position: absolute; }
+  .mu-guide { order: 1; }
+  .mu-plaque { order: 2; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .mu .mu-hud { top: 11.5vh; }
+  .mu .mu-title { top: 25vh; }
+  .mu .mu-filters { top: 12vh; }
+  .mu .mu-plaque { top: 25vh; max-height: 56vh; }
+}
