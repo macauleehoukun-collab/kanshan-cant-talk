@@ -1241,3 +1241,24 @@ html:has(:is(.tcs, .ct, .fs, .lg, .mu, .rp, .soup, .mystery:not(.fg-node), .pape
 .mv-nav-b { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; cursor: pointer; color: #0b1254; background: #fff; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
 .mv-nav-b:disabled { opacity: 0.35; cursor: default; }
 @media (hover: none) { .mv-nav-b { display: none; } }
+
+/* ---------- 照顾他（Care.tsx）：看山身边的几张斜切小牌 ---------- */
+.care { position: absolute; z-index: 6; left: calc(50% + 175px); bottom: 34%; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: auto; }
+.care-bond { display: flex; align-items: center; gap: 6px; padding: 3px 10px 4px; color: #fff; background: #0b1254; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); font-size: 12px; }
+.care-bond b { font-weight: 900; letter-spacing: 0.04em; white-space: nowrap; }
+.care-bond i { position: relative; width: 54px; height: 5px; background: rgba(255, 255, 255, 0.25); }
+.care-bond i span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--zh-orange); }
+.care-bond small { font-size: 11px; font-weight: 800; opacity: 0.8; }
+.care-b {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px 7px 10px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 900;
+  color: #0b1254; background: #fff; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); box-shadow: inset 0 -3px 0 rgba(23, 114, 246, 0.25);
+}
+.care-b svg { color: var(--zh-blue); flex: none; }
+.care-b span { white-space: nowrap; }
+.care-b em { font-style: normal; font-size: 11px; font-weight: 900; color: var(--zh-orange); }
+.care-b.full { color: #8491a5; }
+.care-b.full svg { color: #b9c3d3; }
+.care-b:disabled { cursor: default; }
+@media (hover: hover) { .care-b:hover { background: #fff6ee; } }
+.care-heart { position: absolute; z-index: 7; left: calc(50% + 10px); bottom: 62%; width: 30px; height: 30px; fill: var(--zh-red); pointer-events: none; }
+@media (max-width: 640px) { .care { left: auto; right: calc(50% - 50vw + 8px); bottom: 30%; } .care-b { font-size: 13px; padding: 5px 12px 6px 9px; } }

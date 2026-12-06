@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import account, auth, backup, handout, kbook, quota, userkeys, brain, kin, street, nightdiary, guides, askbox, cave, fogquiz, fogsea, court, curriculum, db, diary, evidence, expedition, fishing, focus, growth, interest, language, ledger, lesson, library, mail, memes, memory, museum, mystery, occasions, paper, pastime, report, soup, teachers, traits, unitlook, wish, zhihu
+from . import account, auth, backup, care, handout, kbook, quota, userkeys, brain, kin, street, nightdiary, guides, askbox, cave, fogquiz, fogsea, court, curriculum, db, diary, evidence, expedition, fishing, focus, growth, interest, language, ledger, lesson, library, mail, memes, memory, museum, mystery, occasions, paper, pastime, report, soup, teachers, traits, unitlook, wish, zhihu
 from .config import ROOT, settings
 from .persona.context import build_context
 from .persona.engine import speak
@@ -40,6 +40,7 @@ async def lifespan(_: FastAPI):
     kbook.init()
     userkeys.init()
     quota.init()
+    care.init()
     focus.init()
     askbox.init()
     guides.init()
@@ -55,9 +56,29 @@ async def lifespan(_: FastAPI):
     diary.init()
     growth.init()
     nightdiary.init()
-    task = asyncio.create_task(_cloud_loop())
+    import os as _os
+    # 这台只是旧链接的转发 / 备用站（MOVED_TO）：不跑"替用户看知乎"的后台活，不然白花和正式站共用的知乎每日额度
+    task = None if _os.environ.get("MOVED_TO", "").strip() else asyncio.create_task(_cloud_loop())
+    # 线上沙箱闲置会休眠：每 4 分钟从外面绕一圈敲自己的公开地址（经过网关才算有人访问），不靠哪台电脑一直开着
+    ping = _os.environ.get("KEEPALIVE_URL", "").strip()
+    alive = asyncio.create_task(_keepalive(ping)) if ping and task else None
     yield
-    task.cancel()
+    for t in (task, alive):
+        if t:
+            t.cancel()
+
+
+async def _keepalive(url: str):
+    import httpx
+
+    await asyncio.sleep(60)
+    while True:
+        try:
+            async with httpx.AsyncClient(timeout=20) as c:
+                await c.get(url)
+        except Exception as e:  # noqa: BLE001
+            print("[keepalive]", type(e).__name__, str(e)[:100])
+        await asyncio.sleep(240)
 
 
 async def _cloud_loop():
@@ -110,7 +131,8 @@ class _WhoMiddleware:
         # 这个人在设置里填了自己的 key：这次请求（和它派生的后台活）用他的
         keys_tok = userkeys.CURRENT.set(userkeys.get(sess.user_id) if sess else None)
         # 用服务器的模型 / 知乎时扣他今天的免费额度；带通行码的不限
-        cur = {"who": sess.user_id if sess else "anon", "pass": quota.pass_ok(_cookie(scope, quota.PASS_COOKIE))}
+        cur = {"who": sess.user_id if sess else "anon", "pass": quota.pass_ok(_cookie(scope, quota.PASS_COOKIE)),
+               "judge": seg.isdigit() and int(seg) == auth.DEMO_KID}  # 评委那只看山：额度单独一池
         q_tok = quota.CURRENT.set(cur)
         try:
             return await self._go(scope, receive, send, fresh, cur)
@@ -214,6 +236,9 @@ app.add_middleware(_PassMiddleware)
 # （路径和查询串都保留，再并上新站要的 sharecode）。旧链接已经发在知乎文章 / 想法里，从旧链接来的人也落到同一个库，
 # 知乎登录的回调也只登记了新站——不转的话手机上从旧链接登录会报 invalid redirect。/api/health 留着给看护脚本看。
 class _MovedMiddleware:
+    """旧链接转到正式站。正式站连不上（连续两次健康检查失败）时不转，就地用这台的库接住——这台的库是看护脚本每小时从线上拉回来的最新备份，
+    所以评委从备用链接进来照样能玩（知乎登录除外：回调登记的是正式站）。正式站好了自动接着转。"""
+
     def __init__(self, app_):
         self.app = app_
         import os
@@ -223,9 +248,34 @@ class _MovedMiddleware:
         u = urlsplit(to)
         self.base = f"{u.scheme}://{u.netloc}" if to else ""
         self.extra = parse_qsl(u.query)
+        self.up = True
+        self.fails = 0
+        self.checked = 0.0
+
+    async def _alive(self) -> bool:
+        import time
+
+        import httpx
+
+        if time.time() - self.checked < (30 if self.fails == 0 else 5):  # 一出问题就 5 秒复查一次
+            return self.up
+        self.checked = time.time()
+        from urllib.parse import urlencode
+
+        try:
+            async with httpx.AsyncClient(timeout=5) as c:
+                r = await c.get(f"{self.base}/api/health?{urlencode(self.extra)}")
+            ok = r.status_code == 200
+        except Exception:  # noqa: BLE001
+            ok = False
+        self.fails = 0 if ok else self.fails + 1
+        self.up = ok or self.fails < 2
+        return self.up
 
     async def __call__(self, scope, receive, send):
         if not self.base or scope["type"] != "http" or scope.get("path") == "/api/health":
+            return await self.app(scope, receive, send)
+        if not await self._alive():
             return await self.app(scope, receive, send)
         from urllib.parse import parse_qsl, urlencode
 
@@ -646,6 +696,22 @@ def clear(kid: int):
 class ChatIn(BaseModel):
     text: str = Field(min_length=1, max_length=500)
     scene: dict | None = None
+
+
+# ---------- 照顾他：摸摸头 / 喂鱼 / 陪他玩（不调模型，攒亲密度） ----------
+@app.get("/api/kanshan/{kid}/care")
+def care_view(kid: int):
+    _state_or_404(kid)
+    return care.view(kid)
+
+
+@app.post("/api/kanshan/{kid}/care")
+def care_do(kid: int, body: dict):
+    try:
+        k, u = _state_or_404(kid)
+        return care.do(kid, str(body.get("act") or ""), (u.get("name") or u.get("user_name") or "你"))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
 
 
 @app.post("/api/kanshan/{kid}/chat")
@@ -1199,7 +1265,7 @@ def get_keys(kid: int, request: Request):
     sess = _session(request)
     v = userkeys.view(sess.user_id if sess else None)
     # 今天服务器的免费额度还剩多少（有通行码的不限）
-    v["today"] = None if quota.pass_ok(request.cookies.get(quota.PASS_COOKIE)) else quota.left(sess.user_id if sess else None)
+    v["today"] = None if quota.pass_ok(request.cookies.get(quota.PASS_COOKIE)) else quota.left(sess.user_id if sess else None, judge=kid == auth.DEMO_KID)
     return v
 
 
@@ -1269,7 +1335,7 @@ def admin_config(request: Request):
     if pub:
         pub["key"] = userkeys._mask(pub.get("key"))
     return {"limits": {k: dict(zip(("person", "site"), quota.limit(k))) for k in quota.LIMITS},
-            "today": quota.left(None), "public_llm": pub}
+            "today": quota.left(None), "today_judge": quota.left(None, judge=True), "public_llm": pub}
 
 
 @app.put("/api/admin/config")

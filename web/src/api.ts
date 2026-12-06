@@ -704,6 +704,7 @@ export type Teachers = {
 };
 export type ShelfBook = { title: string; url: string; items: { kind: string; url: string; title: string; summary: string; author: string }[] };
 export type Handout = { status: "none" | "working" | "done" | "failed"; file?: string };
+export type CareView = { bond: number; level: string; next: number | null; levels: string[]; left: Record<"pet" | "feed" | "play", number> };
 export type KeysView = {
   llm: { provider: string | null; model: string | null; base: string | null; key: string } | null;
   zhihu: { key: string } | null;
@@ -979,6 +980,9 @@ export const api = {
   teachers: () => req<Teachers>(`/kanshan/${KID}/teachers`),
   keys: () => req<KeysView>(`/kanshan/${KID}/keys`),
   keysSave: (body: Record<string, string>) => req<KeysView>(`/kanshan/${KID}/keys`, { method: "PUT", body: JSON.stringify(body) }),
+  careView: () => req<CareView>(`/kanshan/${KID}/care`),
+  care: (act: "pet" | "feed" | "play") =>
+    req<CareView & { line: string; action: string; gain: number; up: string | null }>(`/kanshan/${KID}/care`, { method: "POST", body: JSON.stringify({ act }) }),
   keysDelete: (what: "llm" | "zhihu" | "all") => req<KeysView>(`/kanshan/${KID}/keys?what=${what}`, { method: "DELETE" }),
   /** 贴上 key 拉这家能用的模型（key 只用这一次，不存） */
   keysModels: (body: { provider: string; key: string; base?: string }) =>

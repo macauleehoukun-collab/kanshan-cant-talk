@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+SHARECODE = "47GJFLRVSQ"  # WorkBuddy 站点的访问码（已经写在公开的计划书里）
 
 
 def main() -> None:
@@ -46,6 +47,9 @@ def main() -> None:
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"(?m)^ZHIHU_OAUTH_REDIRECT_URI=.*$", f"ZHIHU_OAUTH_REDIRECT_URI={cb}", text)
         text = re.sub(r"(?m)^ELEVENLABS_API_KEY=.*\n?", "", text)  # 线上用不到
+        if name == "server/runtime.env":
+            # 线上自己每 4 分钟敲一下自己的公开地址，防休眠（带 sharecode，不然网关回 403）
+            text = re.sub(r"(?m)^KEEPALIVE_URL=.*\n?", "", text).rstrip("\n") + f"\nKEEPALIVE_URL={site}/api/health?sharecode={SHARECODE}\n"
         (out / name).write_text(text, encoding="utf-8")
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"好了：{out}（{size / 1e6:.0f} MB），回调 {cb}，数据库来自 {db_src.name}")

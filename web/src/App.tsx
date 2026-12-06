@@ -37,6 +37,7 @@ import Scene, { GrowthNotches, GrowthRuler, Place } from "./Scene";
 import Settings, { DEMO, DEV, JUDGE } from "./Settings";
 import Thought from "./Thought";
 import Tired from "./Tired";
+import Care from "./Care";
 import TypeLine from "./TypeLine";
 import { ease, lerp, popIn, spring } from "./motion";
 import { useWeather, windowLine } from "./weather";
@@ -162,6 +163,8 @@ export default function App() {
   const [userMsg, setUserMsg] = useState<Msg | null>(null);
   const [panel, setPanel] = useState(false);
   const [panelTab, setPanelTab] = useState<string | undefined>(undefined);
+  const [careOpen, setCareOpen] = useState(false);
+  const [hearts, setHearts] = useState(0);
   const [confirmClear, setConfirmClear] = useState(false);
   const [error, setError] = useState<Msg | null>(null);
   const [greeting, setGreeting] = useState(false);
@@ -1334,8 +1337,40 @@ export default function App() {
                   base={g.ksBase}
                   greeting={greeting}
                   busy={caught ? (caught.clip as Clip) : null}
-                  onTap={place === "igloo" && !level && !lesson && !quiz && !crisis && !menu ? askThought : undefined}
+                  onTap={place === "igloo" && !level && !lesson && !quiz && !crisis && !menu && phase !== "thinking" ? () => {
+                    play("tap");
+                    setCareOpen((o) => !o);
+                  } : undefined}
                 />
+                {/* 照顾他：点看山弹出摸摸头 / 喂鱼 / 陪他玩 / 他在想什么 */}
+                <Care
+                  open={careOpen && place === "igloo" && !lesson && !quiz && !menu}
+                  onClose={() => setCareOpen(false)}
+                  onThink={() => void askThought()}
+                  onDone={(r) => {
+                    setAside(null);
+                    showTurn({ reply: said(r.line, r.action, r.gain ? "happy" : "calm") });
+                    if (r.gain) {
+                      setHearts((h) => h + 1);
+                      play(r.up ? "unlock" : "chime", { rate: 1 + Math.random() * 0.1 });
+                    } else play("tap");
+                  }}
+                />
+                <AnimatePresence>
+                  {hearts > 0 && (
+                    <motion.svg
+                      key={hearts}
+                      className="care-heart"
+                      viewBox="0 0 24 24"
+                      initial={{ opacity: 0, y: 0, scale: 0.6 }}
+                      animate={{ opacity: [0, 1, 0], y: -70, scale: 1.1 }}
+                      transition={{ duration: 1.2, ease: "easeOut" }}
+                      aria-hidden
+                    >
+                      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+                    </motion.svg>
+                  )}
+                </AnimatePresence>
                 {/* 他手边摆弄的那样东西（那一课留在冰架上的），发现你以后放回去 */}
                 <AnimatePresence>
                   {caught?.lesson && caught.kind === "lesson" && ITEMS.find((i) => i.lesson === caught.lesson) && (

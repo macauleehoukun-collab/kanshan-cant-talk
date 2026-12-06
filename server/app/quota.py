@@ -32,11 +32,16 @@ def _int(name: str, default: int) -> int:
         return default
 
 
-# 每人每天 / 全站每天。llm 按"调一次模型"算（说一句话通常 1–2 次）；zhihu 是搜索、热榜这些；zhida 是去图书馆问直答
+# 每人每天 / 全站每天。llm 按"调一次模型"算（说一句话通常 1–2 次）；zhihu 是搜索、热榜这些；zhida 是去图书馆问直答。
+# 大众只给一点点，用完了引导去填自己的钥匙；评委（?judge=1 那只养大的看山）走单独的 j_ 一池，大众用光了评委照样能玩（12-06 用户）。
+# 知乎直答官方每天总共 100 次：大众 40 + 评委 40，留 20 给后台。
 LIMITS = {
-    "llm": (_int("QUOTA_LLM_PERSON", 60), _int("QUOTA_LLM_SITE", 900)),
-    "zhihu": (_int("QUOTA_ZHIHU_PERSON", 40), _int("QUOTA_ZHIHU_SITE", 3000)),
-    "zhida": (_int("QUOTA_ZHIDA_PERSON", 3), _int("QUOTA_ZHIDA_SITE", 80)),
+    "llm": (_int("QUOTA_LLM_PERSON", 24), _int("QUOTA_LLM_SITE", 900)),
+    "zhihu": (_int("QUOTA_ZHIHU_PERSON", 20), _int("QUOTA_ZHIHU_SITE", 2000)),
+    "zhida": (_int("QUOTA_ZHIDA_PERSON", 2), _int("QUOTA_ZHIDA_SITE", 40)),
+    "j_llm": (_int("QUOTA_J_LLM_PERSON", 200), _int("QUOTA_J_LLM_SITE", 800)),
+    "j_zhihu": (_int("QUOTA_J_ZHIHU_PERSON", 150), _int("QUOTA_J_ZHIHU_SITE", 2000)),
+    "j_zhida": (_int("QUOTA_J_ZHIDA_PERSON", 10), _int("QUOTA_J_ZHIDA_SITE", 40)),
 }
 PASS_COOKIE = "ks_pass"
 
@@ -114,6 +119,8 @@ def take(kind: str) -> None:
     cur = CURRENT.get()
     if cur is None or cur.get("pass"):
         return
+    if cur.get("judge"):  # 评委那只看山：单独一池
+        kind = "j_" + kind
     person, site = limit(kind)
     day = dt.date.today().isoformat()
     who = str(cur.get("who") or "anon")
@@ -127,14 +134,15 @@ def take(kind: str) -> None:
                       (day, w, kind))
 
 
-def left(who: str | int | None) -> dict:
-    """今天还剩多少（给前端 / 巡检看）"""
+def left(who: str | int | None, judge: bool = False) -> dict:
+    """今天还剩多少（给前端 / 巡检看）。judge=True 看评委那一池；who=None 时 person 一栏看匿名"""
     day = dt.date.today().isoformat()
     out = {}
     with db.conn() as c:
-        for kind in LIMITS:
+        for name in ("llm", "zhihu", "zhida"):
+            kind = ("j_" + name) if judge else name
             person, site = limit(kind)
             rows = dict(c.execute("select who, n from quota_use where day=? and kind=? and who in (?, '*')",
                                   (day, kind, str(who or "anon"))).fetchall())
-            out[kind] = {"person": max(0, person - rows.get(str(who or "anon"), 0)), "site": max(0, site - rows.get("*", 0))}
+            out[name] = {"person": max(0, person - rows.get(str(who or "anon"), 0)), "site": max(0, site - rows.get("*", 0))}
     return out

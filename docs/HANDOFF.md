@@ -5,6 +5,13 @@
 - **验证（WorkBuddy）**：`live_check.py`（默认就是 WorkBuddy 带 sharecode）61/61 OK；`promo/patrol.mjs` 用 `QS="sharecode=47GJFLRVSQ&judge=1"` 跑电脑 + 手机。
 - **提交页已发布**（12-06 上午，state=1）：封面、图标、计划书正文 8440 字 6 张表、三个 WorkBuddy 链接、回调、GitHub、赛道陪伴与交互都在，API 核对过。截止 12-07 10:00 前还能改（改完记得再核对一次 `project_detail`）。还差：DeepSeek 只剩 7.5 元，要用户充值；充了把 `runtime.env` 的 `QUOTA_LLM_SITE` 调大并重新部署。
 - **（12-06 上午，再续）免费额度 + 通行码**（`server/app/quota.py`）：用服务器的模型 / 知乎时按人按天扣（模型 60 次、知乎 40 次、直答 3 次；全站模型 600 次——DeepSeek 余额只有 7.5 元时定的，`runtime.env` 的 `QUOTA_LLM_SITE`，充值后调大）。用自己钥匙的不扣；后台任务不扣；读登录用户自己的数据不扣。超了：模型抛 `llm.QuotaOut`（各处兜底接住），知乎抛 30001；响应头 `x-ks-tired` → 前端 `Tired.tsx` 弹卡，点了到 设置 → 钥匙（`Settings` 新增 `startTab`）；钥匙页显示今天还剩几次。通行码 `PASS_CODE`（只在 `runtime.env`，不进仓库）：链接带 `?pass=` 打开一次记 90 天 Cookie，不限量；通行链接写在 `看山_提交/现场演示.md`。`live_check.py` 自动带通行码。
+- **（12-06 11:10）照顾他**（用户反馈"养成少、没互动"）：点看山 → 身边弹出 摸摸头 / 喂一条鱼 / 陪他玩 / 他在想什么（`web/src/Care.tsx`，`server/app/care.py`，`GET/POST /api/kanshan/{kid}/care`）。不调模型（台词写好的），每样每天有次数（摸 6、喂 3、玩 3），攒亲密度：陌生 0 → 熟悉 8 → 亲近 25 → 形影不离 60，熟了以后台词换一套，升档有一句专门的话 + 跳一下 + 心形飘起。以前点看山是直接出"他在想什么"，现在是菜单里的第四项。电脑 + 手机在本地点过（无报错）。提交页正文已加这一句 + 备用入口，state=1 核对过。
+- 定时接力：scheduled task `kanshan-continue`（12-06 14:00 本地时间，一次性）。
+- **（12-06 11:00）保护措施**：
+  - 额度分两池（`quota.py`）：大众每人每天模型 24 次（约 12 句）、知乎 20、直答 2；评委（`?judge=1`，看山 id=1 的请求）单独 `j_` 一池：每人 200 / 全站 800 次模型、直答 40。大众用光了评委照样玩。`wb_admin.py show` 里 `today_judge` 看评委池。
+  - 防休眠：线上服务每 4 分钟敲自己的公开地址（`KEEPALIVE_URL`，`make_deploy.py` 自动写进 runtime.env），这台电脑关了也不睡。GitHub Actions 定时任务试过：gh 的 token 没有 workflow 权限，推不上去。
+  - 备用入口：`https://hklee-allyrogpc.tail310d71.ts.net/?judge=1`。本机 `_MovedMiddleware` 平时 302 到正式站；正式站连续两次健康检查失败就不转了，用本机 `prod.db` 直接接住（看护脚本每小时把线上最新备份灌进 prod.db）。转发模式下本机不跑同步知乎的后台活（以前在白花共用的知乎额度）。
+  - 备份：本机每小时一份留 72 份 + `wb_backup/daily/` 每天一份不删；线上自己每小时一份留 48 份。
 - **（12-06 中午）这一批 10:30 已上线 WorkBuddy**（live_check 61/61，巡检电脑 + 手机各 22 画面，库 105 只看山没丢）：
   - 手机卡：见 LEARNINGS 同日"手机卡"；`web/src/lite.ts` 省电模式。
   - 音效回退成 Kenney（用户说主界面滑动 / 点击的声音别扭）；ElevenLabs 那套在 `web/public/sfx_elevenlabs/`。配乐还是 ElevenLabs 的。
