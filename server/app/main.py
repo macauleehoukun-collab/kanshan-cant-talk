@@ -1240,6 +1240,54 @@ def delete_keys(kid: int, request: Request, what: str = "all"):
 
 # ---------- 线上数据库备份（给这台电脑定时拉回来；口令在 runtime.env 的 ADMIN_TOKEN）----------
 
+def _admin_ok(request: Request) -> None:
+    import hmac
+    import os
+
+    tok = os.getenv("ADMIN_TOKEN", "")
+    if not tok or not hmac.compare_digest(tok, request.headers.get("x-admin-token", "")):
+        raise HTTPException(404)
+
+
+@app.get("/api/admin/config")
+def admin_config(request: Request):
+    """线上可调的东西：额度数字、今天全站用了多少、给大众用的模型（key 只回末四位）"""
+    _admin_ok(request)
+    import json
+
+    pub = json.loads(quota.cfg_get("public_llm") or "null")
+    if pub:
+        pub["key"] = userkeys._mask(pub.get("key"))
+    return {"limits": {k: dict(zip(("person", "site"), quota.limit(k))) for k in quota.LIMITS},
+            "today": quota.left(None), "public_llm": pub}
+
+
+@app.put("/api/admin/config")
+async def admin_config_put(request: Request, body: dict):
+    """{"limits": {"llm": {"person": 60, "site": 330}}, "public_llm": {"provider": "glm", "key": "...", "model": "glm-4-flash"} | null}
+    换大众模型前先真连一次，不通不存。"""
+    _admin_ok(request)
+    import json
+
+    for kind, v in (body.get("limits") or {}).items():
+        if kind in quota.LIMITS:
+            for side in ("person", "site"):
+                if side in v:
+                    quota.cfg_set(f"limit.{kind}.{side}", None if v[side] is None else str(int(v[side])))
+    if "public_llm" in body:
+        d = body["public_llm"]
+        if not d:
+            quota.cfg_set("public_llm", None)
+        else:
+            row = {"llm_provider": d.get("provider"), "llm_key": d.get("key"), "llm_model": d.get("model"), "llm_base": d.get("base")}
+            try:
+                await userkeys.test_llm(row)
+            except ValueError as e:
+                raise HTTPException(409, str(e)) from None
+            quota.cfg_set("public_llm", json.dumps({k: d.get(k) for k in ("provider", "key", "model", "base")}))
+    return admin_config(request)
+
+
 @app.get("/api/admin/backup")
 async def admin_backup(request: Request):
     import hmac

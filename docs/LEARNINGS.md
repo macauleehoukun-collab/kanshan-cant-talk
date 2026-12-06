@@ -601,3 +601,4 @@
 - 从这台电脑（走代理）连北京偶尔会出 `ERR_HTTP2_PING_FAILED`，是本机网络抖，重跑就好，不是站点的问题。
 - 知乎提交表单的正文框：合成 paste 后真按键改一下再保存，**有时还是存成空**。保存后一定用 `/api/v4/brand_influence/api/hackathon/projects/60140` 看 `data.project.project_detail` 的长度，空了就重来（第二次一般就好）。内置浏览器里真按 ctrl+v 拿不到系统剪贴板，别指望它。
 - 换了正式站以后，旧站一定要做 302 转到新站：旧链接已经发出去了（文章、想法、群里），从旧站登录会拿旧回调去知乎 → "invalid redirect"。
+- 知乎提交页传封面的办法（内置浏览器选不了本地文件）：页面里 `fetch` 我们 WorkBuddy 站上的 `/video/cover.jpg?sharecode=…`（这个能取到）→ `new File([blob])` → `DataTransfer` 塞进第 3 个 `input[type=file]`（accept 是 png/jpeg 的那个封面框）→ 派发 change，它自己传到 zhimg；再点保存。

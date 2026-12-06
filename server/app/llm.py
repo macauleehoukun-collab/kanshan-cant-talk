@@ -191,6 +191,12 @@ async def chat_json_ex(
     provs = own or settings.providers
     if not provs:
         raise LLMError("没有配置模型")
+    pub = None
+    if not own:
+        # 大众：配了给大众用的模型（免费的那种）就先用它，主力（花钱的）垫底
+        pub = quota.public_provider() if quota.is_public() else None
+        if pub:
+            provs = [pub, *settings.providers]
     if not own:  # 花的是服务器的：先扣今天的免费额度
         try:
             quota.take("llm")
@@ -198,7 +204,7 @@ async def chat_json_ex(
             raise QuotaOut("今天的免费额度用完了") from None
     errors: list[str] = []
     for i, p in enumerate(provs):
-        m = (model if i == 0 and model else None) or p.model
+        m = (model if i == 0 and model and not pub else None) or p.model
         try:
             text = await _call(p, messages, m, temperature, max_tokens)
         except LLMError as e:

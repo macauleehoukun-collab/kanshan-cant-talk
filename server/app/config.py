@@ -18,7 +18,7 @@ PRESETS: dict[str, tuple[str, str]] = {
     "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat"),
     "qwen": ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
     "kimi": ("https://api.moonshot.cn/v1", ""),
-    "glm": ("https://open.bigmodel.cn/api/paas/v4", ""),
+    "glm": ("https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),  # glm-4-flash 是智谱的免费模型
     "siliconflow": ("https://api.siliconflow.cn/v1", ""),
     "openrouter": ("https://openrouter.ai/api/v1", ""),
     "anthropic": ("", "claude-opus-5-5"),  # 走官方 SDK，不走 OpenAI 兼容层

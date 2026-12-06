@@ -21,6 +21,7 @@ SCHEMA = """
 create table if not exists quota_use(
   day text not null, who text not null, kind text not null, n integer not null default 0,
   primary key(day, who, kind));
+create table if not exists site_cfg(k text primary key, v text not null);
 """
 
 
@@ -63,12 +64,57 @@ def pass_ok(v: str | None) -> bool:
     return bool(code and v and hmac.compare_digest(v, code))
 
 
+# ---------- 线上可调（/api/admin/config，不用重新部署）：额度数字、给大众用的免费模型 ----------
+
+def cfg_get(k: str) -> str | None:
+    with db.conn() as c:
+        r = c.execute("select v from site_cfg where k=?", (k,)).fetchone()
+    return r[0] if r else None
+
+
+def cfg_set(k: str, v: str | None) -> None:
+    with db.conn() as c:
+        if v is None:
+            c.execute("delete from site_cfg where k=?", (k,))
+        else:
+            c.execute("insert into site_cfg(k, v) values(?, ?) on conflict(k) do update set v=excluded.v", (k, v))
+
+
+def limit(kind: str) -> tuple[int, int]:
+    person, site = LIMITS[kind]
+    p, s = cfg_get(f"limit.{kind}.person"), cfg_get(f"limit.{kind}.site")
+    return (int(p) if p else person, int(s) if s else site)
+
+
+def is_public() -> bool:
+    """这次请求是大众（有上下文、没通行码）"""
+    cur = CURRENT.get()
+    return cur is not None and not cur.get("pass")
+
+
+def public_provider():
+    """给大众用的模型（比如免费的 GLM-4-Flash）；没配就 None，照旧用服务器的主力"""
+    import json
+
+    from . import userkeys
+
+    raw = cfg_get("public_llm")
+    if not raw:
+        return None
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        return None
+    return userkeys._provider_of({"llm_provider": d.get("provider"), "llm_key": d.get("key"),
+                                  "llm_model": d.get("model"), "llm_base": d.get("base")})
+
+
 def take(kind: str) -> None:
     """要花一次服务器的额度：没上下文（后台）或有通行码就不限；超了抛 Out 并给这次请求打上 tired"""
     cur = CURRENT.get()
     if cur is None or cur.get("pass"):
         return
-    person, site = LIMITS[kind]
+    person, site = limit(kind)
     day = dt.date.today().isoformat()
     who = str(cur.get("who") or "anon")
     with db.conn() as c:
@@ -86,7 +132,8 @@ def left(who: str | int | None) -> dict:
     day = dt.date.today().isoformat()
     out = {}
     with db.conn() as c:
-        for kind, (person, site) in LIMITS.items():
+        for kind in LIMITS:
+            person, site = limit(kind)
             rows = dict(c.execute("select who, n from quota_use where day=? and kind=? and who in (?, '*')",
                                   (day, kind, str(who or "anon"))).fetchall())
             out[kind] = {"person": max(0, person - rows.get(str(who or "anon"), 0)), "site": max(0, site - rows.get("*", 0))}
