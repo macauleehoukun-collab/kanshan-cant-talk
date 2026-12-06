@@ -5,12 +5,12 @@
 - **验证（WorkBuddy）**：`live_check.py`（默认就是 WorkBuddy 带 sharecode）61/61 OK；`promo/patrol.mjs` 用 `QS="sharecode=47GJFLRVSQ&judge=1"` 跑电脑 + 手机。
 - **提交页已发布**（12-06 上午，state=1）：封面、图标、计划书正文 8440 字 6 张表、三个 WorkBuddy 链接、回调、GitHub、赛道陪伴与交互都在，API 核对过。截止 12-07 10:00 前还能改（改完记得再核对一次 `project_detail`）。还差：DeepSeek 只剩 7.5 元，要用户充值；充了把 `runtime.env` 的 `QUOTA_LLM_SITE` 调大并重新部署。
 - **（12-06 上午，再续）免费额度 + 通行码**（`server/app/quota.py`）：用服务器的模型 / 知乎时按人按天扣（模型 60 次、知乎 40 次、直答 3 次；全站模型 600 次——DeepSeek 余额只有 7.5 元时定的，`runtime.env` 的 `QUOTA_LLM_SITE`，充值后调大）。用自己钥匙的不扣；后台任务不扣；读登录用户自己的数据不扣。超了：模型抛 `llm.QuotaOut`（各处兜底接住），知乎抛 30001；响应头 `x-ks-tired` → 前端 `Tired.tsx` 弹卡，点了到 设置 → 钥匙（`Settings` 新增 `startTab`）；钥匙页显示今天还剩几次。通行码 `PASS_CODE`（只在 `runtime.env`，不进仓库）：链接带 `?pass=` 打开一次记 90 天 Cookie，不限量；通行链接写在 `看山_提交/现场演示.md`。`live_check.py` 自动带通行码。
-- **（12-06 中午）还没上线的一批**（本地都测过，`D:\hks_deploy` 已用 10:11 的线上库打好包，等 WorkBuddy 重新部署——这台电脑的 WorkBuddy 要 computer-use 权限，用户不在时批不了）：
+- **（12-06 中午）这一批 10:30 已上线 WorkBuddy**（live_check 61/61，巡检电脑 + 手机各 22 画面，库 105 只看山没丢）：
   - 手机卡：见 LEARNINGS 同日"手机卡"；`web/src/lite.ts` 省电模式。
   - 音效回退成 Kenney（用户说主界面滑动 / 点击的声音别扭）；ElevenLabs 那套在 `web/public/sfx_elevenlabs/`。配乐还是 ElevenLabs 的。
   - 设置 → 钥匙重做：每家分步教程 + 直达链接；贴上 key 自动拉模型（`POST /api/kanshan/{kid}/keys/models`，`userkeys.list_models`，拉不到给常用的；自定义接口地址只许 https 公网）。
   - 信箱信多了（电脑 > 5、手机 > 3）变成一排左右滑，滑到中间那封就是选中的（`Mailbox.tsx` strip）。
-  - 计划书加"一分钟看懂（对照评分表）"、所有评委链接写成整条；`docs/submit/make_paste.py` 生成贴知乎正文框的 HTML（`docs/submit/paste.html`，9.9k 字 7 张表），**还没贴到提交页**（内置浏览器被一个 WorkBuddy 站的弹窗卡住，要用户关掉）。PDF 已重建。
+  - 计划书加"一分钟看懂（对照评分表）"、所有评委链接写成整条；`docs/submit/make_paste.py` 生成贴知乎正文框的 HTML（`docs/submit/paste.html`，9.9k 字 7 张表），已贴到提交页并保存（12-06 10:50，state=1 已发布，project_detail 10096 字 7 张表，含赛道"AI 学习伙伴"那句、评分表、整条评委链接）。PDF 已重建。
 - **（12-06 上午）没钱充值** → 线上可调（`/api/admin/config`，口令 ADMIN_TOKEN；本机用 `server/tools/wb_admin.py show | limit <kind> <person|site> <N|default> | public <provider> <key> [model] | public off`）：额度数字和"给大众用的模型"存在线上库 `site_cfg` 表，不用重新部署。大众（有上下文、没通行码、没自己 key）配了 public_llm 就先走它，DeepSeek 垫底。全站默认 330 次/天（7.39 元 ÷ 约 0.0016 元/次 ÷ 13 天）。GLM 预设默认模型改成免费的 glm-4-flash。
 - **（12-06 上午）手机上知乎登录报 invalid redirect**：用户手机开的是旧的 ts.net 链接（旧链接还在已发的知乎文章 / 想法里），ts.net 给知乎的回调不是登记的 WorkBuddy。→ `本机上线.bat` 设 `MOVED_TO`，`main._MovedMiddleware` 把 ts.net 的所有访问 302 到 WorkBuddy（路径、查询串保留，并上 sharecode；`/api/health` 不转）。要让 ts.net 重新当完整备用站：删掉 bat 里那行再重开。
 - **用户问"花的是谁的"**：全是我们的。知乎登录拿到的 OAuth token 只能读那个人自己的数据，搜索 / 热榜 / 直答只认开发者 Access Secret，没法记到登录者头上。
