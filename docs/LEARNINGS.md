@@ -616,3 +616,9 @@
 - 知乎提交页正文保存后会被知乎改写格式：表格里的加粗被去掉、引号变成 `&#34;`。要在已保存的正文上小改：先 fetch `project_detail`，在**它的格式**上做字符串替换，再按老办法贴回去（真按键清空 → 合成 paste → 真按键改一下 → 等 5 秒 → 保存 → 接口核对）。
 - 官方 S3 指南（https://hackathon-s3.event.zhihu.com/）：陪伴与交互赛道方向第一条就是"AI 学习伙伴"；单项奖有"最佳交互陪伴奖"；"最佳社区人气奖"= 12.05–12.19 活动广场作品 & 想法的点赞 + 使用量 + 评论。提交期内可以随时改项目信息和发布状态。
 - 浏览器面板里"页面自己打开的弹窗"（popup-N）agent 不能操作也不能关，而且它开着时所有标签页的脚本、跳转都被暂停——要请用户点 × 关掉。
+
+## 2026-12-06 傍晚
+- 电脑睡过一觉后 Tailscale 停在 NoState（"Tailscale is starting"），备用入口（ts.net）整个打不开，本机服务也没了。修法：重开 `本机上线.bat`；启动 `C:\Program Files\Tailscale\tailscale-ipn.exe`（托盘程序）让它连上，再 `tailscale set --unattended=true`（`debug prefs` 里 ForceDaemon=true），以后不靠托盘、开机自己连；最后 `tailscale funnel --bg 8000`。
+- 定时接力任务（scheduled task）跑起来以后停在权限确认上就什么都没做（"Request interrupted by user for tool use"）——用户不在时它没用。要用的话让用户在应用里给任务点一次 Run now 预先批准工具。
+- computer-use 看 WorkBuddy：窗口有时由 msedgewebview2.exe 画，只批了 workbuddy-app.exe 会是一块黑框，要再 request_access msedgewebview2.exe。任务栏按钮位置会变，先 zoom 任务栏再点。
+- 远征地图打开时自动亮出"他想学"那一站的牌子（`Expedition.tsx` autoPicked）：手机上以前一屏雪地几个小数字，看不出能干什么。

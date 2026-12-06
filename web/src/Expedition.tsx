@@ -8,6 +8,7 @@ import { api, type Expedition as Xp, type LevelStatus, type PlacementQ, type Pla
 import { ease, spring } from "./motion";
 import "./expedition.css";
 import { play } from "./sfx";
+import { ITEMS } from "./Notebook";
 
 /**
  * 远征地图：主玩法。冰屋 → 冰湖 → 雪原 → 海边 → 冰山 → 极光。
@@ -483,6 +484,18 @@ export default function ExpeditionMap({
   }, [isPresent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const current = data?.current ?? null;
+  // 打开地图就把他想学的那一站的牌子亮出来（12-06 用户反馈"闯关好像没什么东西"：以前要先点一下才看得到这站讲什么、出发按钮在哪）
+  const autoPicked = useRef(false);
+  useEffect(() => {
+    if (autoPicked.current || !current || animating || phase !== "done" || pick) return;
+    const t = setTimeout(() => {
+      const n = nodesRef.current.find((x) => x.id === current);
+      if (!n || autoPicked.current) return;
+      autoPicked.current = true;
+      setPick(n);
+    }, 1100);
+    return () => clearTimeout(t);
+  }, [current, animating, phase, pick]);
   // 看山站在哪：下一关；修好的路都走完了，就站在最后打通的那个大考上（不回冰屋）
   const spot = data ? standAt(data) : null;
   void CH_NO;
@@ -797,6 +810,20 @@ export default function ExpeditionMap({
                   </p>
                 )}
                 {pick.status === "unbuilt" && <p className="xc-note">课标里的这一单元，看山的路还在修。修好了会如实亮起来。</p>}
+                {/* 这一站教会了，冰架上会多一样东西（12-06：闯关要看得见奖励） */}
+                {pick.kind === "level" &&
+                  pick.status !== "unbuilt" &&
+                  (() => {
+                    const lv = pick.chapter.levels.find((l) => l.id === pick.id);
+                    const it = ITEMS.find((i) => i.lesson === pick.id);
+                    if (!lv?.item) return null;
+                    return (
+                      <p className="xc-reward">
+                        {it && <img src={`/scene/items/${it.file}.webp`} alt="" />}
+                        <span>{pick.status === "cleared" ? "冰架上已经有了：" : "教会了，冰架上多一样："}<b>{lv.item}</b></span>
+                      </p>
+                    );
+                  })()}
                 {pick.kind === "camp" && pick.camp && (
                   <div className="xc-camp">
                     <img src={pick.camp.img} alt="" />

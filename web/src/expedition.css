@@ -331,3 +331,8 @@
   color: #fff; background: #0b1254; filter: drop-shadow(3px 3px 0 var(--zh-orange));
 }
 .xp-pq-count small { font-size: 12px; opacity: 0.75; }
+
+/* 这一站的奖励：冰架上会多的那样东西 */
+.xc-reward { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; font-size: 13px; color: #535861; }
+.xc-reward img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(9, 64, 142, 0.25)); }
+.xc-reward b { color: #0b1254; font-weight: 900; }
