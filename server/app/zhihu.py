@@ -61,17 +61,36 @@ class ZhihuError(RuntimeError):
         return self.code in (30001, 90001)
 
 
+def _secret() -> str:
+    """这次请求用的 Access Secret：用户在设置里填了就用他的，没填用服务器的"""
+    from . import userkeys
+
+    return userkeys.zhihu_secret() or settings.zhihu_secret
+
+
 def available() -> bool:
-    return bool(settings.zhihu_secret)
+    return bool(_secret())
 
 
 # ---------------------------------------------------------------- 底层请求
 
 
+def _spend(kind: str, api: str, oauth_token: str | None = None) -> None:
+    """用服务器的 Access Secret 时扣今天的免费额度；读登录用户自己的数据（带 OAuth）不扣——那是他自己的东西，额度也宽"""
+    from . import quota, userkeys
+
+    if oauth_token or userkeys.zhihu_secret():
+        return
+    try:
+        quota.take(kind)
+    except quota.Out:
+        raise ZhihuError(30001, "今天的免费额度用完了", api) from None
+
+
 def _headers(oauth_token: str | None = None) -> dict[str, str]:
     # 秒级时间戳。系统时钟差太多会被判 20001，所以别手写时间、一律现场取。
     h = {
-        "Authorization": f"Bearer {settings.zhihu_secret}",
+        "Authorization": f"Bearer {_secret()}",
         "X-Request-Timestamp": str(int(time.time())),
         "Content-Type": "application/json",
     }
@@ -86,6 +105,7 @@ async def _request(api: str, method: str, path: str, *, params: dict | None = No
     """发一次请求，返回 Data。失败抛 ZhihuError（30001 / 90001 与网络错误各重试一次）。"""
     if not available():
         raise ZhihuError(20001, "没有配置 ZHIHU_ACCESS_SECRET", api)
+    _spend("zhihu", api, oauth_token)
 
     url = f"{BASE}{path}"
     last: Exception | None = None
@@ -502,6 +522,7 @@ async def zhida(messages: list[dict], model: str = "zhida-fast-1p5") -> str:
     """
     if not available():
         raise ZhihuError(20001, "没有配置 ZHIHU_ACCESS_SECRET", "zhida_openai")
+    _spend("zhida", "zhida_openai")
     last: Exception | None = None
     for attempt in range(2):
         try:

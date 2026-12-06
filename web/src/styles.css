@@ -1157,3 +1157,18 @@ html:has(:is(.tcs, .ct, .fs, .lg, .mu, .rp, .soup, .mystery:not(.fg-node), .pape
 /* 冰屋里东西的名牌（悬停才显示）和信箱上的小红旗只是装饰：不接点击。
    手机上右下角东西挤在一起，透明的名牌会盖住旁边的法庭小旗、词卡盒，点下去开的是别的 */
 :is(.bk-tag, .mu-hatch-tag, .mb-tag, .wm-tag, .window-tag, .sh-tag, .ct-flag-tag, .mb-flag) { pointer-events: none; }
+
+/* ---------- 今天免费的份用完了（Tired.tsx） ---------- */
+.tired {
+  position: fixed; z-index: 80; top: max(14px, env(safe-area-inset-top)); right: 16px; width: min(360px, calc(100vw - 32px));
+  padding: 14px 18px 14px 22px; color: #fff; background: var(--zh-blue-deep);
+  clip-path: polygon(0 6px, 100% 0, calc(100% - 10px) 100%, 8px calc(100% - 4px));
+  box-shadow: 0 10px 30px rgba(9, 64, 142, 0.35);
+}
+.tired::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--zh-orange); }
+.tired-t { display: block; font-size: 17px; font-weight: 900; letter-spacing: 0.02em; transform: skewX(-6deg); }
+.tired p { margin: 6px 0 10px; font-size: 13px; line-height: 1.6; color: #dfe9fb; }
+.tired-acts { display: flex; gap: 10px; }
+.tired-go, .tired-no { padding: 6px 14px; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 900; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+.tired-go { color: var(--zh-blue-deep); background: #fff; }
+.tired-no { color: #fff; background: rgba(255, 255, 255, 0.16); }

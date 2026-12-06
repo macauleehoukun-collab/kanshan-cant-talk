@@ -36,6 +36,7 @@ import { setTrack, unlockMusic, type Track } from "./music";
 import Scene, { GrowthNotches, GrowthRuler, Place } from "./Scene";
 import Settings, { DEMO, DEV, JUDGE } from "./Settings";
 import Thought from "./Thought";
+import Tired from "./Tired";
 import TypeLine from "./TypeLine";
 import { ease, lerp, popIn, spring } from "./motion";
 import { useWeather, windowLine } from "./weather";
@@ -160,6 +161,7 @@ export default function App() {
   const [flying, setFlying] = useState<Msg | null>(null);
   const [userMsg, setUserMsg] = useState<Msg | null>(null);
   const [panel, setPanel] = useState(false);
+  const [panelTab, setPanelTab] = useState<string | undefined>(undefined);
   const [confirmClear, setConfirmClear] = useState(false);
   const [error, setError] = useState<Msg | null>(null);
   const [greeting, setGreeting] = useState(false);
@@ -1745,18 +1747,31 @@ export default function App() {
             </AnimatePresence>
           </div>
 
+          {/* 今天免费的份用完了：一张小卡，点了直接到 设置 → 钥匙 */}
+          <Tired
+            onKeys={() => {
+              setPanelTab("keys");
+              setPanel(true);
+            }}
+          />
+
           {/* ---------- 设置 ---------- */}
           <AnimatePresence>
             {panel && state && (
               <Settings
                 key="panel"
+                startTab={panelTab}
                 state={state}
                 xp={xp}
                 health={health}
                 meta={meta}
                 onPatch={patch}
                 onClear={() => setConfirmClear(true)}
-                onClose={() => !confirmClear && setPanel(false)}
+                onClose={() => {
+                  if (confirmClear) return;
+                  setPanel(false);
+                  setPanelTab(undefined);
+                }}
                 onTimeSkip={async (days) => {
                   try {
                     const r = await api.memoryAdvance(days);

@@ -1,0 +1,93 @@
+"""每天的免费额度（12-06）：用服务器的模型 / 知乎开放平台时，每个人每天有一份，全站每天有个总数。
+
+- 谁在花：中间件按 Cookie 认人，把 {"who": 用户 id, "pass": 有没有通行码} 放进这次请求的上下文 CURRENT；
+  后台任务（每 20 分钟替大家看知乎、备份）没有这个上下文，不限。
+- 用自己 key 的人（设置 → 钥匙）不走这里：那一项花的是他自己的。
+- 通行码：链接带 ?pass=<PASS_CODE> 打开一次，记进 Cookie，之后这个浏览器不限量（评委 / 现场演示用）。
+- 用完了：模型那边抛 llm.QuotaOut（各处原有的"他想不出来"兜底接住），知乎那边抛 30001（各处原有的"今天没找到"接住）；
+  这次请求标记 tired，响应头带 x-ks-tired，前端提示去设置里填自己的钥匙。
+- 数字都能用环境变量改（DeepSeek 充了值就把 QUOTA_LLM_SITE 调大）。
+"""
+from __future__ import annotations
+
+import contextvars
+import datetime as dt
+import hmac
+import os
+
+from . import config as _config, db  # noqa: F401 — 先读 .env / runtime.env，下面的额度数字才拿得到
+
+SCHEMA = """
+create table if not exists quota_use(
+  day text not null, who text not null, kind text not null, n integer not null default 0,
+  primary key(day, who, kind));
+"""
+
+
+def _int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, "") or default)
+    except ValueError:
+        return default
+
+
+# 每人每天 / 全站每天。llm 按"调一次模型"算（说一句话通常 1–2 次）；zhihu 是搜索、热榜这些；zhida 是去图书馆问直答
+LIMITS = {
+    "llm": (_int("QUOTA_LLM_PERSON", 60), _int("QUOTA_LLM_SITE", 900)),
+    "zhihu": (_int("QUOTA_ZHIHU_PERSON", 40), _int("QUOTA_ZHIHU_SITE", 3000)),
+    "zhida": (_int("QUOTA_ZHIDA_PERSON", 3), _int("QUOTA_ZHIDA_SITE", 80)),
+}
+PASS_COOKIE = "ks_pass"
+
+CURRENT: contextvars.ContextVar[dict | None] = contextvars.ContextVar("ks_quota", default=None)
+
+
+class Out(Exception):
+    def __init__(self, kind: str) -> None:
+        super().__init__(f"今天的{kind}额度用完了")
+        self.kind = kind
+
+
+def init() -> None:
+    with db.conn() as c:
+        c.executescript(SCHEMA)
+        c.execute("delete from quota_use where day < ?", ((dt.date.today() - dt.timedelta(days=7)).isoformat(),))
+
+
+def pass_code() -> str:
+    return os.environ.get("PASS_CODE", "").strip()
+
+
+def pass_ok(v: str | None) -> bool:
+    code = pass_code()
+    return bool(code and v and hmac.compare_digest(v, code))
+
+
+def take(kind: str) -> None:
+    """要花一次服务器的额度：没上下文（后台）或有通行码就不限；超了抛 Out 并给这次请求打上 tired"""
+    cur = CURRENT.get()
+    if cur is None or cur.get("pass"):
+        return
+    person, site = LIMITS[kind]
+    day = dt.date.today().isoformat()
+    who = str(cur.get("who") or "anon")
+    with db.conn() as c:
+        rows = dict(c.execute("select who, n from quota_use where day=? and kind=? and who in (?, '*')", (day, kind, who)).fetchall())
+        if rows.get(who, 0) >= person or rows.get("*", 0) >= site:
+            cur["tired"] = kind
+            raise Out(kind)
+        for w in (who, "*"):
+            c.execute("insert into quota_use(day, who, kind, n) values(?,?,?,1) on conflict(day, who, kind) do update set n=n+1",
+                      (day, w, kind))
+
+
+def left(who: str | int | None) -> dict:
+    """今天还剩多少（给前端 / 巡检看）"""
+    day = dt.date.today().isoformat()
+    out = {}
+    with db.conn() as c:
+        for kind, (person, site) in LIMITS.items():
+            rows = dict(c.execute("select who, n from quota_use where day=? and kind=? and who in (?, '*')",
+                                  (day, kind, str(who or "anon"))).fetchall())
+            out[kind] = {"person": max(0, person - rows.get(str(who or "anon"), 0)), "site": max(0, site - rows.get("*", 0))}
+    return out

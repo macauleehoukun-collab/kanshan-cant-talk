@@ -18,7 +18,7 @@ import time
 
 import httpx
 
-from . import db, zhihu
+from . import db, userkeys, zhihu
 
 SCHEMA = """
 create table if not exists kb_docs(
@@ -40,9 +40,20 @@ def init() -> None:
 
 
 async def kb_id() -> str | None:
-    """项目账号的默认知识库 ID（第一次用时问一次，记在内存）"""
+    """项目账号的默认知识库 ID（第一次用时问一次，记在内存）。图书馆是项目的：一律用服务器的 key"""
     global _KB_ID
-    if _KB_ID or not zhihu.available():
+    if _KB_ID:
+        return _KB_ID
+    tok = userkeys.CURRENT.set(None)
+    try:
+        return await _kb_id()
+    finally:
+        userkeys.CURRENT.reset(tok)
+
+
+async def _kb_id() -> str | None:
+    global _KB_ID
+    if not zhihu.available():
         return _KB_ID
     try:
         d = await zhihu._request("knowledge_bases", "GET", "/api/v1/knowledge/bases", params={"Scope": "created"}) or {}
@@ -66,7 +77,15 @@ def _doc(lesson_title: str, src: dict, text: str) -> str:
 
 
 async def add(lesson_id: str, lesson_title: str, src: dict, text: str) -> bool:
-    """把一篇收进图书馆（已经收过就跳过）。返回这次有没有新收"""
+    """把一篇收进图书馆（已经收过就跳过）。返回这次有没有新收。图书馆是项目的：一律用服务器的 key"""
+    tok = userkeys.CURRENT.set(None)
+    try:
+        return await _add(lesson_id, lesson_title, src, text)
+    finally:
+        userkeys.CURRENT.reset(tok)
+
+
+async def _add(lesson_id: str, lesson_title: str, src: dict, text: str) -> bool:
     url = (src.get("url") or "").split("?")[0]
     if not url or not text.strip() or not zhihu.available():
         return False
@@ -78,7 +97,7 @@ async def add(lesson_id: str, lesson_title: str, src: dict, text: str) -> bool:
         return False
     body = _doc(lesson_title, src, text).encode("utf-8")
     name = f"看山读过·{lesson_title}·{(src.get('author') or {}).get('name') or '知乎'}.md"[:80]
-    headers = {"Authorization": f"Bearer {zhihu.settings.zhihu_secret}", "X-Request-Timestamp": str(int(time.time()))}
+    headers = {"Authorization": f"Bearer {zhihu._secret()}", "X-Request-Timestamp": str(int(time.time()))}
     try:
         async with httpx.AsyncClient(timeout=60) as cl:
             r = await cl.post(f"{zhihu.BASE}/api/v1/knowledge/files", headers=headers,
@@ -117,10 +136,13 @@ async def count() -> int | None:
         d = await zhihu._request("knowledge_base_items", "GET", f"/api/v1/knowledge/bases/{kid}/items", params={"Limit": 1}) or {}
         return int(d.get("Total") or 0)
 
+    tok = userkeys.CURRENT.set(None)
     try:
         return await zhihu._cached(f"kbcount:{kid}", 600, go)
     except Exception:  # noqa: BLE001
         return None
+    finally:
+        userkeys.CURRENT.reset(tok)
 
 
 def local_count() -> int:

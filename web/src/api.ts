@@ -704,6 +704,14 @@ export type Teachers = {
 };
 export type ShelfBook = { title: string; url: string; items: { kind: string; url: string; title: string; summary: string; author: string }[] };
 export type Handout = { status: "none" | "working" | "done" | "failed"; file?: string };
+export type KeysView = {
+  llm: { provider: string | null; model: string | null; base: string | null; key: string } | null;
+  zhihu: { key: string } | null;
+  presets: { name: string; base: string; model: string }[];
+  checked?: { llm?: string; zhihu?: { apis: number; hot_left: number | null } };
+  /** 今天服务器给的免费份还剩多少（每人 / 全站）；带通行码的是 null（不限） */
+  today?: null | Record<"llm" | "zhihu" | "zhida", { person: number; site: number }>;
+};
 // ---------- 账本 = 算术课 ----------
 export type LedgerEntry = { id: number; day: string; item: string; cents: number; kind: "out" | "in"; at: string; cat: string; text: string };
 export type LedgerView = {
@@ -911,6 +919,9 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
     await new Promise((ok) => setTimeout(ok, wait));
     r = await go();
   }
+  // 今天服务器给的免费份用完了（服务端在这次请求里碰到了）：让 Tired 弹一张卡
+  const tired = r.headers.get("x-ks-tired");
+  if (tired) window.dispatchEvent(new CustomEvent("ks-tired", { detail: tired }));
   if (!r.ok) {
     const body = await r.text();
     let detail = "";
@@ -966,6 +977,9 @@ export const api = {
     req<LessonTurn>(`/kanshan/${KID}/lessons/${id}/confirm`, { method: "POST", body: JSON.stringify({ ok }) }),
   notebook: () => req<NotebookEntry[]>(`/kanshan/${KID}/notebook`),
   teachers: () => req<Teachers>(`/kanshan/${KID}/teachers`),
+  keys: () => req<KeysView>(`/kanshan/${KID}/keys`),
+  keysSave: (body: Record<string, string>) => req<KeysView>(`/kanshan/${KID}/keys`, { method: "PUT", body: JSON.stringify(body) }),
+  keysDelete: (what: "llm" | "zhihu" | "all") => req<KeysView>(`/kanshan/${KID}/keys?what=${what}`, { method: "DELETE" }),
   handout: (url: string) => req<Handout>(`/kanshan/${KID}/handout?url=${encodeURIComponent(url)}`),
   handoutMake: (url: string) => req<Handout>(`/kanshan/${KID}/handout`, { method: "POST", body: JSON.stringify({ url }) }),
   paper: () => req<PaperIssue>(`/kanshan/${KID}/paper`),

@@ -1,9 +1,13 @@
-# HANDOFF（2026-12-06 晚 · 正式链接换到 WorkBuddy）
+# HANDOFF（2026-12-06 上午 · 正式链接换到 WorkBuddy）
 
-- **正式链接（评委用）**：<https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ>，视频 `/video/?sharecode=47GJFLRVSQ`，知乎回调 `/api/auth/zhihu/callback`（提交页三个链接框 12-06 晚已改、已保存，API 核对过）。不带 sharecode 回 403；sharecode 放在任何路径后面都行。ts.net 降为备用（国内慢，知乎登录不通）。
+- **正式链接（评委用）**：<https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ>，视频 `/video/?sharecode=47GJFLRVSQ`，知乎回调 `/api/auth/zhihu/callback`（提交页三个链接框 12-06 上午已改、已保存，API 核对过）。不带 sharecode 回 403；sharecode 放在任何路径后面都行。ts.net 降为备用（国内慢，知乎登录不通）。
 - **数据**：线上 SQLite（`server/data/live.db`）在 WorkBuddy 机器上，服务端每小时自备份；这台电脑 `线上看护.bat` = `wb_guard.py`：每 5 分钟叫醒、每小时整库拉回 `server/data/wb_backup/`（留 72 份）。**重新部署前**先 `wb_guard.py <链接> --once`，再 `make_deploy.py https://kanshan-igloo-67932.app.workbuddy.host --db <最新备份>`，不然清库。
 - **验证（WorkBuddy）**：`live_check.py`（默认就是 WorkBuddy 带 sharecode）61/61 OK；`promo/patrol.mjs` 用 `QS="sharecode=47GJFLRVSQ&judge=1"` 跑电脑 + 手机。
-- **提交页还差**：① 计划书正文——12-06 晚保存后 `project_detail` 是空的（paste→真按键→等 3 秒→保存 这次没生效；然后内置浏览器重开丢了知乎登录）。要用户在内置浏览器重新登知乎（Mizu 号）后重贴 `scratchpad/plan2.html`（8197 字、6 张表；源在 `docs/submit/产品说明计划书.md`）并核对 `project_detail` 约 8.2k。② 封面 `看山_提交/7_封面（16比9）.jpg`、图标 `8_项目图标.png` 用户手动传（这台电脑传 OSS 超时）。③ 用户在 WorkBuddy 站点真登一次知乎。④ 发布。
+- **提交页还差**：① 计划书正文——12-06 上午保存后 `project_detail` 是空的（paste→真按键→等 3 秒→保存 这次没生效；然后内置浏览器重开丢了知乎登录）。要用户在内置浏览器重新登知乎（Mizu 号）后重贴 `scratchpad/plan2.html`（8197 字、6 张表；源在 `docs/submit/产品说明计划书.md`）并核对 `project_detail` 约 8.2k。② 封面 `看山_提交/7_封面（16比9）.jpg`、图标 `8_项目图标.png` 用户手动传（这台电脑传 OSS 超时）。③ 用户在 WorkBuddy 站点真登一次知乎。④ 发布。
+- **（12-06 上午，再续）免费额度 + 通行码**（`server/app/quota.py`）：用服务器的模型 / 知乎时按人按天扣（模型 60 次、知乎 40 次、直答 3 次；全站模型 600 次——DeepSeek 余额只有 7.5 元时定的，`runtime.env` 的 `QUOTA_LLM_SITE`，充值后调大）。用自己钥匙的不扣；后台任务不扣；读登录用户自己的数据不扣。超了：模型抛 `llm.QuotaOut`（各处兜底接住），知乎抛 30001；响应头 `x-ks-tired` → 前端 `Tired.tsx` 弹卡，点了到 设置 → 钥匙（`Settings` 新增 `startTab`）；钥匙页显示今天还剩几次。通行码 `PASS_CODE`（只在 `runtime.env`，不进仓库）：链接带 `?pass=` 打开一次记 90 天 Cookie，不限量；通行链接写在 `看山_提交/现场演示.md`。`live_check.py` 自动带通行码。
+- **（12-06 上午）手机上知乎登录报 invalid redirect**：用户手机开的是旧的 ts.net 链接（旧链接还在已发的知乎文章 / 想法里），ts.net 给知乎的回调不是登记的 WorkBuddy。→ `本机上线.bat` 设 `MOVED_TO`，`main._MovedMiddleware` 把 ts.net 的所有访问 302 到 WorkBuddy（路径、查询串保留，并上 sharecode；`/api/health` 不转）。要让 ts.net 重新当完整备用站：删掉 bat 里那行再重开。
+- **用户问"花的是谁的"**：全是我们的。知乎登录拿到的 OAuth token 只能读那个人自己的数据，搜索 / 热榜 / 直答只认开发者 Access Secret，没法记到登录者头上。
+
 - 已更新：PDF（`看山_提交/2_产品说明计划书.pdf`）、README、`1_填表内容`、`现场演示.md`、`知乎文章.md`（知乎上已发的文章正文里的链接还是 ts.net，要登录后去改）。
 
 # HANDOFF（2026-12-06 凌晨 · 换了电脑和服务器）

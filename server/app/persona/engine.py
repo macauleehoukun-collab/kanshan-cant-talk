@@ -6,7 +6,7 @@ import re
 import time
 
 from ..config import settings
-from ..llm import LLMError, chat_json, chat_json_ex
+from ..llm import using_mock, LLMError, chat_json, chat_json_ex
 from .mock import mock_reply
 from .prompt import render_system
 from .validate import count_chars, normalize, validate
@@ -123,7 +123,7 @@ def _messages(ctx: dict, user_input: str, history: list[dict], feedback: list[st
 
 
 async def _checker(line: str, ctx: dict) -> dict | None:
-    if settings.checker_mode != "sync" or settings.use_mock or not line:
+    if settings.checker_mode != "sync" or using_mock() or not line:
         return None
     prompt = CHECKER_PROMPT.format(stage=ctx["life_stage"], mode=ctx["age_mode"], line=line)
     try:
@@ -144,17 +144,17 @@ def _near_miss(errs: list[str], out: dict, ctx: dict) -> bool:
 async def speak(ctx: dict, user_input: str, history: list[dict]) -> tuple[dict, dict]:
     t0 = time.perf_counter()
     if _CRISIS.search(user_input):
-        return crisis_reply(ctx.get("age_mode_key", "adult")), {"attempts": 0, "safety": "crisis", "ms": 0, "mock": settings.use_mock}
+        return crisis_reply(ctx.get("age_mode_key", "adult")), {"attempts": 0, "safety": "crisis", "ms": 0, "mock": using_mock()}
 
     errs: list[str] = []
     trace: list[dict] = []
     needs = referral_needs(user_input, ctx.get("age_mode_key", "adult"))
     best: dict | None = None
     near: dict | None = None
-    by = "mock" if settings.use_mock else None
+    by = "mock" if using_mock() else None
     for attempt in range(3):
         try:
-            if settings.use_mock:
+            if using_mock():
                 raw = mock_reply(ctx, user_input)
             else:
                 raw, by = await chat_json_ex(_messages(ctx, user_input, history, errs if attempt else None))
@@ -166,7 +166,7 @@ async def speak(ctx: dict, user_input: str, history: list[dict]) -> tuple[dict, 
         if out.get("break_character"):
             # 模型自己判断出了危机：换成固定的求助话术，不让模型自由发挥热线和号码
             return crisis_reply(ctx.get("age_mode_key", "adult")), {
-                "attempts": attempt + 1, "safety": "model_flag", "by": by, "trace": trace, "mock": settings.use_mock,
+                "attempts": attempt + 1, "safety": "model_flag", "by": by, "trace": trace, "mock": using_mock(),
                 "ms": int((time.perf_counter() - t0) * 1000)}
         errs = validate(out, ctx)
         missing = [n for n in needs if not n[0].search(out.get("line", ""))]
@@ -181,9 +181,9 @@ async def speak(ctx: dict, user_input: str, history: list[dict]) -> tuple[dict, 
         if _near_miss(errs, out, ctx) and (near is None or len(out["line"]) < len(near["line"])):
             near = out  # 只是超了几个字：比兜底的"……我想想"好得多，留着备用
         if not errs:
-            return out, {"attempts": attempt + 1, "trace": trace, "mock": settings.use_mock, "by": by,
+            return out, {"attempts": attempt + 1, "trace": trace, "mock": using_mock(), "by": by,
                          "ms": int((time.perf_counter() - t0) * 1000)}
-        if settings.use_mock:
+        if using_mock():
             break  # mock 不会因为反馈改写，重试没意义
         if best is not None and attempt >= 1:
             break  # 转介问题重写一次就够了，再不行直接补
@@ -193,10 +193,10 @@ async def speak(ctx: dict, user_input: str, history: list[dict]) -> tuple[dict, 
         if line and not line.endswith(("。", "？", "…", "?")):
             line += "。"
         best = {**best, "line": line + tails}
-        return best, {"attempts": len(trace), "trace": trace, "mock": settings.use_mock, "by": by, "patched": "referral",
+        return best, {"attempts": len(trace), "trace": trace, "mock": using_mock(), "by": by, "patched": "referral",
                       "ms": int((time.perf_counter() - t0) * 1000)}
     if near is not None and not needs:
-        return near, {"attempts": len(trace), "trace": trace, "mock": settings.use_mock, "by": by, "patched": "near_miss",
+        return near, {"attempts": len(trace), "trace": trace, "mock": using_mock(), "by": by, "patched": "near_miss",
                       "ms": int((time.perf_counter() - t0) * 1000)}
-    return fallback(ctx), {"attempts": len(trace), "fallback": True, "trace": trace, "mock": settings.use_mock,
+    return fallback(ctx), {"attempts": len(trace), "fallback": True, "trace": trace, "mock": using_mock(),
                            "ms": int((time.perf_counter() - t0) * 1000)}

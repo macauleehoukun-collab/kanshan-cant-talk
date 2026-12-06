@@ -134,7 +134,8 @@ async def _slip(lesson: dict, point: dict) -> dict:
         # 公开知识库什么都有（问"冰为什么浮"会捞到奶茶粉），只留和这一课真的有关的（和"教过我的人"同一把尺子）
         pts = [p["text"] for p in lesson.get("points") or [] if p.get("text")]
         from . import kbook
-        mine = await kbook.kb_id()
+        from . import userkeys
+        mine = None if userkeys.zhihu_secret() else await kbook.kb_id()
         got = await zhihu.kb_search(lesson["title"], 5, kb_ids=[mine] if mine else None)
         # 看山们自己的图书馆：文档是按课收的，文档名里有这一课的题目就是它；公开知识库照旧严格判
         found = [f for f in got if f.get("own") and lesson["title"] in f["title"]]

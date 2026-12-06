@@ -7,6 +7,7 @@ import { ease, spring } from "./motion";
 import { isMuted, play, setMuted } from "./sfx";
 import { refreshMusic } from "./music";
 import Rows, { type RowSpec } from "./Rows";
+import Keys from "./Keys";
 import { askHere, getPref, setPref } from "./weather";
 import "./settings.css";
 import { login, logout, useMe } from "./account";
@@ -38,6 +39,7 @@ const TABS: Tab[] = [
   { id: "sound", zh: "冰屋", en: "IGLOO", pose: "sway", at: { x: 0.86, y: 0.98, s: 0.9, r: 6 } },
   { id: "study", zh: "学习", en: "STUDY", pose: "computer", at: { x: 0.8, y: 0.46, s: 0.95, r: -2 } },
   { id: "data", zh: "记录", en: "DATA", pose: "sleepy", at: { x: 0.85, y: 0.99, s: 0.92, r: 3 } },
+  { id: "keys", zh: "钥匙", en: "KEYS", pose: "dribble", at: { x: 0.84, y: 0.96, s: 0.9, r: -3 } },
   { id: "about", zh: "关于", en: "ABOUT", pose: "idle", at: { x: 0.82, y: 0.52, s: 0.9, r: -6 } },
 ];
 preloadLater(TABS.map((t) => `/kanshan/tone/${t.pose}.webp`), 4000);
@@ -64,12 +66,14 @@ type Props = {
   onClose: () => void;
   /** 演示：把他的时钟往后拨几天（0 = 回到今天），看他开始忘 */
   onTimeSkip?: (days: number) => Promise<string>;
+  /** 打开时先停在哪一页（例如 "keys"） */
+  startTab?: string;
 };
 
-export default function Settings({ state, health, meta, xp, onPatch, onClear, onClose, onTimeSkip }: Props) {
+export default function Settings({ state, health, meta, xp, onPatch, onClear, onClose, onTimeSkip, startTab }: Props) {
   const { w, h } = useBox();
   const phone = w < 760;
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(() => Math.max(0, TABS.findIndex((t) => t.id === startTab)));
   const [dir, setDir] = useState(1);
   const tab = TABS[idx];
 
@@ -622,6 +626,8 @@ function Page({
       </>
     );
   }
+
+  if (tab === "keys") return <Keys />;
 
   return (
     <>

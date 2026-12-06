@@ -19,6 +19,10 @@ class LLMError(RuntimeError):
     pass
 
 
+class QuotaOut(LLMError):
+    """服务器的模型今天给这个人（或全站）的免费额度用完了；各处的兜底照常接住"""
+
+
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.S)
 _OBJ = re.compile(r"\{.*\}", re.S)
 
@@ -181,10 +185,19 @@ async def chat_json_ex(
     max_tokens: int = 600,
 ) -> tuple[dict, str]:
     """按顺序试主力、备用；返回 (解析好的 JSON, 实际回答的 "厂商/模型")。"""
-    if not settings.providers:
+    from . import quota, userkeys
+
+    own = userkeys.providers()
+    provs = own or settings.providers
+    if not provs:
         raise LLMError("没有配置模型")
+    if not own:  # 花的是服务器的：先扣今天的免费额度
+        try:
+            quota.take("llm")
+        except quota.Out:
+            raise QuotaOut("今天的免费额度用完了") from None
     errors: list[str] = []
-    for i, p in enumerate(settings.providers):
+    for i, p in enumerate(provs):
         m = (model if i == 0 and model else None) or p.model
         try:
             text = await _call(p, messages, m, temperature, max_tokens)
@@ -198,3 +211,10 @@ async def chat_json_ex(
 async def chat_json(messages: list[dict], **kw) -> dict:
     data, _ = await chat_json_ex(messages, **kw)
     return data
+
+
+def using_mock() -> bool:
+    """这次请求没有可用的模型（服务器没配、用户也没填）"""
+    from . import userkeys
+
+    return not (userkeys.providers() or settings.providers)

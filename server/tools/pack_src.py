@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "看山_提交" / "6_源码（干净版，可直接传仓库）.zip"
 
 KEEP = [
-    ".gitignore", "CLAUDE.md", "deploy.ps1", "丝滑转场教程.md",
+    ".gitignore", ".env.example", "README.md", "CLAUDE.md", "deploy.ps1", "丝滑转场教程.md",
     "docs",
     "server/app", "server/requirements.txt", "server/tests", "server/tools",
     "web/index.html", "web/package.json", "web/package-lock.json", "web/public", "web/src",

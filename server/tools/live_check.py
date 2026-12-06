@@ -20,7 +20,22 @@ def client(timeout: float, follow: bool = True) -> httpx.Client:
     c = httpx.Client(base_url=BASE, timeout=timeout, follow_redirects=follow)
     if "?" in ENTRY:
         c.get(ENTRY, follow_redirects=True)
+    if PASS:  # 巡检不占大家的免费额度
+        c.get("/?pass=" + PASS, follow_redirects=True)
     return c
+
+
+def _pass() -> str:
+    from pathlib import Path
+
+    f = Path(__file__).resolve().parents[1] / "runtime.env"
+    for line in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []):
+        if line.startswith("PASS_CODE="):
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+PASS = _pass()
 rows: list[tuple[str, str, float, str]] = []
 
 

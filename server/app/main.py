@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import account, auth, backup, handout, kbook, brain, kin, street, nightdiary, guides, askbox, cave, fogquiz, fogsea, court, curriculum, db, diary, evidence, expedition, fishing, focus, growth, interest, language, ledger, lesson, library, mail, memes, memory, museum, mystery, occasions, paper, pastime, report, soup, teachers, traits, unitlook, wish, zhihu
+from . import account, auth, backup, handout, kbook, quota, userkeys, brain, kin, street, nightdiary, guides, askbox, cave, fogquiz, fogsea, court, curriculum, db, diary, evidence, expedition, fishing, focus, growth, interest, language, ledger, lesson, library, mail, memes, memory, museum, mystery, occasions, paper, pastime, report, soup, teachers, traits, unitlook, wish, zhihu
 from .config import ROOT, settings
 from .persona.context import build_context
 from .persona.engine import speak
@@ -38,6 +38,8 @@ async def lifespan(_: FastAPI):
     library.init()
     handout.init()
     kbook.init()
+    userkeys.init()
+    quota.init()
     focus.init()
     askbox.init()
     guides.init()
@@ -105,13 +107,27 @@ class _WhoMiddleware:
             scope = dict(scope, path=new_path, raw_path=new_path.encode())
         elif seg.isdigit() and int(seg) != auth.DEMO_KID and (not sess or sess.kid != int(seg)):
             return await JSONResponse({"detail": "这不是你的看山"}, status_code=403)(scope, receive, send)
-        if not fresh:
-            return await self.app(scope, receive, send)
-        cookie = _set_cookie_header(auth.COOKIE, fresh.sid or "", _https(scope))
+        # 这个人在设置里填了自己的 key：这次请求（和它派生的后台活）用他的
+        keys_tok = userkeys.CURRENT.set(userkeys.get(sess.user_id) if sess else None)
+        # 用服务器的模型 / 知乎时扣他今天的免费额度；带通行码的不限
+        cur = {"who": sess.user_id if sess else "anon", "pass": quota.pass_ok(_cookie(scope, quota.PASS_COOKIE))}
+        q_tok = quota.CURRENT.set(cur)
+        try:
+            return await self._go(scope, receive, send, fresh, cur)
+        finally:
+            userkeys.CURRENT.reset(keys_tok)
+            quota.CURRENT.reset(q_tok)
+
+    async def _go(self, scope, receive, send, fresh, cur):
+        cookie = _set_cookie_header(auth.COOKIE, fresh.sid or "", _https(scope)) if fresh else ""
 
         async def send_(msg):
             if msg["type"] == "http.response.start":
-                msg = dict(msg, headers=list(msg.get("headers", [])) + [(b"set-cookie", cookie.encode())])
+                extra = [(b"set-cookie", cookie.encode())] if cookie else []
+                if cur.get("tired"):  # 这次请求碰到今天的免费额度用完了：前端提示去设置里填自己的钥匙
+                    extra.append((b"x-ks-tired", cur["tired"].encode()))
+                if extra:
+                    msg = dict(msg, headers=list(msg.get("headers", [])) + extra)
             await send(msg)
 
         return await self.app(scope, receive, send_)
@@ -142,6 +158,85 @@ def _set_cookie_header(name: str, value: str, secure: bool, max_age: int | None 
 
 
 app.add_middleware(_WhoMiddleware)
+
+
+# 文本类（页面、JS、CSS、接口 JSON）用 gzip 传：大陆走海外线路时首屏少一大半流量。
+# 图片 / 音乐 / 视频本来就压过，不再压（视频还要支持拖进度条的 Range 请求）
+from starlette.middleware.gzip import GZipMiddleware as _GZip  # noqa: E402
+
+
+class _TextGZip:
+    _EXT = (".js", ".css", ".html", ".json", ".svg", ".txt", ".map")
+
+    def __init__(self, app_):
+        self.app = app_
+        self.gz = _GZip(app_, minimum_size=1024, compresslevel=6)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope.get("path", "")
+            last = path.rsplit("/", 1)[-1]
+            if path.startswith("/api/") or path.endswith(self._EXT) or "." not in last:
+                return await self.gz(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
+app.add_middleware(_TextGZip)
+
+
+# 通行码（12-06）：链接带 ?pass=<PASS_CODE> 打开一次，记进 Cookie，这个浏览器以后用服务器的模型 / 知乎不限量（评委、现场演示）
+class _PassMiddleware:
+    def __init__(self, app_):
+        self.app = app_
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or b"pass=" not in scope.get("query_string", b""):
+            return await self.app(scope, receive, send)
+        from urllib.parse import parse_qs
+
+        v = (parse_qs(scope["query_string"].decode("latin-1")).get("pass") or [""])[0]
+        if not quota.pass_ok(v):
+            return await self.app(scope, receive, send)
+        cookie = _set_cookie_header(quota.PASS_COOKIE, v, _https(scope), max_age=90 * 86400)
+
+        async def send_(msg):
+            if msg["type"] == "http.response.start":
+                msg = dict(msg, headers=list(msg.get("headers", [])) + [(b"set-cookie", cookie.encode())])
+            await send(msg)
+
+        return await self.app(scope, receive, send_)
+
+
+app.add_middleware(_PassMiddleware)
+
+
+# 搬家了（12-06）：环境变量 MOVED_TO=<新站入口，可带 ?sharecode=…> 时，这台服务器把所有访问原样转到新站
+# （路径和查询串都保留，再并上新站要的 sharecode）。旧链接已经发在知乎文章 / 想法里，从旧链接来的人也落到同一个库，
+# 知乎登录的回调也只登记了新站——不转的话手机上从旧链接登录会报 invalid redirect。/api/health 留着给看护脚本看。
+class _MovedMiddleware:
+    def __init__(self, app_):
+        self.app = app_
+        import os
+        from urllib.parse import parse_qsl, urlsplit
+
+        to = os.environ.get("MOVED_TO", "").strip()
+        u = urlsplit(to)
+        self.base = f"{u.scheme}://{u.netloc}" if to else ""
+        self.extra = parse_qsl(u.query)
+
+    async def __call__(self, scope, receive, send):
+        if not self.base or scope["type"] != "http" or scope.get("path") == "/api/health":
+            return await self.app(scope, receive, send)
+        from urllib.parse import parse_qsl, urlencode
+
+        q = parse_qsl(scope.get("query_string", b"").decode("latin-1"), keep_blank_values=True)
+        have = {k for k, _ in q}
+        q += [(k, v) for k, v in self.extra if k not in have]
+        url = self.base + scope.get("path", "/") + ("?" + urlencode(q) if q else "")
+        return await RedirectResponse(url, status_code=307 if scope.get("method") not in ("GET", "HEAD") else 302)(scope, receive, send)
+
+
+app.add_middleware(_MovedMiddleware)
 
 
 def _session(request: Request) -> auth.Session | None:
@@ -1097,6 +1192,86 @@ async def get_handout(kid: int, url: str):
     return await handout.status(kid, url)
 
 
+# ---------- 用自己的 key（设置 → 用自己的 key）----------
+
+@app.get("/api/kanshan/{kid}/keys")
+def get_keys(kid: int, request: Request):
+    sess = _session(request)
+    v = userkeys.view(sess.user_id if sess else None)
+    # 今天服务器的免费额度还剩多少（有通行码的不限）
+    v["today"] = None if quota.pass_ok(request.cookies.get(quota.PASS_COOKIE)) else quota.left(sess.user_id if sess else None)
+    return v
+
+
+@app.put("/api/kanshan/{kid}/keys")
+async def put_keys(kid: int, request: Request, body: dict):
+    """保存（只改传了的字段；空字符串 = 删那一项）。保存前先测一下通不通，不通不存"""
+    sess = _session(request)
+    if not sess:
+        raise HTTPException(401, "先打开一下主界面再来。")
+    body = body or {}
+    cur = userkeys.get(sess.user_id) or {}
+    merged = {**cur, **{k: (str(v).strip() or None) for k, v in body.items()
+                        if k in ("llm_provider", "llm_key", "llm_model", "llm_base", "zhihu_secret")}}
+    checked: dict = {}
+    try:
+        if body.get("llm_key"):
+            checked["llm"] = await userkeys.test_llm(merged)
+        if body.get("zhihu_secret"):
+            checked["zhihu"] = await userkeys.test_zhihu(merged["zhihu_secret"])
+        userkeys.save(sess.user_id, body)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    return {**userkeys.view(sess.user_id), "checked": checked}
+
+
+@app.delete("/api/kanshan/{kid}/keys")
+def delete_keys(kid: int, request: Request, what: str = "all"):
+    sess = _session(request)
+    if sess:
+        if what == "llm":
+            userkeys.save(sess.user_id, {"llm_key": ""})
+        elif what == "zhihu":
+            userkeys.save(sess.user_id, {"zhihu_secret": ""})
+        else:
+            userkeys.clear(sess.user_id)
+    return userkeys.view(sess.user_id if sess else None)
+
+
+# ---------- 线上数据库备份（给这台电脑定时拉回来；口令在 runtime.env 的 ADMIN_TOKEN）----------
+
+@app.get("/api/admin/backup")
+async def admin_backup(request: Request):
+    import hmac
+    import os
+    import tempfile
+
+    tok = os.getenv("ADMIN_TOKEN", "")
+    got = request.headers.get("x-admin-token", "")
+    if not tok or not hmac.compare_digest(tok, got):
+        raise HTTPException(404)
+    import sqlite3
+
+    fd, tmp = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+
+    def dump():
+        src = sqlite3.connect(settings.db_path)
+        dst = sqlite3.connect(tmp)
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+            src.close()
+
+    await asyncio.to_thread(dump)
+    from fastapi.responses import FileResponse
+    from starlette.background import BackgroundTask
+
+    return FileResponse(tmp, media_type="application/octet-stream", filename="live.db",
+                        background=BackgroundTask(lambda: os.remove(tmp)))
+
+
 @app.get("/api/handout/file")
 async def handout_file(url: str):
     """下载讲义：跳到知乎现签的 PPTX 地址"""
@@ -1908,6 +2083,15 @@ class _WebFiles(StaticFiles):
 
 
 # 视频页（宣传片 + 全功能演示）：/video/ 。片子放在 server/media（不进源码包、不进仓库）
+# 封面 / 图标也放在这儿；允许别的站点读（比赛提交页要从这里取图上传）
+@app.middleware("http")
+async def _media_cors(request: Request, call_next):
+    resp = await call_next(request)
+    if request.url.path.startswith("/video/"):
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+    return resp
+
+
 _MEDIA = ROOT / "server" / "media"
 if _MEDIA.exists():
     app.mount("/video", StaticFiles(directory=_MEDIA, html=True), name="video")
