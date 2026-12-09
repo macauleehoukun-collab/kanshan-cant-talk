@@ -60,7 +60,7 @@ export default function Care({
   open: boolean;
   onClose: () => void;
   onThink: () => void;
-  onDone: (r: CareView & { line: string; action: string; gain: number; up: string | null }) => void;
+  onDone: (r: CareView & { line: string; action: string; gain: number; up: string | null; act: Act }) => void;
 }) {
   const [v, setV] = useState<CareView | null>(null);
   const [busy, setBusy] = useState(false);
@@ -84,7 +84,7 @@ export default function Care({
     try {
       const r = await api.care(id);
       setV(r);
-      onDone(r);
+      onDone({ ...r, act: id });
     } catch {
       /* 没接上就算了，他照常待着 */
     } finally {

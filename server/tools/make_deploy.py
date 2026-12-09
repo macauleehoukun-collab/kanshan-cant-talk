@@ -50,6 +50,14 @@ def main() -> None:
         if name == "server/runtime.env":
             # 线上自己每 4 分钟敲一下自己的公开地址，防休眠（带 sharecode，不然网关回 403）
             text = re.sub(r"(?m)^KEEPALIVE_URL=.*\n?", "", text).rstrip("\n") + f"\nKEEPALIVE_URL={site}/api/health?sharecode={SHARECODE}\n"
+            # 用户自己 key 的加密主密钥（userkeys.py）：没有就生成一把，同时写回本机 runtime.env——
+            # 以后每次部署都得是同一把，换了已存的 key 就解不开
+            if not re.search(r"(?m)^KEYS_SECRET=\S", text):
+                import base64
+                import secrets
+                ks = base64.urlsafe_b64encode(secrets.token_bytes(32)).decode()
+                text = text.rstrip("\n") + f"\nKEYS_SECRET={ks}\n"
+                path.write_text(path.read_text(encoding="utf-8").rstrip("\n") + f"\nKEYS_SECRET={ks}\n", encoding="utf-8")
         (out / name).write_text(text, encoding="utf-8")
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"好了：{out}（{size / 1e6:.0f} MB），回调 {cb}，数据库来自 {db_src.name}")

@@ -5,3 +5,4 @@ pyyaml>=6.0
 python-dotenv>=1.0
 anthropic>=2.14,<3
 fsrs>=6.0
+cryptography>=42

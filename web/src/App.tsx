@@ -14,11 +14,11 @@ import { FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } 
 import { takeLoginFlag } from "./account";
 /** 从知乎登录回来时地址栏带的结果（读一次就从地址栏擦掉） */
 const LOGIN_FLAG = takeLoginFlag();
-import { api, ChatMeta, Expedition, Finish, Health, KanshanState, LessonCards, LessonInfo, LessonStep, LessonTurn, Mail, NotebookEntry, Quiz, Reply, Verdict, Visitor } from "./api";
+import { api, ChatMeta, Expedition, Finish, Health, KanshanState, CareView, LessonCards, LessonInfo, LessonRecall, LessonStep, LessonTurn, Mail, NotebookEntry, Quiz, Reply, Verdict, Visitor } from "./api";
 import Confirm from "./Confirm";
 import { Burst, HeightBar, Sticker } from "./Deco";
 import { Banner, Rings } from "./Effects";
-import Kanshan, { Act, Clip, Phase } from "./Kanshan";
+import Kanshan, { Act, CareFx, Clip, Phase } from "./Kanshan";
 import ExpeditionMap, { MapExit, Pick } from "./Expedition";
 import Lang, { CardBoxProp } from "./Lang";
 import Camp, { VisitorFigure, type CampSay } from "./Camp";
@@ -164,6 +164,7 @@ export default function App() {
   const [panel, setPanel] = useState(false);
   const [panelTab, setPanelTab] = useState<string | undefined>(undefined);
   const [careOpen, setCareOpen] = useState(false);
+  const [careFx, setCareFx] = useState<{ kind: CareFx; n: number } | null>(null);
   const [hearts, setHearts] = useState(0);
   const [confirmClear, setConfirmClear] = useState(false);
   const [error, setError] = useState<Msg | null>(null);
@@ -198,7 +199,7 @@ export default function App() {
   const [freshItem, setFreshItem] = useState<string | null>(null);
   const [mailOpen, setMailOpen] = useState(false);
   const [, setLessons] = useState<LessonInfo[]>([]);
-  const [lesson, setLesson] = useState<{ info: LessonInfo; step: LessonStep; cards: LessonCards | null } | null>(null);
+  const [lesson, setLesson] = useState<{ info: LessonInfo; step: LessonStep; cards: LessonCards | null; recall?: LessonRecall | null } | null>(null);
   // 讲课默认点说法卡；"用自己的话讲"是加分的另一条路
   const [ownWords, setOwnWords] = useState(false);
   const [cardFly, setCardFly] = useState<{ card: string; msg: number } | null>(null);
@@ -479,7 +480,83 @@ export default function App() {
   }
   function applyLesson(r: LessonTurn) {
     setLessons((ls) => ls.map((l) => (l.id === r.lesson.id ? r.lesson : l)));
-    setLesson({ info: r.lesson, step: r.step, cards: r.cards ?? null });
+    setLesson({ info: r.lesson, step: r.step, cards: r.cards ?? null, recall: r.recall ?? null });
+  }
+  /** 照顾他做完一样（菜单里点的、或者直接在他身上蹭的）：先做动作，他再开口；吃饱了、摸够了就不演了 */
+  function careDone(r: CareView & { line: string; action: string; gain: number; up: string | null; act: "pet" | "feed" | "play" }, fx?: CareFx) {
+    setAside(null);
+    if (r.gain) setCareFx({ kind: fx ?? r.act, n: Date.now() });
+    const move = r.gain ? (r.act === "pet" ? "pet" : r.act === "feed" ? "chomp" : "") : r.action;
+    if (r.gain && r.act === "feed") setTimeout(() => setAct({ name: "chomp", n: next() }), 950);
+    showTurn({ reply: said(r.line, r.act === "feed" && r.gain ? "" : move, r.gain ? "happy" : "calm") });
+    if (r.gain) {
+      setHearts((h) => h + 1);
+      play(r.up ? "unlock" : "chime", { rate: 1 + Math.random() * 0.1 });
+    } else play("tap");
+  }
+  /** 按住来回蹭他：算摸一次（和菜单里的"摸摸头"一个额度、一样攒亲密度），不用那只手，头上飘几撮毛 */
+  const rubbing = useRef(false);
+  async function rub() {
+    if (rubbing.current) return;
+    rubbing.current = true;
+    setCareOpen(false);
+    try {
+      const r = await api.care("pet");
+      careDone({ ...r, act: "pet" }, "rub");
+    } catch {
+      /* 没接上就算了 */
+    } finally {
+      setTimeout(() => (rubbing.current = false), 1500);
+    }
+  }
+  /** 戳鼻子 / 碰尾巴：不花额度，台词写好的，随机一句 */
+  const POKE: Record<"nose" | "tail", string[]> = {
+    nose: ["阿——嚏！", "……鼻子不能按。会打喷嚏。", "我的鼻子是凉的，你的手是热的。", "嚏！……雪都被我吹跑了。", "你再按，我就再打一个。"],
+    tail: ["尾巴！我的尾巴！", "别碰……我转一圈给你看。", "它自己会动，我管不住它。", "我追不上它，从来没追上过。", "它刚才是不是在跟你打招呼。"],
+  };
+  const lastPoke = useRef("");
+  function poke(part: "nose" | "tail") {
+    setCareOpen(false);
+    setAside(null);
+    const pool = POKE[part].filter((l) => l !== lastPoke.current);
+    const line = pool[Math.floor(Math.random() * pool.length)];
+    lastPoke.current = line;
+    setCareFx({ kind: part === "nose" ? "sneeze" : "tail", n: Date.now() });
+    play(part === "nose" ? "splash" : "tap", { rate: part === "nose" ? 1.4 : 1 });
+    showTurn({ reply: said(line, part === "nose" ? "sneeze" : "chase", "happy") });
+  }
+  /** 开讲前想起前置那一点：挑的那张飞进对话框 → 他说对不对（错了翻本子）→ 停一下再开讲 */
+  async function answerRecall(o: { id: string; text: string }) {
+    if (!lesson || lessonBusy || phase === "thinking") return;
+    const msg = { id: next(), text: o.text };
+    setLessonBusy(true);
+    setError(null);
+    setTurn(null);
+    setCardFly({ card: o.id, msg: msg.id });
+    play("tap");
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        setPhase("thinking");
+        setUserMsg(msg);
+      }),
+    );
+    try {
+      const [r] = await Promise.all([api.lessonRecall(lesson.info.id, o.id), sleep(700)]);
+      setCardFly(null);
+      if (r.recalled) {
+        play(r.recalled.ok ? "chime" : "page");
+        showTurn({ reply: r.recalled.reply });
+        await sleep(Math.min(5200, 1600 + r.recalled.reply.line.length * 70));
+      }
+      applyLesson(r);
+      showTurn(r);
+    } catch (err) {
+      setCardFly(null);
+      showTurn({ reply: LOST });
+      if (DEV) setError({ id: next(), text: friendly("chat", (err as Error).message) });
+    } finally {
+      setLessonBusy(false);
+    }
   }
   /** 挑一张说法卡：那张卡的字飞成你说的话，然后他回应 */
   async function chooseCard(o: { id: string; text: string }) {
@@ -753,12 +830,12 @@ export default function App() {
     }
   }
 
-  async function answerRetell(ok: boolean) {
+  async function answerRetell(ok: boolean, point?: string) {
     if (!lesson || lessonBusy) return;
     setLessonBusy(true);
     setPhase("thinking");
     try {
-      const [r] = await Promise.all([api.lessonConfirm(lesson.info.id, ok), sleep(500)]);
+      const [r] = await Promise.all([api.lessonConfirm(lesson.info.id, ok, point), sleep(500)]);
       applyLesson(r);
       showTurn(r);
       if (r.step === "learned") {
@@ -1337,6 +1414,9 @@ export default function App() {
                   base={g.ksBase}
                   greeting={greeting}
                   busy={caught ? (caught.clip as Clip) : null}
+                  care={careFx}
+                  onPoke={place === "igloo" && !level && !lesson && !quiz && !crisis && !menu && phase !== "thinking" ? poke : undefined}
+                  onRub={place === "igloo" && !level && !lesson && !quiz && !crisis && !menu && phase !== "thinking" ? () => void rub() : undefined}
                   onTap={place === "igloo" && !level && !lesson && !quiz && !crisis && !menu && phase !== "thinking" ? () => {
                     play("tap");
                     setCareOpen((o) => !o);
@@ -1347,14 +1427,7 @@ export default function App() {
                   open={careOpen && place === "igloo" && !lesson && !quiz && !menu}
                   onClose={() => setCareOpen(false)}
                   onThink={() => void askThought()}
-                  onDone={(r) => {
-                    setAside(null);
-                    showTurn({ reply: said(r.line, r.action, r.gain ? "happy" : "calm") });
-                    if (r.gain) {
-                      setHearts((h) => h + 1);
-                      play(r.up ? "unlock" : "chime", { rate: 1 + Math.random() * 0.1 });
-                    } else play("tap");
-                  }}
+                  onDone={(r) => careDone(r)}
                 />
                 <AnimatePresence>
                   {hearts > 0 && (
@@ -1657,7 +1730,22 @@ export default function App() {
                 onAnswer={judgeAnswer}
               />
             ) : lesson?.step === "confirm" ? (
-              <RetellConfirm key="retell" busy={lessonBusy || phase === "thinking"} onAnswer={answerRetell} />
+              <RetellConfirm key="retell" busy={lessonBusy || phase === "thinking"} onAnswer={answerRetell} points={lesson.info.points} />
+            ) : lesson?.step === "recall" && lesson.recall ? (
+              <TeachCards
+                key={`recall-${lesson.recall.lid}`}
+                recall={{ title: lesson.recall.title, level: lesson.recall.level }}
+                line={turn?.reply.line}
+                title={lesson.info.title}
+                cards={{ point: `recall:${lesson.recall.lid}:${lesson.recall.pid}`, index: 0, options: lesson.recall.options.map((x) => ({ ...x, out: false })), hint: null, hints: 0 }}
+                total={1}
+                busy={lessonBusy || phase === "thinking"}
+                flying={cardFly}
+                readAloud={state?.age_mode === "toddler"}
+                onChoose={answerRecall}
+                onHint={() => {}}
+                onOwn={() => {}}
+              />
             ) : lesson?.step === "explain" && lesson.cards && !ownWords ? (
               <TeachCards
                 key="teach"

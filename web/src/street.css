@@ -47,6 +47,11 @@
   font: inherit; text-align: left; color: var(--ink); background: #fff; box-shadow: 6px 6px 0 var(--ink); cursor: pointer;
 }
 .st-sign:hover { background: #fff8ee; }
+/* 牌子底边一道知乎蓝的进度：走完了他就接着走；鼠标停在牌子上就停住 */
+.st-sign-clock { position: absolute; left: -3px; right: -3px; bottom: -3px; height: 5px; background: #1772f6; transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+.st-sign.holding .st-sign-clock { animation: st-hold var(--hold, 7s) linear forwards; }
+.st-sign.held .st-sign-clock { animation-play-state: paused; }
+@keyframes st-hold { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .st-sign b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; font-size: calc(15px * var(--u) + 2px); line-height: 1.4; font-weight: 900; }
 .st-sign-tag { display: inline-block; padding: 1px 10px 2px; font-size: 12px; font-weight: 900; color: #fff; background: #1772f6; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
 .st-sign-stick { position: absolute; left: 28%; top: 100%; width: 6px; height: 600px; max-height: var(--stick, 30px); translate: -50% 3px; background: #b07a4a; border: 2px solid var(--ink); border-top: 0; }

@@ -47,6 +47,9 @@ type Placed = StreetEnc & { x: number; mode: "stop" | "pass"; done?: boolean };
 
 const STEP_S = 0.26; // 一步多久（正常速度）
 
+/** 牌子举起来以后至少停多久（毫秒，不算前面打招呼的 2.4 秒） */
+const POST_HOLD = 7600;
+
 export default function Street({ onClose, onLearn }: { onClose: () => void; onLearn?: (track: string | null) => void }) {
   const [vw, setVw] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
   useEffect(() => {
@@ -135,6 +138,16 @@ export default function Street({ onClose, onLearn }: { onClose: () => void; onLe
   const segRef = useRef(0);
   const timers = useRef<number[]>([]);
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
+  // 牌子上的帖子：鼠标停在上面 / 手指按着时不走（知乎评论 12-08："牌子一晃而过"）
+  const holdRef = useRef<number | null>(null);
+  const [hold, setHold] = useState<number | null>(null);
+  const leave = (i: number, ms: number) =>
+    later(ms, function go() {
+      if (holdRef.current === i || pausedRef.current) return later(900, go);
+      setMeet((m) => (m?.i === i ? { i, step: "bye" } : m));
+      targetRef.current = speed0;
+      later(2200, () => setMeet((m) => (m?.i === i && m.step === "bye" ? null : m)));
+    });
 
   const K = [0.08, 0.32, 1, 1.45];
   const TW = [1400 * u, 640 * u, 760 * u, 900 * u];
@@ -172,10 +185,9 @@ export default function Street({ onClose, onLearn }: { onClose: () => void; onLe
           play("select");
         });
         if (e.post.interested) later(3500, () => setMeet({ i, step: "think" }));
-        later(e.post.interested ? 9200 : 5200, () => {
-          setMeet({ i, step: "bye" });
-          if (!pausedRef.current) targetRef.current = speed0;
-        });
+        leave(i, e.post.interested ? POST_HOLD + 3600 : POST_HOLD + 2400);
+        setEncs((cur) => cur.map((x, k) => (k === i ? { ...x, done: true } : x)));
+        return;
       } else {
         if (e.small)
           later(2400, () => {
@@ -187,7 +199,7 @@ export default function Street({ onClose, onLearn }: { onClose: () => void; onLe
           if (!pausedRef.current) targetRef.current = speed0;
         });
       }
-      later(e.post?.interested ? 11000 : 7000, () => setMeet((m) => (m?.i === i ? null : m)));
+      later(7000, () => setMeet((m) => (m?.i === i ? null : m)));
       setEncs((cur) => cur.map((x, k) => (k === i ? { ...x, done: true } : x)));
     },
     [speed0],
@@ -202,7 +214,13 @@ export default function Street({ onClose, onLearn }: { onClose: () => void; onLe
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const target = pausedRef.current ? 0 : targetRef.current;
+      let target = pausedRef.current ? 0 : targetRef.current;
+      // 前面一大段没人：小跑过去，少等一会儿（相遇前一个身位就慢回来）
+      if (target === speed0 && !meetRef.current) {
+        const nx = encsRef.current.find((e) => !e.done);
+        const gap = nx ? nx.x - distRef.current - ksX : 0;
+        if (gap > ksH * 3.2) target = speed0 * 1.9;
+      }
       speedRef.current += (target - speedRef.current) * Math.min(1, dt * 4);
       if (Math.abs(speedRef.current) < 2 && target === 0) speedRef.current = 0;
       const d = (distRef.current += speedRef.current * dt);
@@ -448,8 +466,20 @@ export default function Street({ onClose, onLearn }: { onClose: () => void; onLe
                   <motion.button
                     type="button"
                     layoutId={`st-post-${i}`}
-                    className="st-sign"
-                    style={{ bottom: `calc(100% + ${Math.max(26 * u, ksH * 1.18 - ah)}px)`, ["--stick" as string]: `${Math.max(26 * u, ksH * 1.18 - ah) + 4}px` }}
+                    className={"st-sign" + (meet?.step === "bye" ? "" : " holding") + (hold === i ? " held" : "")}
+                    style={{
+                      bottom: `calc(100% + ${Math.max(26 * u, ksH * 1.18 - ah)}px)`,
+                      ["--stick" as string]: `${Math.max(26 * u, ksH * 1.18 - ah) + 4}px`,
+                      ["--hold" as string]: `${(e.post.interested ? POST_HOLD + 3600 : POST_HOLD + 2400) - 2400}ms`,
+                    }}
+                    onPointerEnter={() => {
+                      holdRef.current = i;
+                      setHold(i);
+                    }}
+                    onPointerLeave={() => {
+                      holdRef.current = null;
+                      setHold(null);
+                    }}
                     onClick={() => {
                       play("open");
                       setOpen(i);
@@ -462,6 +492,7 @@ export default function Street({ onClose, onLearn }: { onClose: () => void; onLe
                   >
                     <span className="st-sign-tag">知乎{e.post.author ? ` · @${e.post.author.name}` : ""}</span>
                     <b>{e.post.q}</b>
+                    <i className="st-sign-clock" />
                     <i className="st-sign-stick" />
                   </motion.button>
                 )}

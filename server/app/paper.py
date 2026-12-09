@@ -18,7 +18,7 @@ import re
 
 from . import db, zhihu
 from .config import settings
-from .llm import LLMError, chat_json
+from .llm import LLMError, chat_json, not_longest
 
 SCHEMA = """
 create table if not exists paper(
@@ -38,6 +38,7 @@ PICK_SYSTEM = """你在给一只小北极狐（看山）编今天的《冰原日
    - misread：他读歪以后说的一句话，≤36 字，第一人称，像小孩。
    - options：三个说法，讲"这条其实在说什么"。恰好一个是对的（ok:true），≤26 字；另外两个**意思上明显是错的**
      （是看山或者没看懂的人会想岔的方向，比如照字面理解），不能和对的那个只差一点、不能也算半对。
+     三个说法长短差不多，对的那个别写成最长、最完整的。
    - fixed：被纠正以后他说的一句，≤30 字，第一人称，带一点不好意思。
 只输出 JSON：{{"picks":[0,1,2],"misread":"","options":[{{"t":"","ok":true}},{{"t":"","ok":false}},{{"t":"","ok":false}}],"fixed":""}}"""
 
@@ -54,21 +55,21 @@ KIDS_ISSUES = [
         {"title": "冰钓洞又冻上了", "by": "海象大叔", "text": "夜里太冷，冰钓的洞结了一层新冰。要钓鱼的朋友，记得先敲一敲。"},
         {"title": "今晚有极光", "by": "雪鸮婆婆", "text": "我在木桩上看了一晚上的天，今晚的极光是绿色的，像一条会动的围巾。"},
     ], "misread": "极光是一条围巾？那我也要一条！会动的围巾一定很暖和。",
-     "options": [{"t": "极光在天上，看起来像围巾", "ok": True}, {"t": "雪鸮婆婆织了一条绿围巾", "ok": False}, {"t": "围巾被风吹到天上去了", "ok": False}],
+     "options": [{"t": "极光在天上，看起来像围巾", "ok": True}, {"t": "雪鸮婆婆织了一条绿围巾，挂在天上晾着", "ok": False}, {"t": "围巾被风吹到天上去了", "ok": False}],
      "fixed": "哦……是像围巾，不是真的围巾。那我看看就好。"},
     {"stories": [
         {"title": "旅鼠小弟搬家了", "by": "白狐阿姨", "text": "旅鼠小弟把家从雪坡左边搬到右边，他说右边的雪更软，挖洞不累。"},
         {"title": "北极熊的汤锅", "by": "北极熊", "text": "我的汤锅修好了，今晚煮海带汤。谁来都有一碗，自己带碗。"},
         {"title": "海豹宝宝会游泳了", "by": "环斑海豹", "text": "我家宝宝今天第一次从冰洞里钻出去，又自己游回来了。"},
     ], "misread": "自己带碗……那碗是自己走过来的吗？我的碗不会走路。",
-     "options": [{"t": "去喝汤的人要自己拿着碗去", "ok": True}, {"t": "碗会自己走到北极熊家", "ok": False}, {"t": "北极熊没有碗了要借碗", "ok": False}],
+     "options": [{"t": "去喝汤的人要自己拿着碗去", "ok": True}, {"t": "碗会自己排着队走到北极熊家里去", "ok": False}, {"t": "北极熊没有碗了要借碗", "ok": False}],
      "fixed": "原来是我拿着碗去！我现在就去找我的碗。"},
     {"stories": [
         {"title": "雪下了一整夜", "by": "雪鸮婆婆", "text": "昨晚的雪下了一整夜，早上门口的雪到了看山的肚子那么高。"},
         {"title": "妈妈的来信", "by": "看山的妈妈", "text": "看山，妈妈在南边的冰原上都好。天冷了，记得把尾巴盖在鼻子上睡。"},
         {"title": "冰屋要补墙", "by": "北极熊", "text": "冰屋东边的墙有一条小缝，风钻进来呼呼响。明天大家一起来补。"},
     ], "misread": "雪到我肚子那么高……雪是不是在跟我比个子？我要踮脚。",
-     "options": [{"t": "雪积得很厚，有看山的肚子那么深", "ok": True}, {"t": "雪长高了，比看山高", "ok": False}, {"t": "看山的肚子上落了雪", "ok": False}],
+     "options": [{"t": "雪积得很厚，有看山的肚子那么深", "ok": True}, {"t": "雪长高了，比看山高", "ok": False}, {"t": "看山睡着了，肚子上落了厚厚一层雪", "ok": False}],
      "fixed": "是雪积得厚，不是比个子。我不踮脚了。"},
 ]
 
@@ -79,7 +80,7 @@ MOCK_ZHIHU = {
         {"title": "有哪些让你后背发凉的冷知识？", "url": "https://www.zhihu.com/question/3", "author": None, "text": "题目：有哪些让你后背发凉的冷知识？"},
     ],
     "misread": "city walk 是不是在城市里走路的鸭子？鸭子的英文是 duck，不是 walk……",
-    "options": [{"t": "在城市里随便走走、慢慢逛", "ok": True}, {"t": "一种城市里的鸭子", "ok": False}, {"t": "城市里的走路比赛", "ok": False}],
+    "options": [{"t": "在城市里随便走走、慢慢逛", "ok": True}, {"t": "一种城市里的鸭子", "ok": False}, {"t": "城市里的走路比赛，看谁走得最远", "ok": False}],
     "fixed": "是慢慢逛街啊。那我也想在冰原上 city walk。",
 }
 
@@ -121,7 +122,8 @@ def _valid_misread(r: dict, n: int) -> bool:
         return (len(picks) == 3 and len(set(picks)) == 3 and all(0 <= i < n for i in picks)
                 and isinstance(r["misread"], str) and 4 <= len(r["misread"]) <= 60
                 and isinstance(opts, list) and len(opts) == 3 and sum(1 for o in opts if o.get("ok") is True) == 1
-                and all(isinstance(o.get("t"), str) and o["t"] for o in opts) and isinstance(r.get("fixed"), str))
+                and all(isinstance(o.get("t"), str) and o["t"] for o in opts) and isinstance(r.get("fixed"), str)
+                and not_longest(opts))
     except (KeyError, TypeError, ValueError):
         return False
 

@@ -16,7 +16,7 @@ import re
 
 from . import db, diary, zhihu
 from .config import settings
-from .llm import LLMError, chat_json
+from .llm import LLMError, chat_json, not_longest
 
 SCHEMA = """
 create table if not exists meme_visit(
@@ -57,7 +57,7 @@ RETELL_SYSTEM = """你是{name}，一只从{home}来的狐狸，在中文网上�
 1. retell：用你们那边的东西打个类比，把你理解的意思复述一遍，**故意带一处可爱的偏差**（理解对了大半，但有一个地方想岔了，
    比如把调侃当成真的骂人、把临时的当成永远的、把心理的当成身体的）。用{lang_name}写一句（≤80 字符，简单好懂），再给中文翻译（≤50 字）。
    如果朋友的解释本身就不对，就按朋友的说法复述，偏差照样要有。
-2. options：三个说法，说"他哪里理解偏了"，恰好一个对（ok:true，正好指出你那处偏差），另外两个指的是你其实理解对了的地方；每个 ≤30 字，中文。
+2. options：三个说法，说"他哪里理解偏了"，恰好一个对（ok:true，正好指出你那处偏差），另外两个指的是你其实理解对了的地方；每个 ≤30 字，中文；三个长短差不多，对的那个别写成最长的。
 3. thanks：被纠正以后你说的一句，{lang_name}（≤60 字符）+ 中文（≤30 字），开心、有点不好意思。
 不要嘲笑任何人，不要说教。只输出 JSON：
 {{"retell":["{lang_name}原文","中文"],"wrong":"≤20 字，你偏在哪","options":[{{"t":"","ok":true}},{{"t":"","ok":false}},{{"t":"","ok":false}}],"thanks":["",""]}}"""
@@ -163,7 +163,8 @@ def _valid(r: dict) -> bool:
         return (len(rt) == 2 and all(isinstance(x, str) and 2 <= len(x) <= 120 for x in rt)
                 and len(th) == 2 and all(isinstance(x, str) and 1 <= len(x) <= 90 for x in th)
                 and len(opts) == 3 and sum(1 for o in opts if o.get("ok") is True) == 1
-                and all(isinstance(o.get("t"), str) and 2 <= len(o["t"]) <= 40 for o in opts))
+                and all(isinstance(o.get("t"), str) and 2 <= len(o["t"]) <= 40 for o in opts)
+                and not_longest(opts))
     except (KeyError, TypeError):
         return False
 
@@ -190,7 +191,7 @@ async def explain(kid: int, vid: int, text: str) -> dict:
     got = None
     if settings.use_mock:
         got = {"retell": ["(mock) like a tea break that never ends?", "（mock）就像永远不结束的下午茶？"], "wrong": "当成了永远",
-               "options": [{"t": "他把临时的当成永远的了", "ok": True}, {"t": "他把意思整个弄反了", "ok": False}, {"t": "他以为这是一种吃的", "ok": False}],
+               "options": [{"t": "他把临时的当成永远的了", "ok": True}, {"t": "他把意思整个弄反了", "ok": False}, {"t": "他以为这是一种吃的，还想尝一口", "ok": False}],
                "thanks": ["(mock) Thanks!", "（mock）谢谢！"]}
     else:
         for _ in range(3):

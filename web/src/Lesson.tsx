@@ -187,45 +187,105 @@ export function LessonCard({
   );
 }
 
-/** 他复述完：两色块确认（和"清空记录"的确认框同一个手法，但贴在输入栏的位置） */
+/** 他复述完：两色块确认（和"清空记录"的确认框同一个手法，但贴在输入栏的位置）
+ *  给了 points：点"不太对"不直接提交，按钮条换成这一课的几个要点，点哪个就只退回哪个（知乎评论 12-08：别整课重来） */
 export const RetellConfirm = forwardRef<
   HTMLDivElement,
-  { busy: boolean; onAnswer: (ok: boolean) => void; no?: string; yes?: string }
->(function RetellConfirm({ busy, onAnswer, no = "不太对", yes = "对，就是这样" }, ref) {
+  {
+    busy: boolean;
+    onAnswer: (ok: boolean, point?: string) => void;
+    no?: string;
+    yes?: string;
+    points?: { id: string; label: string | null }[];
+  }
+>(function RetellConfirm({ busy, onAnswer, no = "不太对", yes = "对，就是这样", points }, ref) {
+  const pick = (points ?? []).filter((p): p is { id: string; label: string } => !!p.label);
+  const [picking, setPicking] = useState(false);
   // AnimatePresence 的 popLayout 要量它的尺寸，所以要能接 ref
   return (
     <motion.div
       ref={ref}
-      className="retell"
+      className={"retell" + (picking ? " picking" : "")}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 24, transition: { duration: 0.2 } }}
       transition={spring.swing}
     >
-      <motion.button
-        type="button"
-        className="rt-no slant"
-        disabled={busy}
-        onClick={() => onAnswer(false)}
-        initial={{ x: -40, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ ...spring.swing, delay: 0.05 }}
-        whileTap={{ scale: 0.92 }}
-      >
-        {no}
-      </motion.button>
-      <motion.button
-        type="button"
-        className="rt-ok slant"
-        disabled={busy}
-        onClick={() => onAnswer(true)}
-        initial={{ x: 40, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ ...spring.swing, delay: 0.12 }}
-        whileTap={{ scale: 0.92 }}
-      >
-        {yes}
-      </motion.button>
+      <AnimatePresence mode="popLayout" initial={false}>
+        {picking ? (
+          <motion.div key="pick" className="rt-pick" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.button
+              type="button"
+              className="rt-back"
+              aria-label="返回"
+              disabled={busy}
+              onClick={() => setPicking(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden>
+                <path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </motion.button>
+            <motion.span className="rt-ask" initial={{ x: -30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={spring.swing}>
+              哪里不对
+            </motion.span>
+            {pick.map((p, i) => (
+              <motion.button
+                key={p.id}
+                type="button"
+                className="rt-pt slant"
+                disabled={busy}
+                onClick={() => onAnswer(false, p.id)}
+                initial={{ y: 30, opacity: 0, rotate: i % 2 ? 3 : -3 }}
+                animate={{ y: 0, opacity: 1, rotate: i % 2 ? 1.2 : -1.2 }}
+                transition={{ ...spring.swing, delay: 0.04 + i * 0.06 }}
+                whileHover={{ rotate: 0, scale: 1.04 }}
+                whileTap={{ scale: 0.92 }}
+              >
+                {p.label}
+              </motion.button>
+            ))}
+            <motion.button
+              type="button"
+              className="rt-all"
+              disabled={busy}
+              onClick={() => onAnswer(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.1 + pick.length * 0.06 } }}
+            >
+              全都不对
+            </motion.button>
+          </motion.div>
+        ) : (
+          <motion.div key="yn" className="rt-yn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.button
+              type="button"
+              className="rt-no slant"
+              disabled={busy}
+              onClick={() => (pick.length > 1 ? setPicking(true) : onAnswer(false))}
+              initial={{ x: -40, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ ...spring.swing, delay: 0.05 }}
+              whileTap={{ scale: 0.92 }}
+            >
+              {no}
+            </motion.button>
+            <motion.button
+              type="button"
+              className="rt-ok slant"
+              disabled={busy}
+              onClick={() => onAnswer(true)}
+              initial={{ x: 40, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ ...spring.swing, delay: 0.12 }}
+              whileTap={{ scale: 0.92 }}
+            >
+              {yes}
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 });
@@ -295,8 +355,10 @@ export const TeachCards = forwardRef<
     title?: string;
     /** 用英语 / 日语上这节课：这一课的术语 */
     terms?: LessonInfo["terms"];
+    /** 开讲前先帮他想起前置课的那一点：同一个整屏，没有提示 / 借书 / 用自己的话 */
+    recall?: { title: string; level: string } | null;
   }
->(function TeachCards({ cards, total, busy, flying, onChoose, onHint, onOwn, readAloud = false, library = false, onBorrow, onBorrowed, line, title, terms }, ref) {
+>(function TeachCards({ cards, total, busy, flying, onChoose, onHint, onOwn, readAloud = false, library = false, onBorrow, onBorrowed, line, title, terms, recall = null }, ref) {
   // 用英语 / 日语上这节课：说法卡、提示换成外语（中文缩成小字跟在下面），上面一排这一课的术语，点一下读出来
   const [lang, setLang] = useClilLang();
   const langs = (["en", "ja"] as const).filter((l) => terms?.[l]?.length);
@@ -328,9 +390,9 @@ export const TeachCards = forwardRef<
       setGoing(false);
     }
   }
-  const canBorrow = library && !!onBorrow && cards.hints > 0 && !slip;
+  const canBorrow = !recall && library && !!onBorrow && cards.hints > 0 && !slip;
   const left = cards.options.filter((o) => !o.out).length;
-  const hintLabel = cards.hints === 0 ? "提示" : left > 2 ? "再划掉一张" : null;
+  const hintLabel = recall ? null : cards.hints === 0 ? "提示" : left > 2 ? "再划掉一张" : null;
   const [armed, setArmed] = useState<string | null>(null);
   useEffect(() => setArmed(null), [cards.point, busy]);
   // 焦点卡（鼠标移上去 / 幼幼模式点了第一下）：休息短片选卡那样，焦点卡立正、放大、头顶挂"选这张"，别的顺着弧往两边倒
@@ -391,10 +453,10 @@ export const TeachCards = forwardRef<
   const show = back && !folded;
   const anyOut = cards.options.some((o) => o.out);
   // 立绘跟着情境换：第一次说错话时得意地指着前面；你给的说法他没听懂就挠头；要了提示在想；去图书馆抱着书；后面几点举手问
-  const pose = going ? "book" : anyOut ? "shy" : cards.hint ? "think" : cards.index === 0 ? "point" : "raise";
+  const pose = recall ? "think" : going ? "book" : anyOut ? "shy" : cards.hint ? "think" : cards.index === 0 ? "point" : "raise";
   const stage = (
     <>
-      <Guide id="teach" when={show && !busy} delay={1300} />
+      <Guide id="teach" when={show && !busy && !recall} delay={1300} />
       <AnimatePresence>
         {show && (
           <motion.div
@@ -404,14 +466,14 @@ export const TeachCards = forwardRef<
             animate={{ opacity: 1 }}
             exit={{ opacity: 1, transition: { duration: 0.42 } }}
             role="dialog"
-            aria-label="挑一张说法讲给看山听"
+            aria-label={recall ? "帮看山想起上次教的" : "挑一张说法讲给看山听"}
           >
             {/* 背景：深蓝 + 横穿的大斜板 + 橙色细斜带 + 巨大的描边 TEACH */}
             <motion.div className="tcs-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.1 } }} />
             <motion.i className="tcs-slab" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} exit={{ scaleY: 0, transition: { duration: 0.22, ease: ease.in } }} transition={{ duration: 0.45, ease: ease.out }} />
             <motion.i className="tcs-stripe" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} exit={{ scaleX: 0, transition: { duration: 0.18 } }} transition={{ duration: 0.5, ease: ease.out, delay: 0.12 }} />
             <motion.b className="tcs-ghost" aria-hidden initial={{ x: 120, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 80, opacity: 0 }} transition={{ ...spring.swing, delay: 0.1 }}>
-              TEACH
+              {recall ? "RECALL" : "TEACH"}
             </motion.b>
 
             {/* 半屏立绘：看山（官方没有的姿势是照官方图生成的） */}
@@ -431,13 +493,19 @@ export const TeachCards = forwardRef<
 
             {/* 左上：巨型拼贴"教他" + 英文注脚 + 第几点 */}
             <motion.header className="tcs-title" initial={{ x: -60, opacity: 0, rotate: -8 }} animate={{ x: 0, opacity: 1, rotate: -4 }} exit={{ x: -60, opacity: 0 }} transition={{ ...spring.pop, delay: 0.14 }}>
-              <Ransom text="教他" />
-              <em>TEACH HIM</em>
-              <span className="tcs-count slant">
-                第 <b>{cards.index + 1}</b>
-                <small>/{total} 点</small>
-              </span>
-              {title && <small className="tcs-lesson">{title}</small>}
+              <Ransom text={recall ? "想起来" : "教他"} />
+              <em>{recall ? "REMEMBER" : "TEACH HIM"}</em>
+              {recall ? (
+                <span className="tcs-count slant">
+                  <b>{recall.level}</b>
+                </span>
+              ) : (
+                <span className="tcs-count slant">
+                  第 <b>{cards.index + 1}</b>
+                  <small>/{total} 点</small>
+                </span>
+              )}
+              {recall ? <small className="tcs-lesson">上次教的 · {recall.title}</small> : title && <small className="tcs-lesson">{title}</small>}
             </motion.header>
 
             <button type="button" className="tcs-fold slant" onClick={() => setFolded(true)}>
@@ -567,7 +635,7 @@ export const TeachCards = forwardRef<
                   ))}
                 </div>
               )}
-              <div className="tcs-ask slant">他哪里没懂？挑一张讲给他听{readAloud ? "（点一下先听，再点一下就说）" : ""}</div>
+              <div className="tcs-ask slant">{recall ? "上次你教他的，是哪一张？" : "他哪里没懂？挑一张讲给他听"}{readAloud ? "（点一下先听，再点一下就说）" : ""}</div>
               <div className="tcs-cards" onMouseLeave={() => setHover(null)}>
                 {cards.options.map((o, i) => {
                   const fly = flying?.card === o.id;
@@ -627,7 +695,7 @@ export const TeachCards = forwardRef<
                   );
                 })}
               </div>
-              <button type="button" className="tc-own" onClick={onOwn} disabled={busy}>
+              {!recall && <button type="button" className="tc-own" onClick={onOwn} disabled={busy}>
                 <svg viewBox="0 0 20 20" aria-hidden>
                   <path d="M3.5 16.5 4.5 12l8-8 3.5 3.5-8 8-4.5 1Z" />
                   <path d="M11 5.5 14.5 9" />
@@ -639,7 +707,7 @@ export const TeachCards = forwardRef<
                   </svg>
                   多一颗冰晶
                 </small>
-              </button>
+              </button>}
 
             </div>
           </motion.div>
@@ -649,7 +717,7 @@ export const TeachCards = forwardRef<
       <AnimatePresence>
         {folded && !busy && (
           <motion.button key="unfold" type="button" className="tcs-unfold slant" onClick={() => setFolded(false)} initial={{ x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 80, opacity: 0 }} transition={spring.pop}>
-            <b>教他</b> 挑一张说法 · 第 {cards.index + 1}/{total} 点
+            {recall ? <><b>想起来</b> 上次教的 · {recall.title}</> : <><b>教他</b> 挑一张说法 · 第 {cards.index + 1}/{total} 点</>}
           </motion.button>
         )}
       </AnimatePresence>

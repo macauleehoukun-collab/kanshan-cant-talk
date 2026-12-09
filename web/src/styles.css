@@ -352,7 +352,12 @@ button { -webkit-tap-highlight-color: transparent; }
 .ks-lean, .ks-body, .ks-act { transform-origin: 50% 92%; }
 .ks-frame { position: relative; aspect-ratio: 1; }
 /* 点他：只认身子那一块（GIF 四周是透明的），不挡旁边的东西 */
-.ks-hit { position: absolute; z-index: 2; inset: 14% 26% 6% 24%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; border-radius: 40% 40% 30% 30%; }
+.ks-hit { position: absolute; z-index: 2; inset: 14% 26% 6% 24%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; border-radius: 40% 40% 30% 30%; touch-action: none; }
+/* 鼻子、尾巴单独一块：戳鼻子打喷嚏，碰尾巴追尾巴（Kanshan.tsx onPoke） */
+.ks-hit-nose, .ks-hit-tail { position: absolute; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; border-radius: 50%; }
+.ks-hit-nose { left: 58%; top: 22%; width: 27%; height: 27%; }
+.ks-hit-tail { left: 15%; top: 53%; width: 19%; height: 20%; }
+.ks-hit-nose:focus-visible, .ks-hit-tail:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .ks-hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .ks-frame img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .ks-frame .ks-png { inset: auto 19% 4%; width: 62%; height: auto; animation: breathe 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -709,10 +714,15 @@ body:has(.mailview) .dock > * { pointer-events: none; }
 }
 .envelope.zhihu { border-top-color: var(--accent); }
 .envelope.unread { box-shadow: 0 16px 30px rgba(0, 0, 0, 0.32), 0 0 0 3px var(--accent-2); }
-.env-from { font-size: 20px; font-weight: 900; color: #191b1f; letter-spacing: 1px; }
-.env-note { font-size: 11px; color: #81858f; }
-.env-title { margin-top: auto; font-size: 13px; color: #373a40; max-width: 70%; }
-.env-date { font-size: 11px; color: #9196a1; }
+/* 信封上只放得下这么多：寄信人、备注各一行，标题最多两行，多了省略（拆开信看全文） */
+.env-from, .env-note, .env-title, .env-date { display: block; min-width: 0; max-width: 100%; }
+.env-from { font-size: 20px; font-weight: 900; color: #191b1f; letter-spacing: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.env-note { font-size: 11px; color: #81858f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.env-title {
+  margin-top: auto; font-size: 13px; line-height: 1.4; color: #373a40; max-width: calc(100% - 46px);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all;
+}
+.env-date { font-size: 11px; color: #9196a1; white-space: nowrap; }
 .env-new {
   position: absolute; right: -8px; top: -12px; font-style: normal; font-weight: 900; font-size: 12px; color: #fff;
   padding: 2px 12px; background: var(--zh-red); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
@@ -841,6 +851,8 @@ body:has(.mailview) .dock > * { pointer-events: none; }
 
 @media (max-width: 600px) {
   .envelope { width: 160px; height: 112px; padding: 10px 12px; }
+  .envelope { gap: 0; }
+  .env-title { font-size: 12px; max-width: calc(100% - 36px); }
   .env-from { font-size: 17px; }
   .seal { width: 32px; height: 32px; }
   .mv-band b { font-size: 24px; }
@@ -900,6 +912,24 @@ body:has(.mailview) .dock > * { pointer-events: none; }
 .lc-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--text-soft); letter-spacing: 0.5px; }
 
 .retell { display: flex; gap: 10px; justify-content: flex-end; }
+.retell .rt-yn, .retell .rt-pick { display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex: 1; min-width: 0; }
+.rt-pick { flex-wrap: wrap; row-gap: 8px; }
+.rt-ask {
+  font-size: 13px; font-weight: 900; letter-spacing: 3px; color: #fff; white-space: nowrap;
+  padding: 5px 14px 5px 10px; background: #191b1f;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.retell .rt-pt {
+  --slant: 10px; padding: 0 20px; font-size: 15px; letter-spacing: 1px;
+  color: #191b1f; background: #fff; box-shadow: inset 0 0 0 2px #191b1f; filter: drop-shadow(3px 3px 0 var(--accent));
+}
+.retell .rt-pt:hover { color: #fff; background: #191b1f; }
+.retell .rt-all, .retell .rt-back {
+  height: auto; padding: 6px 10px; font-size: 13px; font-weight: 700; font-style: normal; letter-spacing: 1px;
+  color: #fff; background: rgba(25, 27, 31, 0.55);
+}
+.retell .rt-all:hover, .retell .rt-back:hover { background: #191b1f; }
+.retell .rt-back { display: grid; place-items: center; }
 .retell button {
   --slant: 12px; height: var(--ctl-h); padding: 0 30px; border: 0; cursor: pointer;
   font-size: 16px; font-weight: 900; font-style: italic; letter-spacing: 2px;
@@ -913,6 +943,8 @@ body:has(.mailview) .dock > * { pointer-events: none; }
   .lesson-card { top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; width: auto; transform-origin: 50% 0; }
   .lc-title { font-size: 16px; margin: 6px 0 8px; }
   .retell button { padding: 0 20px; }
+  .retell .rt-pt { padding: 0 14px; font-size: 14px; }
+  .rt-pick { justify-content: flex-start; }
 }
 
 /* 演示：时间往后拨 */
@@ -1165,7 +1197,7 @@ html:has(:is(.tcs, .ct, .fs, .lg, .mu, .rp, .soup, .mystery:not(.fg-node), .pape
 
 /* ---------- 今天免费的份用完了（Tired.tsx） ---------- */
 .tired {
-  position: fixed; z-index: 80; top: max(14px, env(safe-area-inset-top)); right: 16px; width: min(360px, calc(100vw - 32px));
+  position: fixed; z-index: 80; top: calc(max(14px, env(safe-area-inset-top)) + 62px); right: 16px; width: min(360px, calc(100vw - 32px));
   padding: 14px 18px 14px 22px; color: #fff; background: var(--zh-blue-deep);
   clip-path: polygon(0 6px, 100% 0, calc(100% - 10px) 100%, 8px calc(100% - 4px));
   box-shadow: 0 10px 30px rgba(9, 64, 142, 0.35);
@@ -1266,3 +1298,12 @@ html:has(:is(.tcs, .ct, .fs, .lg, .mu, .rp, .soup, .mystery:not(.fg-node), .pape
 @media (hover: hover) { .care-b:hover { background: #fff6ee; } }
 .care-heart { position: absolute; z-index: 7; left: calc(50% + 10px); bottom: 62%; width: 30px; height: 30px; fill: var(--zh-red); pointer-events: none; }
 @media (max-width: 640px) { .care { left: auto; right: calc(50% - 50vw + 8px); bottom: 30%; } .care-b { font-size: 13px; padding: 5px 12px 6px 9px; } }
+
+/* 照顾他（Kanshan.tsx care）：摸头的黏土手、喂的那条鱼 */
+.ks-frame img.ks-care-hand { inset: auto; left: 30%; top: -4%; z-index: 3; width: 52%; height: auto; pointer-events: none; }
+.ks-frame img.ks-care-fish { inset: auto; z-index: 3; width: 30%; height: auto; pointer-events: none; }
+
+.ks-sneeze { position: absolute; z-index: 3; left: 78%; top: 36%; width: 0; height: 0; pointer-events: none; }
+.ks-sneeze i { position: absolute; left: 0; top: 0; translate: -50% -50%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #9fb4cf, 0 3px 6px rgba(9, 64, 142, 0.18); }
+.ks-fluff { position: absolute; z-index: 3; left: 46%; top: 16%; width: 0; height: 0; pointer-events: none; }
+.ks-fluff i { position: absolute; left: 0; top: 0; translate: -50% -50%; border-radius: 50% 50% 40% 40%; background: #fff; box-shadow: 0 0 0 2px #9fb4cf; }

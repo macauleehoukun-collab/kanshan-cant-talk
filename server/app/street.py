@@ -159,7 +159,7 @@ async def walk(kid: int, n: int = 5, rng: random.Random | None = None) -> dict:
         pool = await _pool(kid, rng)
         seen = _seen(kid)
         fresh = [p for p in pool if p["id"] not in seen] or pool
-        want = sum(1 for _ in range(n) if rng.random() < 0.72)
+        want = sum(1 for _ in range(n) if rng.random() < 0.82)
         posts = interest.rank(kid, fresh, min(want, len(fresh)), rng=rng) if fresh else []
         await _thoughts(kid, posts)
         with db.conn() as c:
@@ -178,7 +178,7 @@ async def walk(kid: int, n: int = 5, rng: random.Random | None = None) -> dict:
         p = by_slot.get(k)
         e = {
             "animal": a["id"], "name": a["name"],
-            "gap": rng.randint(420, 1500),           # 离上一个多远（路上的单位）
+            "gap": rng.randint(380, 1100),           # 离上一个多远（路上的单位）；空路段前端会小跑过去
             "hi": rng.choice(a["hi"]), "ks_hi": rng.choice(KS_HI),
             "post": _public(p) if p else None,
         }

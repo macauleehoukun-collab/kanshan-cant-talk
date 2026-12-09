@@ -122,7 +122,9 @@ export type LessonCards = {
 export type Tr = { en?: string; ja?: string };
 export type ClilTerm = { zh: string; t: string; kana?: string };
 
-export type LessonStep = "explain" | "confirm" | "learned";
+export type LessonStep = "explain" | "confirm" | "learned" | "recall";
+/** 开讲前要先想起来的前置那一点（lesson.recall_need） */
+export type LessonRecall = { lid: string; pid: string; title: string; label: string; level: string; options: { id: string; text: string }[] };
 
 export type LessonTurn = {
   lesson: LessonInfo;
@@ -133,6 +135,9 @@ export type LessonTurn = {
   cards?: LessonCards | null;
   /** 挑了一张说不通的卡 */
   miss?: boolean;
+  recall?: LessonRecall | null;
+  /** 刚挑完前置那一点：对不对、他当时说的那句 */
+  recalled?: { ok: boolean; reply: Reply };
 };
 
 /** 冰屋日历：一个月来过的日子 + 连续天数 + 这一周（给大人看） */
@@ -958,6 +963,8 @@ export const api = {
   readLetter: (id: number) => req<{ ok: boolean }>(`/kanshan/${KID}/mail/${id}/read`, { method: "POST" }),
   lessons: () => req<LessonInfo[]>(`/kanshan/${KID}/lessons`),
   lessonStart: (id: string) => req<LessonTurn>(`/kanshan/${KID}/lessons/${id}/start`, { method: "POST" }),
+  lessonRecall: (id: string, card: string) =>
+    req<LessonTurn>(`/kanshan/${KID}/lessons/${id}/recall`, { method: "POST", body: JSON.stringify({ card }) }),
   lessonExplain: (id: string, text: string) =>
     req<LessonTurn>(`/kanshan/${KID}/lessons/${id}/explain`, { method: "POST", body: JSON.stringify({ text }) }),
   lessonChoose: (id: string, card: string) =>
@@ -974,8 +981,8 @@ export const api = {
   libraryBorrow: (id: string) => req<LibrarySlip>(`/kanshan/${KID}/lessons/${id}/library`, { method: "POST" }),
   lessonHint: (id: string) =>
     req<{ lesson: LessonInfo; cards: LessonCards | null; more: boolean }>(`/kanshan/${KID}/lessons/${id}/hint`, { method: "POST" }),
-  lessonConfirm: (id: string, ok: boolean) =>
-    req<LessonTurn>(`/kanshan/${KID}/lessons/${id}/confirm`, { method: "POST", body: JSON.stringify({ ok }) }),
+  lessonConfirm: (id: string, ok: boolean, point?: string) =>
+    req<LessonTurn>(`/kanshan/${KID}/lessons/${id}/confirm`, { method: "POST", body: JSON.stringify({ ok, point }) }),
   notebook: () => req<NotebookEntry[]>(`/kanshan/${KID}/notebook`),
   teachers: () => req<Teachers>(`/kanshan/${KID}/teachers`),
   keys: () => req<KeysView>(`/kanshan/${KID}/keys`),

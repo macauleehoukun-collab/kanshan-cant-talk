@@ -1,3 +1,11 @@
+# HANDOFF（2026-12-08 · Mizu 的电脑接回朋友的版本）
+
+- 本地 `hks` = 朋友仓库 HEAD（2968e74）+ 这次的改动（在工作区、没提交，**没推、没上线**：评审期 12-07 – 12-11，等用户定）。
+- 按知乎项目页 182 条评论改了 10 条 + 信封省略（`docs/FEEDBACK.md` 有对照表）。
+- **发布要在朋友电脑上做**（正式站是他的 WorkBuddy 建的，密钥和线上备份都在他那）：步骤见 `docs/DEPLOY_1208.md`。
+- 没在浏览器里看到的：问题街牌子的倒计时（本地知乎额度今天用完了，街上没有帖子）。下次有额度时看一眼。
+- 上线前：`make_deploy.py` 会给 runtime.env 生成 `KEYS_SECRET`（只生成一次，之后别换，换了用户存的 key 就解不开）；线上要 `pip install cryptography`（已写进 requirements）。
+
 # HANDOFF（2026-12-06 上午 · 正式链接换到 WorkBuddy）
 
 - **正式链接（评委用）**：<https://kanshan-igloo-67932.app.workbuddy.host/?sharecode=47GJFLRVSQ>，视频 `/video/?sharecode=47GJFLRVSQ`，知乎回调 `/api/auth/zhihu/callback`（提交页三个链接框 12-06 上午已改、已保存，API 核对过）。不带 sharecode 回 403；sharecode 放在任何路径后面都行。ts.net 降为备用（国内慢，知乎登录不通）。

@@ -3,12 +3,19 @@
 - 只用于这个人自己的请求（中间件按 Cookie 认人，把他的 key 放进这次请求的上下文 CURRENT），
   后台任务（create_task）会继承上下文，所以他触发的后台活也用他的 key；别人照旧用服务器的。
 - key 只存在服务器数据库里，接口只回末四位，不回原文；日志里也不打。
+- 库里不存明文（12-08，知乎评论里同为参赛者提的）：AES-GCM 加密，每个值一个随机 nonce，库里存 "v1:" + base64(nonce+密文)。
+  主密钥只从环境变量 KEYS_SECRET 读（make_deploy 会生成并写进 runtime.env）；没配就在数据目录旁边生成一个
+  keys.secret 文件。光拿到数据库文件解不开。主密钥换了 / 丢了 = 已存的 key 解不开，当作没填，让人重填。
 - 没填的那一项照旧用服务器配置（比如只填了知乎，模型还是用服务器的）。
 """
 from __future__ import annotations
 
+import base64
 import contextvars
 import datetime as dt
+import logging
+import os
+import secrets
 import time
 
 import httpx
@@ -25,11 +32,56 @@ create table if not exists user_keys(
 """
 
 CURRENT: contextvars.ContextVar[dict | None] = contextvars.ContextVar("ks_user_keys", default=None)
+_SECRET_COLS = ("llm_key", "zhihu_secret")
+_log = logging.getLogger(__name__)
+
+
+def _master() -> bytes:
+    raw = os.getenv("KEYS_SECRET", "").strip()
+    if not raw:
+        f = settings.db_path.parent / "keys.secret"
+        if not f.exists():
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode(), encoding="utf-8")
+        raw = f.read_text(encoding="utf-8").strip()
+    k = base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
+    if len(k) != 32:
+        raise RuntimeError("KEYS_SECRET 要是 32 字节的 base64")
+    return k
+
+
+def _seal(v: str | None) -> str | None:
+    if not v:
+        return None
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    n = secrets.token_bytes(12)
+    return "v1:" + base64.urlsafe_b64encode(n + AESGCM(_master()).encrypt(n, v.encode(), b"ks-userkey")).decode()
+
+
+def _open(v: str | None) -> str | None:
+    if not v:
+        return None
+    if not v.startswith("v1:"):
+        return v  # 老数据（明文）：init 会顺手加密
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    b = base64.urlsafe_b64decode(v[3:])
+    try:
+        return AESGCM(_master()).decrypt(b[:12], b[12:], b"ks-userkey").decode()
+    except InvalidTag:
+        _log.warning("user key can't be decrypted (KEYS_SECRET changed?)")
+        return None
 
 
 def init() -> None:
     with db.conn() as c:
         c.executescript(SCHEMA)
+        # 以前存的明文：加密一遍
+        rows = c.execute("select user_id, llm_key, zhihu_secret from user_keys").fetchall()
+        for r in rows:
+            fix = {k: _seal(r[k]) for k in _SECRET_COLS if r[k] and not r[k].startswith("v1:")}
+            if fix:
+                c.execute(f"update user_keys set {', '.join(f'{k}=?' for k in fix)} where user_id=?", (*fix.values(), r["user_id"]))
 
 
 def get(user_id: int | None) -> dict | None:
@@ -40,6 +92,8 @@ def get(user_id: int | None) -> dict | None:
     if not r:
         return None
     d = dict(r)
+    for k in _SECRET_COLS:
+        d[k] = _open(d.get(k))
     return d if (d.get("llm_key") or d.get("zhihu_secret")) else None
 
 
@@ -55,6 +109,8 @@ def save(user_id: int, data: dict) -> None:
         raise ValueError("不认识这家模型。")
     if not row["llm_key"]:  # 模型 key 删了，跟着的设置也清掉
         row.update(llm_provider=None, llm_model=None, llm_base=None)
+    for k in _SECRET_COLS:
+        row[k] = _seal(row[k])
     with db.conn() as c:
         c.execute("insert or replace into user_keys(user_id, llm_provider, llm_key, llm_model, llm_base, zhihu_secret, updated_at)"
                   " values(?,?,?,?,?,?,?)", (user_id, *row.values(), dt.datetime.now().isoformat(timespec="seconds")))

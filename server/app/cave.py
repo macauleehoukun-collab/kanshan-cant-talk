@@ -390,8 +390,8 @@ async def echo_answer(kid: int, text: str | None) -> dict:
         if word:
             covered = language.check(room["deck"].split(".")[0], room["word_id"], text) == "right"
         else:
-            res, _by = await lesson.judge(L, text, [])
-            covered = res.get(room["point_id"], {}).get("status") == "covered"
+            pt = next(p for p in L["points"] if p["id"] == room["point_id"])
+            covered = await lesson.judge_point(L, pt, room.get("ask") or "", text) == "covered"
     if covered:
         how = "good" if room["tries"] == 0 else "hard"
         memory.review(kid, lid, how)

@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { spring } from "./motion";
 import { play } from "./sfx";
 
 /**
  * 今天服务器给的免费份用完了（12-06）：接口响应头带 x-ks-tired 时 api.ts 发 "ks-tired" 事件，这里弹一张斜切的小卡。
  * 一个浏览器一天只弹一次；点「填自己的钥匙」打开 设置 → 钥匙。
+ * 放在顶栏下面、不压各个板块右上角的离开按钮；十几秒没人理就自己收走（鼠标停在上面不收）。
  */
 const SEEN = "ks_tired_day";
 
@@ -15,6 +16,17 @@ function today() {
 
 export default function Tired({ onKeys }: { onKeys: () => void }) {
   const [kind, setKind] = useState<string | null>(null);
+  const over = useRef(false);
+
+  useEffect(() => {
+    if (!kind) return;
+    let t = 0;
+    const tick = () => {
+      t = window.setTimeout(() => (over.current ? tick() : setKind(null)), over.current ? 2000 : 14000);
+    };
+    tick();
+    return () => clearTimeout(t);
+  }, [kind]);
 
   useEffect(() => {
     function on(e: Event) {
@@ -44,6 +56,8 @@ export default function Tired({ onKeys }: { onKeys: () => void }) {
         <motion.aside
           className="tired"
           role="status"
+          onPointerEnter={() => (over.current = true)}
+          onPointerLeave={() => (over.current = false)}
           initial={{ opacity: 0, y: -18, rotate: -4 }}
           animate={{ opacity: 1, y: 0, rotate: -2 }}
           exit={{ opacity: 0, y: -12, rotate: -4 }}

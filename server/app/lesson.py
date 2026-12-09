@@ -233,7 +233,70 @@ async def _say(kid: int, ctx_scene: dict, user_text: str, planned: dict) -> tupl
     return reply, meta
 
 
-def start(kid: int, lid: str) -> dict:
+# ---------- 前置课：新课开讲前，先帮他想起来要用到的那一点（知乎评论 12-08：前置课忘了，后面的课不跟着补） ----------
+# 新课 → [(前置课, 用到的那个要点)]。只连意思上真用得上的（课里写的 prereq 是一句话，对不上就不连）
+NEEDS: dict[str, list[tuple[str, str]]] = {
+    "iceberg_tip": [("lake_fish", "ice_floats")],
+    "iceberg_blue": [("snow_white", "bounce")],
+    "iceberg_fresh": [("sea_ice", "lattice")],
+    "sea_ice": [("salt_ice", "freeze_point")],
+    "cod_antifreeze": [("salt_ice", "freeze_point")],
+    "tern_feet": [("bear_warm", "small_parts")],
+    "snow_white": [("white_breath", "scatter")],
+}
+
+
+def recall_need(kid: int, lid: str) -> dict | None:
+    """要用到的前置课学过、但快忘了（记忆卡不是"清楚"）：返回那一点的三张卡；不用补就 None"""
+    from . import memory
+    needs = [(a, b) for a, b in NEEDS.get(lid, []) if a in LESSONS]
+    if not needs:
+        return None
+    learned = [e for e in notebook(kid) if e["id"] in {a for a, _ in needs}]
+    weak = {m["id"]: m for m in memory.status(kid, learned) if m["level"] != "clear"}
+    for a, pid in needs:
+        if a not in weak:
+            continue
+        L = LESSONS[a]
+        p = next(x for x in L["points"] if x["id"] == pid)
+        return {"lid": a, "pid": pid, "title": L["title"], "label": p["label"], "level": weak[a]["level_name"],
+                "options": [{"id": str(i), "text": card["t"]} for i, (_k, card) in enumerate(_deck(a, pid))]}
+    return None
+
+
+def _recall_line(need: dict, size: str) -> dict:
+    if size == "short":
+        line = f"等等。「{need['label']}」……是哪个来着？"
+    else:
+        line = f"等一下，讲这个之前……你上次教我的「{need['title']}」，我有点想不起来了。「{need['label']}」是哪个来着？"
+    return {"line": line, "action": "tilt", "emotion": "confused", "inner": "要用到那个。"}
+
+
+def recall(kid: int, lid: str, card: str) -> dict:
+    """前置那一点：挑对了 = 想起来了（记一次复习），挑错了 = 他翻本子念一遍。然后照常开讲"""
+    from . import memory
+    need = recall_need(kid, lid)
+    if not need:
+        return start(kid, lid, skip_recall=True)
+    deck = _deck(need["lid"], need["pid"])
+    try:
+        kind, c = deck[int(card)]
+    except (ValueError, IndexError):
+        raise ValueError("没有这张卡")
+    p = next(x for x in LESSONS[need["lid"]]["points"] if x["id"] == need["pid"])
+    if kind == "right":
+        memory.review(kid, need["lid"], "good")
+        said = {"line": "对，是这个。想起来了。那今天这个就好懂了。", "action": "ears_up", "emotion": "happy", "inner": "还在。"}
+    else:
+        memory.review(kid, need["lid"], "again")
+        said = {"line": f"{c.get('why', '好像不是这个。')}……我翻一下本子。噢，是「{p['text']}」", "action": "nod", "emotion": "calm",
+                "inner": "这回记住。"}
+    db.add_message(kid, "kanshan", said, {"lesson": lid, "step": "recall"})
+    out = start(kid, lid, skip_recall=True)
+    return {**out, "recalled": {"ok": kind == "right", "reply": said}}
+
+
+def start(kid: int, lid: str, skip_recall: bool = False) -> dict:
     lesson = LESSONS[lid]
     st = db.get_state(kid)
     assert st
@@ -249,6 +312,13 @@ def start(kid: int, lid: str) -> dict:
         # 重玩一关：从头再讲一遍，但学会过的不能丢——本子上的那一条、原话、学会的日期都留着
         _save(kid, lid, status="active", covered=[], turns=0, cards={}, slips=0, own_words=0)
         prog = _progress(kid, lid)
+    # 刚开讲（还没讲到任何一点）、要用到的前置课快忘了：先帮他想起来
+    if not skip_recall and prog["status"] == "active" and not prog["covered"]:
+        need = recall_need(kid, lid)
+        if need:
+            reply = _recall_line(need, _size(ctx))
+            db.add_message(kid, "kanshan", reply, {"lesson": lid, "step": "recall"})
+            return {"lesson": public(lesson, prog), "reply": reply, "step": "recall", "cards": None, "recall": need}
     # 开场是写好的：这是这节课的"问题"，要保证每次都在
     opening = dict(lesson["opening"][_size(ctx)])
     db.add_message(kid, "kanshan", opening, {"lesson": lid, "step": "opening"})
@@ -294,6 +364,33 @@ async def judge(lesson: dict, text: str, history: list[str]) -> tuple[dict[str, 
         return res, "model"
     except (LLMError, AttributeError, TypeError, ValueError):
         return _kw_judge(lesson, text), "keywords"
+
+
+POINT_SYSTEM = """你在帮一个学习产品判断：一只小北极狐忘了一件事，问了用户一句，用户回答了。判断用户有没有答到点子上。
+规则：
+- 只看这一个要点，别的不管。只看意思，不看用词专不专业；用比喻、说半句、口语都算。
+- 答到点子上 = 说出了这个要点的核心意思，能回答他问的那句话，哪怕不完整。从宽判。
+- 讲错了 = 说了和要点相反的东西。
+- 用户可能用英语或日语回答，一样只看意思。
+只输出 JSON：{"status":"covered|missing|wrong","evidence":"用户原话里最能说明的一小段，没有就空"}"""
+
+
+async def judge_point(lesson: dict, point: dict, asked: str, text: str) -> str:
+    """复习时只判一个要点（冰窟回声）：问的和判的是同一件事。以前拿整课要点去判，答对了也常被算到别的点上"""
+    if settings.use_mock:
+        return _kw_judge({"points": [point]}, text)[point["id"]]["status"]
+    msgs = [
+        {"role": "system", "content": POINT_SYSTEM},
+        {"role": "user", "content": f"现象：{lesson['title']}\n要点：{point['text']}\n他问的：{asked}\n\n用户回答：{text}"},
+    ]
+    try:
+        data = await chat_json(msgs, temperature=0.1, max_tokens=200)
+        st = data.get("status")
+        if st in ("covered", "missing", "wrong"):
+            return st
+    except (LLMError, AttributeError, TypeError, ValueError):
+        pass
+    return _kw_judge({"points": [point]}, text)[point["id"]]["status"]
 
 
 _QUESTION = re.compile(r"[？?]|吗|呢|什么|为什么|怎么|哪")
@@ -466,7 +563,8 @@ def user_name(st: tuple[dict, dict]) -> str:
     return st[1]["name"]
 
 
-async def confirm(kid: int, lid: str, ok: bool) -> dict:
+async def confirm(kid: int, lid: str, ok: bool, point: str | None = None) -> dict:
+    """他复述完：对 → 学会；不太对 → 指出哪一点不对就只退回那一点（知乎评论 12-08：别整课重来），没指就从头讲"""
     lesson = LESSONS[lid]
     prog = _progress(kid, lid)
     if not prog or prog["status"] != "retell":
@@ -495,9 +593,17 @@ async def confirm(kid: int, lid: str, ok: bool) -> dict:
         db.add_message(kid, "kanshan", reply, {"lesson": lid, "step": "learned"})
         return {"lesson": public(lesson, _progress(kid, lid)), "reply": reply, "step": "learned",
                 "item": {"name": lesson["item"], "note": lesson["item_note"]}}
-    _save(kid, lid, status="active", covered=[], cards={})
-    reply = {"line": "……哪里不对。" if size == "short" else "……哪里不对。你再讲一遍，我从头听。",
-             "action": "ears_down", "emotion": "confused", "inner": "我以为懂了。"}
+    pt = next((p for p in lesson["points"] if p["id"] == point), None)
+    if pt:
+        cards = dict(prog.get("cards") or {})
+        cards.pop(pt["id"], None)
+        _save(kid, lid, status="active", covered=[c for c in prog["covered"] if c != pt["id"]], cards=cards)
+        reply = {"line": "……这里不对？" if size == "short" else f"……「{pt['label']}」那里我想岔了？你再讲讲这个，别的我记着。",
+                 "action": "ears_down", "emotion": "confused", "inner": "就差一点。"}
+    else:
+        _save(kid, lid, status="active", covered=[], cards={})
+        reply = {"line": "……哪里不对。" if size == "short" else "……哪里不对。你再讲一遍，我从头听。",
+                 "action": "ears_down", "emotion": "confused", "inner": "我以为懂了。"}
     db.add_message(kid, "kanshan", reply, {"lesson": lid, "step": "retry"})
     prog = _progress(kid, lid)
     return {"lesson": public(lesson, prog), "reply": reply, "step": "explain", "cards": cards_view(lesson, prog)}

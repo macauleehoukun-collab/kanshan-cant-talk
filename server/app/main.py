@@ -1002,8 +1002,23 @@ async def lesson_library(kid: int, lid: str):
         raise HTTPException(409, str(e))
 
 
+class RecallIn(BaseModel):
+    card: str
+
+
+@app.post("/api/kanshan/{kid}/lessons/{lid}/recall")
+async def lesson_recall(kid: int, lid: str, body: RecallIn):
+    _state_or_404(kid)
+    _lesson_or_404(lid)
+    try:
+        return lesson.recall(kid, lid, body.card)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+
+
 class ConfirmIn(BaseModel):
     ok: bool
+    point: str | None = None
 
 
 @app.post("/api/kanshan/{kid}/lessons/{lid}/confirm")
@@ -1011,7 +1026,7 @@ async def lesson_confirm(kid: int, lid: str, body: ConfirmIn):
     _state_or_404(kid)
     _lesson_or_404(lid)
     try:
-        return await lesson.confirm(kid, lid, body.ok)
+        return await lesson.confirm(kid, lid, body.ok, body.point)
     except ValueError as e:
         raise HTTPException(409, str(e))
 

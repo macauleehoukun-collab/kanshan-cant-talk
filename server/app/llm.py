@@ -219,6 +219,13 @@ async def chat_json(messages: list[dict], **kw) -> dict:
     return data
 
 
+def not_longest(opts: list[dict], slack: int = 3) -> bool:
+    """选择题去偏：对的那个不能比最长的错项还长出 slack 个字以上（不然挑最长的就能蒙对）"""
+    ok = [len(str(o.get("t", ""))) for o in opts if o.get("ok") is True]
+    bad = [len(str(o.get("t", ""))) for o in opts if o.get("ok") is not True]
+    return bool(ok and bad) and ok[0] <= max(bad) + slack
+
+
 def using_mock() -> bool:
     """这次请求没有可用的模型（服务器没配、用户也没填）"""
     from . import userkeys

@@ -622,3 +622,19 @@
 - 定时接力任务（scheduled task）跑起来以后停在权限确认上就什么都没做（"Request interrupted by user for tool use"）——用户不在时它没用。要用的话让用户在应用里给任务点一次 Run now 预先批准工具。
 - computer-use 看 WorkBuddy：窗口有时由 msedgewebview2.exe 画，只批了 workbuddy-app.exe 会是一块黑框，要再 request_access msedgewebview2.exe。任务栏按钮位置会变，先 zoom 任务栏再点。
 - 远征地图打开时自动亮出"他想学"那一站的牌子（`Expedition.tsx` autoPicked）：手机上以前一屏雪地几个小数字，看不出能干什么。
+
+
+## 2026-12-08 接手朋友的仓库 + 知乎评论反馈
+
+- **朋友的仓库**是新的正本：<https://github.com/macauleehoukun-collab/kanshan-cant-talk>，本地 `hks` 已经接上（`.git` 从克隆拷过来，`http.proxy=127.0.0.1:7897`，github 直连不通）。旧本地文件备份在 `_backup_before_friend_1208/`。
+- 仓库从 `pack_src.py` 的干净包建的，**漏了 `server/app/data/wordbank.json` 和 `clil.json`**（雾海、上课、大脑都要），本次补进去。
+- **知乎项目页评论**：登录后 `GET /api/v4/comment_v5/articles/2112666580421289173/root_comment?order_by=ts&limit=20`，楼中楼 `/comment_v5/comment/{id}/child_comment`。整理在 `docs/FEEDBACK.md`。
+- **选择题长度偏差**：手写的"对的说法"天然比"迷思"长（要讲清楚原因），60 组 60 组都是最长。去偏的做法：按 lesson/point 哈希定目标名次，让模型把错卡补半句"学生会顺口说的理由"，迷思不变；人工检查有没有把反驳写进错卡、有没有把对的道理掺进去（这次改了 6 张）。模型出题的地方加 `llm.not_longest`。
+- **复习判定要和提问同一粒度**：冰窟只问一个要点，却拿整课要点让模型"分配"，答对的内容常被分到隔壁要点 → 判错。单点判定 `lesson.judge_point`。
+- **CRLF**：`Street.tsx`、`street.css`、`styles.css` 等是 CRLF，用 node/python 做字符串替换前先统一成 LF，写回再转回去；不然整段匹配不上。
+- `.ks-frame img` 会把里面所有 img 撑满整个框，往看山身上叠东西（手、鱼）要用更具体的选择器覆盖 `inset/height`。
+- 场景里的 `--text` 在暗色场景是浅色：叠在场景上的按钮别用 `var(--text)`，直接写墨色。
+- 生图：`gpt-image-2.6-sunburst` 渠道 503 时换 `gpt-image-2.5`，透明底可用。
+- **前置课**：课里的 `prereq` 是一句话、和课题对不上，没法自动连；手写 `lesson.NEEDS`（新课 → [(前置课, 用到的要点)]），只连意思上真用得上的。复用 TeachCards 整屏（`recall` 模式），不另做小卡片。
+- **直接碰看山**：身上的 `.ks-hit` 改成 pointer 事件自己判断——按下没蹭 = 点（开菜单），按住左右换向 ≥3 次 = 蹭（摸一次，走 care API，不弹菜单）；`touch-action: none` 不然手机上会滚动。鼻子、尾巴是单独的小热区（z-index 3）。
+- **WorkBuddy 正式站（kanshan-igloo-67932）是朋友电脑上的 WorkBuddy 建的**；Mizu 电脑上的 WorkBuddy 只认旧的 kanshan-igloo。`runtime.env` 里的 ADMIN_TOKEN / PASS_CODE / 额度配置也只在朋友电脑上。所以发布必须在朋友电脑上做（先 wb_guard --once 拉线上库，不然清库）。

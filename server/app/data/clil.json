@@ -28,24 +28,24 @@
     "density": {
      "right": "Water is heaviest at 4 degrees and sinks to the lake bottom; water colder than 4 degrees is lighter and floats on top.",
      "wrong": [
-      "The lake bottom is the coldest, and the fish are just very cold-resistant.",
-      "There are hot springs at the lake bottom that heat the water."
+      "The lake bottom is farthest from the surface, so all the cold sinks down there. Fish survive because they're super cold-proof, and getting a little frozen is no big deal.",
+      "Hot springs bubble up from the lake bottom and heat the water down there, so the fish all gather at the bottom to keep warm, and that's why the top layer is so cold."
      ],
      "hint": "Think about the temperature of the water at the lake bottom. Water doesn't get heavier as it gets colder."
     },
     "ice_floats": {
      "right": "Ice is lighter than water, so when it forms, it floats on the surface. That's why the lake freezes from the top down.",
      "wrong": [
-      "Ice is heavier than water, but the lake bottom is too crowded, so the ice can't sink.",
-      "The wind keeps blowing and pushes the ice to the top."
+      "Ice is heavier than water, but the lake bottom is too crowded, so the ice can't sink down and just piles up layer by layer, which is why the lake surface freezes first.",
+      "The wind keeps blowing and pushes the ice up to the top, so the lake surface gets covered with a layer of ice while the water below is still liquid, which is why the top freezes first."
      ],
      "hint": "If you put an ice cube in a glass of water, where will it be?"
     },
     "lid": {
      "right": "The ice layer is like a blanket, separating the water below from the cold air outside, so the water below doesn't freeze easily.",
      "wrong": [
-      "Fish swimming around generate heat and keep the lake water warm.",
-      "Ice is hot, and it is heating the water below."
+      "Fish keep swimming around in the water, and their bodies make heat, just like you get all sweaty after running, and that warms up the whole lake.",
+      "Ice is actually a hot thing; it only feels cold on the surface. It's slowly heating the water below, keeping the water nice and warm."
      ],
      "hint": "Why is it warm under a blanket in winter? What is the ice layer like on the lake?"
     }
@@ -83,24 +83,24 @@
     "density": {
      "right": "水は4度のときが一番重く、湖底に沈みます。4度より冷たい水は逆に軽く、上に浮きます。",
      "wrong": [
-      "湖底が一番冷たくて、魚が特別に凍えに強いだけです。",
-      "湖底に温泉があって、水を温めています。"
+      "湖の底は水面からいちばん遠いから、冷たい空気がみんな下に沈んでいくんだ。魚が生きていられるのは特別に寒さに強いからで、ちょっと凍っても平気なんだよ。",
+      "湖の底から温泉がわいてきて、下の水を温めてるんだ。だから魚はみんな底に集まって暖をとっていて、上の層があんなに冷たいんだよ。"
      ],
      "hint": "湖底の水は何度か考えてみましょう。水は冷たいほど重くなるわけではありません。"
     },
     "ice_floats": {
      "right": "氷は水より軽いので、凍ると水面に浮きます。だから湖は上から下へ凍るのです。",
      "wrong": [
-      "氷は水より重いですが、湖底が混みすぎていて氷が沈めないのです。",
-      "風がずっと吹いて、氷を上に吹き上げたのです。"
+      "氷は水より重いけど、湖の底はぎゅうぎゅうで氷が沈めないから、上にどんどん積もっていって、湖の表面が先に凍るんだよ。",
+      "風がずっと吹いて氷を上に押し上げるから、湖の表面は氷でおおわれて、下はまだ水のままで、上から先に凍るんだよ。"
      ],
      "hint": "氷を水の入ったコップに入れたら、どこにありますか？"
     },
     "lid": {
      "right": "氷の層は布団のように、下の水と外の冷たい空気を隔てるので、下の水は凍りにくくなります。",
      "wrong": [
-      "魚が泳ぎ回ると熱を出して、湖の水を暖めています。",
-      "氷は熱くて、下の水を温めています。"
+      "魚は水の中でずっと泳ぎ回っていて、体が熱くなるんだ。走ったあとに汗をかくのと同じで、それが湖全体を暖めているんだよ。",
+      "氷は熱いものなんだ。触ると冷たいのは表面だけで、実は下の水をゆっくり温めていて、水はずっと暖かいままなんだよ。"
      ],
      "hint": "冬に布団をかぶると暖かいのはなぜですか？湖の上の氷の層は何に似ていますか？"
     }
@@ -136,24 +136,24 @@
     "need_air": {
      "right": "Lamp oil burns only with oxygen from the air. The fire keeps using the oxygen around it.",
      "wrong": [
-      "The fire is just the lamp oil burning by itself. Air has nothing to do with it.",
-      "Fire needs wind. The stronger the wind, the bigger the fire."
+      "Fire burns the lamp oil by itself, it has nothing to do with air. As long as there's enough oil it keeps burning, so adding oil only makes the flame stronger.",
+      "Fire needs wind, and the stronger the wind the bigger the flame. So once it's lit you have to fan it hard, the harder you fan the fiercer it burns."
      ],
      "hint": "What happens if you put a candle in a small bottle and screw the lid on?"
     },
     "used_up": {
      "right": "The fire slowly uses up the little oxygen inside the cover. Outside air can't get in. When the oxygen is gone, the fire goes out.",
      "wrong": [
-      "It gets too hot inside the cover, so the fire is ruined by the heat.",
-      "The cover blocks the light. The fire can't see, so it goes out."
+      "It gets too hot inside the cover, so the fire gets heat-damaged. It burns and burns until it can't take it anymore, just like people get stuffy after staying in one place too long.",
+      "The cover blocks the light, so the fire can't see anything around it and goes out, just like people can't stand being shut in a dark room."
      ],
      "hint": "How much air is inside the cover? What happens to the oxygen as the fire burns?"
     },
     "three_things": {
      "right": "Something to burn, oxygen, and high enough temperature—all three are needed for fire. Leave a gap in the lamp cover so oxygen can get in.",
      "wrong": [
-      "As long as there is enough lamp oil, the fire will never go out.",
-      "You can only put out a fire with water."
+      "As long as there's enough lamp oil, it'll never go out. A fire lasts long only because the oil keeps it going; the more oil, the steadier it burns, and nothing else matters.",
+      "The only way to put out a fire is to pour water on it. Fire is most afraid of water; splash some on and it goes out. Other methods don't really work."
      ],
      "hint": "What things must be present at the same time for a fire to keep burning? What happens if you take one away?"
     }
@@ -191,24 +191,24 @@
     "need_air": {
      "right": "灯油は空気中の酸素と一緒でないと燃えません。火は周りの酸素を使い続けています。",
      "wrong": [
-      "火は灯油が一人で燃えているので、空気とは関係ありません。",
-      "火に必要なのは風です。風が強いほど火はよく燃えます。"
+      "火は灯油がひとりで燃えているだけで、空気とは関係ない。油がたっぷりあればずっと燃え続けるから、油を足せば火はもっと強くなる。",
+      "火に必要なのは風で、風が強いほどよく燃える。だから火がついたら一生懸命あおぐんだ、強くあおぐほど火は勢いよく燃える。"
      ],
      "hint": "ろうそくを小さな瓶に入れてふたをしたら、どうなりますか？"
     },
     "used_up": {
      "right": "カバーの中の少しの酸素は火に少しずつ使われ、外の空気は入ってきません。酸素がなくなると火は消えます。",
      "wrong": [
-      "カバーの中が熱すぎて、火が熱でだめになりました。",
-      "カバーが光をさえぎって、火が見えなくなって消えました。"
+      "カバーの中が熱すぎて、火が熱でやられちゃうんだ。燃えているうちに自分で耐えられなくなって、人が長く同じ所にいると息苦しくなるのと同じだよ。",
+      "カバーが光をさえぎるから、火は周りが見えなくなって消えちゃうんだ。人が暗い部屋に閉じこめられると耐えられないのと同じだよ。"
      ],
      "hint": "カバーの中の空気はどれくらいありますか？火が燃えると中の酸素はどうなりますか？"
     },
     "three_things": {
      "right": "燃える物、酸素、十分に高い温度の三つがそろって初めて燃えます。ランプのカバーにすき間をあけると酸素が入ります。",
      "wrong": [
-      "灯油が十分にあれば、絶対に消えません。",
-      "火を消すには水をかけるしかありません。"
+      "灯油がたっぷりあれば絶対に消えないよ。火が長く燃えるのは油が支えてくれるからで、油が多いほど安定して燃えるんだ、他のことは気にしなくていい。",
+      "火を消すには水をかけるしかないよ。火は水が一番苦手で、かければすぐ消えるんだ。他の方法はあまり役に立たないよ。"
      ],
      "hint": "火が燃え続けるには、何が同時に必要ですか？一つをなくすとどうなりますか？"
     }
@@ -244,24 +244,24 @@
     "thin_water": {
      "right": "There is always a thin layer of water on the ice. Salt first dissolves into this water and becomes salt water.",
      "wrong": [
-      "Salt particles are sharp and break the ice.",
-      "Salt and ice catch fire and burn the ice."
+      "Salt grains are sharp, so when you sprinkle them they poke little holes in the ice and it breaks into water.",
+      "When salt and ice touch, they catch fire, and the fire melts the ice, so water shows up on the ice."
      ],
      "hint": "Does the ice surface feel a bit wet? Salt first touches that layer."
     },
     "freeze_point": {
      "right": "Salt water needs to be colder than 0°C to freeze, so at a few degrees below zero it cannot freeze back, and the ice slowly melts.",
      "wrong": [
-      "Salt water is hotter than fresh water, so it cannot freeze.",
-      "The melted water is absorbed by salt, so nothing is left to freeze."
+      "Salt water is warmer than fresh water so it can't freeze, like when they put salt on roads in winter, the snow gets warm as soon as it touches the salt, so of course it can't turn to ice.",
+      "The melted water gets sucked dry by the salt so there's nothing left to freeze, the salt locks up all the water, and the little that's left can't freeze either."
      ],
      "hint": "Which is harder to freeze, sea water or fresh water?"
     },
     "absorb_heat": {
      "right": "Ice melting into water absorbs heat from its surroundings, so salted ice becomes even colder. Salt itself is not hot at all.",
      "wrong": [
-      "Salt is naturally cold, so it feels cold to the touch.",
-      "My hand is too hot, so everything feels cold to me."
+      "Salt is dug out of ice to begin with, so it's got cold built right in. Of course it feels chilly, same as anything you take out of the fridge.",
+      "It's just that my hand is too hot, so everything feels icy to me. When your hand's warm, anything you touch feels chilly, like grabbing a metal railing in winter."
      ],
      "hint": "When ice melts into water, what is taken away? From where?"
     }
@@ -299,24 +299,24 @@
     "thin_water": {
      "right": "氷の表面にはいつも薄い水の層があります。塩はまずこの水に溶けて、塩水になります。",
      "wrong": [
-      "塩の粒は尖っていて、氷を突き刺して砕きます。",
-      "塩と氷が燃えて、氷を焼いて溶かします。"
+      "塩の粒はとがっているから、まくと氷に小さな穴をあけて、氷がこわれて水になるんだよ。",
+      "塩と氷がふれると火がついて、その火で氷がとけるから、氷の上に水が出てくるんだ。"
      ],
      "hint": "氷の表面は少し湿っていませんか？塩はまずその層に触れます。"
     },
     "freeze_point": {
      "right": "塩水は0度より冷たくないと凍りません。だから零下何度でも凍り戻れず、氷が少しずつ溶けます。",
      "wrong": [
-      "塩水は淡水より熱いので、凍りません。",
-      "溶けた水は塩に吸い取られて、凍るものがなくなります。"
+      "塩水は淡水より温かいから凍らないんだよ、冬に道路へ塩をまくと雪が塩に触れたとたん温かくなって、もちろん氷になんてならないでしょ。",
+      "とけた水は塩に吸い取られて凍るものが残らないんだ、塩が水を全部閉じ込めちゃうから、残った少しも凍れないよ。"
      ],
      "hint": "海水と淡水、どちらが凍りにくいですか？"
     },
     "absorb_heat": {
      "right": "氷が水に溶けるとき、周りから熱を吸収します。だから塩をまいた氷はかえって冷たくなります。塩は決して熱くありません。",
      "wrong": [
-      "塩はもともと冷たいので、触ると冷たく感じます。",
-      "私の手が熱すぎて、どこに触っても冷たく感じます。"
+      "塩ってもともと氷の中から掘り出したものだから、生まれつき冷たさを持ってるんだよ。だから触ると冷たいのは当たり前で、冷蔵庫から出した物と同じだよ。",
+      "手が熱すぎるから、どこを触っても冷たく感じるんだよ。手が温かいと何に触ってもひんやりするでしょ、冬に鉄の手すりを触ったときと同じ感じ。"
      ],
      "hint": "氷が水に溶けるとき、何が奪われますか？どこから？"
     }
@@ -352,24 +352,24 @@
     "vapor": {
      "right": "There is a lot of water vapor in the air you breathe out. Water vapor itself is transparent and invisible.",
      "wrong": [
-      "There is a little fire inside your body, and what you breathe out is smoke.",
-      "The white mist is spit from your mouth."
+      "There's a tiny bit of fire burning inside the body, so what you breathe out is smoke, just like smoke from burning wood, only less of it.",
+      "The white mist is tiny droplets made from spit spraying out of your mouth."
      ],
      "hint": "There is water in the air you breathe out. Can you usually see the water in the air?"
     },
     "condense": {
      "right": "When water vapor meets cold air, it turns into many very tiny water droplets. In summer, the outside air is not cold, so it cannot form.",
      "wrong": [
-      "You breathe out less air in summer than in winter.",
-      "In summer, the sun is too bright, so the white mist is lit up and becomes invisible."
+      "In summer you sweat so much that your breath goes out with the sweat, so of course less comes out of your mouth, and that's why you don't see white air.",
+      "In summer the sun is too bright, so the white air you breathe out gets lit up and you can't see it; you can only see it at night when there's no sun."
      ],
      "hint": "Why do small water droplets appear on the outside of a cold drink cup?"
     },
     "scatter": {
      "right": "So many tiny water droplets scatter light in all directions, and it looks white, just like clouds and fog.",
      "wrong": [
-      "When water droplets become smaller, they turn white.",
-      "That is water droplets freezing into tiny snowflakes."
+      "When water drops get small, their color fades, and once they're too small to see they turn white, just like sugar ground into powder.",
+      "That's water drops freezing into tiny snowflakes, and snowflakes are white to begin with, so fog looks white too."
      ],
      "hint": "Clouds and fog are also made of tiny water droplets. What color are they?"
     }
@@ -407,24 +407,24 @@
     "vapor": {
      "right": "吐く息には水蒸気がたくさん含まれています。水蒸気自体は透明で、目に見えません。",
      "wrong": [
-      "体の中に少し火があって、吐く息は煙です。",
-      "白い息は口の中の唾液が飛び出したものです。"
+      "体の中で小さな火が燃えているから、はく息は煙なんだ。薪が燃えて煙が出るのと同じで、量が少ないだけ。",
+      "白い息は口の中のつばが飛び出して小さな水滴になったものだ。"
      ],
      "hint": "吐く息には水が含まれています。普段、空気中の水は見えますか？"
     },
     "condense": {
      "right": "水蒸気が冷たい空気に触れると、とても小さな水滴に変わります。夏は外が寒くないので、できません。",
      "wrong": [
-      "夏に吐く息は冬より少ないです。",
-      "夏は太陽が明るすぎて、白い息が照らされて見えなくなります。"
+      "夏は汗をたくさんかいて、息も汗と一緒に出ていっちゃうから、口から出る息は当然少なくなるんだよ。だから白い息が見えないんだ。",
+      "夏は太陽が明るすぎて、はいた白い息はすぐに照らされて見えなくなるんだ。夜、太陽がないときだけ見えるんだよ。"
      ],
      "hint": "冷たい飲み物のコップの外側に、なぜ小さな水滴ができるのでしょうか？"
     },
     "scatter": {
      "right": "たくさんの小さな水滴が光をあらゆる方向に散らすので、白く見えます。雲や霧と同じです。",
      "wrong": [
-      "水滴が小さくなると、白い色になります。",
-      "それは水滴が凍って小さな雪の結晶になったものです。"
+      "水滴が小さくなると色が薄くなって、見えないくらい小さくなると白くなるんだよ、砂糖を粉にしたときみたいにね。",
+      "それは水滴が小さな雪の結晶に凍ったからで、雪はもともと白いから、霧も白く見えるんだよ。"
      ],
      "hint": "雲や霧も小さな水滴でできています。それらは何色ですか？"
     }
@@ -460,8 +460,8 @@
     "same_speed": {
      "right": "If there is no air blocking, a light and a heavy object dropped from the same height will land together, regardless of weight.",
      "wrong": [
-      "Heavy things are pulled harder by the ground, so they land first.",
-      "Stones are more eager to go home than feathers."
+      "Heavy things get pulled down harder by the ground, so they land first, see, an iron ball drops faster than paper.",
+      "A stone is more eager to get home than a feather, it rushes straight down, so of course it hits the ground before the floaty feather."
      ],
      "hint": "Drop two balls of the same size together, one solid and one hollow. What happens?"
     },
@@ -469,15 +469,15 @@
      "right": "The feather falls slowly because air is blocking it, not because it is light.",
      "wrong": [
       "The feather is too light, so the ground cannot pull it.",
-      "The feather flies by itself; it does not want to fall."
+      "The feather can fly by itself and doesn't want to fall, so it drifts slowly looking for a place to land."
      ],
      "hint": "An open umbrella falls slowly, doesn't it? What is holding it up?"
     },
     "shape": {
      "right": "For objects of the same weight, the more spread out they are, the more air blocks them and the slower they fall; crumpled into a ball, they fall faster.",
      "wrong": [
-      "Objects of the same weight always fall at the same speed.",
-      "Darker things fall faster."
+      "Things the same weight definitely fall at the same speed—drop two rocks and they both hit the ground at the same time, right.",
+      "Darker things fall faster—dark colors soak up more heat, hot air pushes up under them, so they rush down even harder."
      ],
      "hint": "What is the difference between dropping a flat sheet of paper and a crumpled paper ball?"
     }
@@ -515,8 +515,8 @@
     "same_speed": {
      "right": "空気が邪魔しなければ、軽いものも重いものも同じ高さから手を離すと一緒に落ちます。重さとは関係ありません。",
      "wrong": [
-      "重いものは地面に強く引っ張られるので、先に落ちる。",
-      "石は羽より早く家に帰りたがっている。"
+      "重いものは地面に強く引っぱられるから先に落ちるんだよ、ほら鉄の玉は紙より速く落ちるでしょ。",
+      "石は羽より早く家に帰りたくて、まっすぐ下へ突っ込むから、ひらひらした羽より先に地面に着くんだよ。"
      ],
      "hint": "同じ大きさの球を二つ、一つは中身が詰まったもの、もう一つは空洞のものを一緒に落としたらどうなる？"
     },
@@ -524,15 +524,15 @@
      "right": "羽がゆっくり落ちるのは、空気が邪魔しているからで、軽いからではありません。",
      "wrong": [
       "羽は軽すぎて、地面が引っ張れない。",
-      "羽は自分で飛ぶので、落ちたくない。"
+      "羽は自分で飛べるし、落ちたくないから、ゆっくり漂いながら降りる場所を探しているんだ。"
      ],
      "hint": "開いた傘を落とすと、とても遅いですよね？誰が支えているのでしょう？"
     },
     "shape": {
      "right": "同じ重さのものでも、広がっているほど空気がたくさん当たって遅く落ちます。丸めると速くなります。",
      "wrong": [
-      "同じ重さのものは、必ず同じ速さで落ちる。",
-      "色が濃いものは速く落ちる。"
+      "同じ重さの物は絶対に同じ速さで落ちるよ、石を二つ落としてみれば、どっちも同時に地面に当たるでしょ。",
+      "色が濃い物ほど速く落ちるよ、濃い色は熱をたくさん吸って、熱い空気が下から押し上げるから、もっと急いで落ちていくんだ。"
      ],
      "hint": "紙を広げて落とすのと、丸めて落とすのとでは、何が違う？"
     }
@@ -572,24 +572,24 @@
     "clear": {
      "right": "A snowflake is a small ice crystal. Ice itself is transparent, so a single snowflake doesn't look white.",
      "wrong": [
-      "Snow is white color falling from clouds.",
-      "Snow is frozen milk, so it's white."
+      "Snow is the white color from clouds falling down; clouds turn white when they get cold, and that's what falls as snow.",
+      "Snow is frozen milk; when it's cold up in the sky, the milk freezes into snowflakes."
      ],
      "hint": "Look at a snowflake with a magnifying glass. What does it look like it's made of?"
     },
     "bounce": {
      "right": "Snow has countless small ice crystals and air gaps. When light enters, it bounces back and forth and scatters in all directions.",
      "wrong": [
-      "When ice crystals pile up, they squeeze out color.",
-      "Snow glows by itself, so it's white."
+      "The more ice crystals pile up, the thicker the color gets, and once it's thick enough, the white color slowly gets squeezed out.",
+      "Snow glows by itself, and the colder it gets the brighter it shines, so that's why it looks white, and it doesn't really matter whether the sun shines on it."
      ],
      "hint": "What color are crushed glass piled up or foam from ocean waves?"
     },
     "all_colors": {
      "right": "Light of all colors is scattered back equally, and mixed together it looks white.",
      "wrong": [
-      "Ice crystals only bounce back white light.",
-      "Snow is white because the color of cold is white."
+      "Ice crystals only bounce white light back, and the other colors should just pass through, so snow looks white.",
+      "Snow is white because the color of cold weather is white, and in winter everything is white all around."
      ],
      "hint": "What happens when all the colors of the rainbow mix together?"
     }
@@ -632,24 +632,24 @@
     "clear": {
      "right": "一片の雪は小さな氷の結晶で、氷自体は透明です。だから一片だけでは白く見えません。",
      "wrong": [
-      "雪は雲の中の白い色が落ちてきたものです。",
-      "雪は凍った牛乳なので白いです。"
+      "雪は雲の中の白い色が降ってきたものだよ、雲が冷えると白くなって、それがそのまま雪になって降りてくるんだ。",
+      "雪は凍った牛乳だよ、空で冷えると牛乳が凍って雪の花になるんだ。"
      ],
      "hint": "虫めがねで雪の一片を見ると、何でできているように見えますか？"
     },
     "bounce": {
      "right": "雪の中には無数の小さな氷の結晶とすき間があります。光が入ると、あちこちで屈折や反射を繰り返し、あらゆる方向に散らばります。",
      "wrong": [
-      "氷の結晶がたくさん集まると、色を押し出します。",
-      "雪は自分で光るので白いです。"
+      "氷の結晶がたくさん積もるほど色が濃くなって、ある厚さまで積もると白い色が少しずつ押し出されてくるんだ。",
+      "雪は自分で光っていて、寒いほど明るく光るから白く見えるんだ。太陽が当たるかどうかはあまり関係ないよ。"
      ],
      "hint": "砕けたガラスを集めたものや、波が作る泡は何色ですか？"
     },
     "all_colors": {
      "right": "いろいろな色の光が同じように散らばって返ってきて、混ざると白く見えます。",
      "wrong": [
-      "氷の結晶は白い光だけを跳ね返します。",
-      "雪が白いのは、寒い色が白だからです。"
+      "氷の結晶は白い光だけを跳ね返して、ほかの色はそのまま通り抜けるはずだから、雪は白く見える。",
+      "雪が白いのは、寒い天気の色が白だからで、冬はまわりじゅう真っ白になる。"
      ],
      "hint": "虹の色を全部混ぜると、何色になりますか？"
     }
@@ -685,24 +685,24 @@
     "lattice": {
      "right": "When water freezes, water molecules line up in a neat grid. Salt cannot fit into this grid.",
      "wrong": [
-      "Salt is too heavy, so it sinks to the seafloor when it freezes.",
-      "When it freezes, the salt also freezes into ice."
+      "Salt is too heavy, so it sinks to the seafloor when it freezes, that's why melted ice is still fresh.",
+      "When it freezes, the salt freezes into ice too, so sea ice looks just like seawater."
      ],
      "hint": "What happens when someone different joins a neatly lined-up group?"
     },
     "brine": {
      "right": "Salt gets pushed to the side and becomes saltier brine. It slowly flows back to the sea through cracks in the ice.",
      "wrong": [
-      "The salt is frozen away and disappears.",
-      "The salt turns into gas and floats up into the sky."
+      "The salt got frozen away and disappeared, so the ice is just water, and when sea ice melts it's fresh and you can drink it.",
+      "The salt turned into gas and floated up to the sky, so sea ice has no salt in it, and maybe the clouds up there even taste salty."
      ],
      "hint": "The squeezed-out salt has to stay somewhere. What does it travel with?"
     },
     "old_ice": {
      "right": "The longer ice sits, the more cleanly the brine drains out. Old ice that has been through a summer is almost fresh, while new ice is still a little salty.",
      "wrong": [
-      "New ice and old ice are the same; once frozen, it all becomes fresh.",
-      "The older the ice, the saltier it gets, and salt keeps building up."
+      "New ice and old ice are the same, they go bland as soon as they freeze. Ice is just frozen water anyway, the salt gets frozen out early, so they taste no different.",
+      "The older the ice, the saltier, the salt keeps piling up. Leave it long enough and the water drains off, leaving mostly salt, so it tastes super salty."
      ],
      "hint": "Brine drains away little by little. The more time passes, how much is left in the ice?"
     }
@@ -740,24 +740,24 @@
     "lattice": {
      "right": "水が凍るとき、水分子はきちんと整った格子に並びます。塩はこの格子に入れません。",
      "wrong": [
-      "塩は重すぎるので、凍るときに海底へ沈みます。",
-      "凍るときに、塩も氷になって凍ります。"
+      "塩は重すぎて凍るときに海底へ沈むから、氷が溶けてもまだ薄いんだよ。",
+      "凍るときに塩も氷になっちゃうから、海氷は海水とそっくりに見えるんだよ。"
      ],
      "hint": "きちんと並んだ列に、違う人が一人混ざったらどうなるでしょう？"
     },
     "brine": {
      "right": "塩は押し出されて、より塩辛い濃い塩水になります。そして氷の割れ目からゆっくり海へ戻ります。",
      "wrong": [
-      "塩は凍ってなくなり、消えてしまいます。",
-      "塩は気体になって空へ上がっていきます。"
+      "塩は凍って消えちゃったんだよ、氷には水しか残らないから、海氷が溶けたら真水で飲めるんだ。",
+      "塩は気体になって空に上がったんだよ、だから海氷には塩がなくて、空の雲だってしょっぱいかもしれないね。"
      ],
      "hint": "押し出された塩はどこかにいなければなりません。何と一緒に移動するでしょう？"
     },
     "old_ice": {
      "right": "氷が長く置かれるほど、濃い塩水はきれいに流れ出ます。夏を越した古い氷はほとんど真水で、新しい氷はまだ少し塩辛いです。",
      "wrong": [
-      "新しい氷も古い氷も同じで、凍れば全部真水になります。",
-      "氷が古いほど塩辛くなり、塩がどんどんたまります。"
+      "新しい氷も古い氷も同じで、凍ったらすぐ薄くなるよ。どうせ氷は水が凍っただけで、塩は早めに凍りながら抜けちゃうから、味は変わらない。",
+      "氷は古いほどしょっぱくて、塩がどんどんたまる。長く置くと水分が抜けて塩ばかり残るから、食べるとしょっぱい。"
      ],
      "hint": "濃い塩水は少しずつ流れ出ます。時間が経つほど、氷に残るのはどれくらいでしょう？"
     }
@@ -798,23 +798,23 @@
      "right": "A bird's feet are almost only bones, tendons, and scales, with very little soft flesh that feels cold.",
      "wrong": [
       "A bird's feet have no feeling, so they don't know if they freeze.",
-      "A bird's feet have a thick layer of fur on the outside."
+      "Bird feet are covered with a thick layer of fur, like wearing wool socks, so cold wind can't get in."
      ],
      "hint": "Touch a chicken's foot: is it soft flesh inside, or hard?"
     },
     "counter_flow": {
      "right": "Warm blood flowing down and cold blood flowing back run close together in the leg. The heat is handed to the returning blood halfway, so the blood reaching the feet is already cold.",
      "wrong": [
-      "There is no blood in a bird's feet.",
-      "Her blood is very hot, so the ice can't absorb all the heat."
+      "There's no blood in a bird's feet at all, the blood all stays up in the body, so the feet are just stiff sticks and the cold can't freeze them, that's why birds dare to stand on the ice all day.",
+      "Her blood is super hot, the ice just can't soak it all up, she's got way more heat than she needs, the ice melts a bit and she's warm again right away, that's why she's never afraid of the cold."
      ],
      "hint": "Two water pipes are stuck together: hot water goes down one, cold water goes up the other. What happens?"
     },
     "little_loss": {
      "right": "The feet are only a little warmer than the ice, so very little heat is lost to the ice, and the body's heat is kept.",
      "wrong": [
-      "Her feet are always warm, so she is not afraid of the ice.",
-      "She keeps jumping, so her feet are not cold."
+      "Her feet stay all warm, so the heat can't get into the ice, that's why she's not afraid of it.",
+      "She keeps jumping, and moving your feet keeps them warm, so her feet don't get cold."
      ],
      "hint": "A cup of warm water and a cup of boiling water are put on ice. Which one gives off more steam?"
     }
@@ -858,23 +858,23 @@
      "right": "鳥の足はほとんど骨と腱とうろこだけで、冷たさを感じる柔らかい肉はほとんどありません。",
      "wrong": [
       "鳥の足は感覚がないので、凍ってもわかりません。",
-      "鳥の足の外側には厚い毛がはえています。"
+      "鳥の足は外側が厚い毛でおおわれていて、毛の靴下をはいたみたいに冷たい風が入らないんだ。"
      ],
      "hint": "鶏の足を触ってみて：中は柔らかい肉ですか、それとも硬いですか？"
     },
     "counter_flow": {
      "right": "流れていく温かい血と流れてくる冷たい血が足の中で並んで流れ、熱は途中で戻る血に渡され、足に届く血はもう冷たくなっています。",
      "wrong": [
-      "鳥の足には血がありません。",
-      "彼女の血はとても熱いので、氷は熱を吸いきれません。"
+      "鳥の足には血が全然ないんだって、血はみんな体のほうに残ってて、足はただの硬い棒だから、冷たくても凍らない、だから鳥は平気でずっと氷の上に立っていられるんだよ。",
+      "彼女の血はすごく熱くて、氷じゃ全然吸いきれない、熱が有り余ってるから、氷が少し解けてもすぐまた温かくなる、だからずっと寒さを怖がらないんだ。"
      ],
      "hint": "二本の水道管がくっついていて、一本はお湯が下へ、一本は水が上へ流れます。どうなるでしょう？"
     },
     "little_loss": {
      "right": "足は氷よりほんの少し暖かいだけなので、氷に逃げる熱はごくわずかで、体の熱は保たれます。",
      "wrong": [
-      "彼女の足はいつも暖かいので、氷が怖くありません。",
-      "彼女はいつも跳ねているので、足が冷たくありません。"
+      "彼女の足はいつもぽかぽかで、熱が氷に伝わらないから氷が怖くないんだ。",
+      "彼女はずっと跳ねていて、足を動かしていれば温まるから、足が冷たくないんだ。"
      ],
      "hint": "ぬるま湯と熱湯を氷の上に置いたら、どちらが湯気が多く出ますか？"
     }
@@ -914,7 +914,7 @@
     "lighter": {
      "right": "Ice is lighter than seawater, but only a little. The same size of ice weighs about 90% as much as seawater.",
      "wrong": [
-      "Ice is much lighter than seawater, like foam.",
+      "Ice is much lighter than seawater, like foam. That's why an iceberg can drift so far without sinking.",
       "Ice and seawater weigh the same, so it stays in the middle."
      ],
      "hint": "Put an ice cube in a glass of water. How much sticks out?"
@@ -922,16 +922,16 @@
     "push_up": {
      "right": "As the iceberg sinks, it pushes seawater aside. The displaced water pushes it up. When the push equals its weight, it stops. Then about 90% is underwater.",
      "wrong": [
-      "The bottom of the iceberg is held up by rocks on the seafloor, so it can't sink.",
-      "The iceberg is hollow inside and floats because of the air."
+      "The bottom of the iceberg is propped up by rocks on the seafloor, so it can't sink. There are so many mountains in the sea, the rocks hold the ice steady.",
+      "The inside of the iceberg is hollow, and it floats entirely on air. Lots of air bubbles are trapped in the ice, holding it up like a life ring."
      ],
      "hint": "Push a ball down into water. What do you feel in your hand?"
     },
     "only_tip": {
      "right": "So only about one tenth is visible. The part underwater is much bigger. Ships need to stay away.",
      "wrong": [
-      "The visible part and the underwater part are about the same size, half and half.",
-      "The underwater part is very small, just a base."
+      "The part above water is about the same size as the part below, half and half, so it looks pretty steady and a boat passing by shouldn't hit anything.",
+      "The part underwater is tiny, just a base holding up the ice above, so a boat just needs to keep a little distance passing by."
      ],
      "hint": "90% is underwater. How much is visible?"
     }
@@ -974,7 +974,7 @@
     "lighter": {
      "right": "氷は海水より軽いですが、ほんの少しだけです。同じ大きさの氷は、海水の重さの約九割です。",
      "wrong": [
-      "氷は海水よりずっと軽く、泡のようです。",
+      "氷は海水よりずっと軽くて、発泡スチロールみたい。だから氷山は遠くまで流れても沈まないの。",
       "氷と海水は同じ重さなので、真ん中で止まります。"
      ],
      "hint": "氷をコップの水に入れると、どれくらい出ますか？"
@@ -982,16 +982,16 @@
     "push_up": {
      "right": "氷山が沈むと海水を押しのけます。押しのけられた水が上に支えます。支える力が重さと同じになると止まり、その時約九割が水中です。",
      "wrong": [
-      "氷山の底が海底の岩に支えられているので、沈みません。",
-      "氷山の中は空洞で、空気で浮いています。"
+      "氷山の底は海底の岩に支えられているから沈まない。海には山がたくさんあって、岩が氷を支えて安定させているんだ。",
+      "氷山の中は空洞で、空気だけで浮いている。氷の中にたくさん気泡が入っていて、浮き輪みたいに支えているんだ。"
      ],
      "hint": "ボールを水に押し込むと、手に何を感じますか？"
     },
     "only_tip": {
      "right": "ですから見えるのは約十分の一だけです。水中の部分はもっと大きく、船は離れなければなりません。",
      "wrong": [
-      "見える部分と水中の部分は同じくらいで、半分ずつです。",
-      "水中の部分はとても小さく、ただの土台です。"
+      "水に出ている部分と水中の部分はだいたい同じ大きさで半分半分、見た目も安定していて、船が横を通っても何にもぶつからないはず。",
+      "水中の部分はすごく小さくて、上の氷を支える台座みたいなものだから、船は横を通るとき少し離れていれば大丈夫。"
      ],
      "hint": "九割が水中です。見えるのは何割ですか？"
     }
@@ -1031,23 +1031,23 @@
     "from_snow": {
      "right": "Icebergs are not frozen seawater. They are made from snow that falls on land year after year. The snow gets thicker and thicker and is pressed into glacier ice.",
      "wrong": [
-      "Icebergs are just sea ice frozen on the surface, frozen very thick.",
-      "Icebergs are piles of hail."
+      "Icebergs are just sea ice frozen on the surface, frozen super thick, floating like a big white board, that's why they're so tall.",
+      "Icebergs are made of piled-up hail, little ice balls stacking higher and higher until they become a mountain."
      ],
      "hint": "How do the big ice sheets in Antarctica and Greenland get thicker year after year?"
     },
     "calving": {
      "right": "Glaciers slowly move toward the sea. When they reach the coast, the front part breaks off and falls into the sea, becoming an iceberg.",
      "wrong": [
-      "Strong winds blow ice from the land into the sea.",
-      "Icebergs grow from the seafloor and slowly float up."
+      "Strong winds blow chunks of ice from land into the sea, and since the sea is cold, they freeze into one big floating block.",
+      "Icebergs grow up from the seafloor, the seawater freezes and piles upward, and only when it's tall enough does it float up to the surface."
      ],
      "hint": "Do glaciers move? Which way do they go?"
     },
     "fresh": {
      "right": "Snow is fresh water that falls from the sky. So icebergs are fresh water and can be drunk when melted. They just have a little seawater on the outside.",
      "wrong": [
-      "After soaking in the sea for so long, salt has seeped in, so it's salty.",
+      "It's been soaking in the sea so long that salt has slowly seeped all the way in. The whole iceberg is salty, so you can't drink it even melted.",
       "The ice in icebergs is too old and poisonous, so you can't drink it."
      ],
      "hint": "Where does snow come from? Is the water falling from the sky salty?"
@@ -1091,23 +1091,23 @@
     "from_snow": {
      "right": "氷山は海水が凍ったものではありません。陸地に毎年降る雪が積もり、厚くなって押し固められ、氷河の氷になったものです。",
      "wrong": [
-      "氷山は海面が凍った海氷で、とても厚く凍ったものです。",
-      "氷山はひょうが積み重なってできたものです。"
+      "氷山は海面が凍った海氷で、すごく厚く凍って白い板みたいに浮いてるから、あんなに高いんだよ。",
+      "氷山は降った雹が積もってできたもので、氷の粒がどんどん高く積み重なって山になるんだよ。"
      ],
      "hint": "南極やグリーンランドの大きな氷床は、どうやって年々厚くなるのでしょうか？"
     },
     "calving": {
      "right": "氷河はゆっくり海の方へ動きます。海に近づくと、先端が崩れて海に落ち、氷山になります。",
      "wrong": [
-      "強い風が陸地の氷を海に吹き飛ばします。",
-      "氷山は海底から成長して、ゆっくり浮かび上がってきます。"
+      "強い風が陸の氷を少しずつ海へ吹き飛ばして、海は寒いから大きな氷の山になって浮かぶんだ。",
+      "氷山は海底から生えてくるんだよ、海水が凍って上に積み重なって、高くなってからゆっくり海面に浮かんでくるんだ。"
      ],
      "hint": "氷河は動くのでしょうか？どちらの方向へ動くのでしょうか？"
     },
     "fresh": {
      "right": "雪は空から降る淡水です。だから氷山は淡水で、溶ければ飲めます。外側に少し海水がついているだけです。",
      "wrong": [
-      "海に長く浸かっているので、塩分がしみ込んでいて塩辛いです。",
+      "こんなに長く海に浸かってたら、塩が少しずつ中まで染みこんでる。氷山全体がしょっぱいから、溶かしても飲めないよ。",
       "氷山の氷は古すぎて毒があるので、飲めません。"
      ],
      "hint": "雪はどこから来るのでしょうか？空から降る水は塩辛いのでしょうか？"
@@ -1145,23 +1145,23 @@
      "right": "Sunlight looks white, but it is actually a mix of red, orange, yellow, green, and blue light.",
      "wrong": [
       "Sunlight is naturally blue; it just looks white because it's too bright.",
-      "Light has no color; colors come from objects themselves."
+      "Light has no color of its own, color comes from the thing itself, if the thing has no color no light will help."
      ],
      "hint": "When a rainbow appears after rain, what is sunlight split into?"
     },
     "eat_red": {
      "right": "When light passes through very thick ice, red and yellow light are gradually absorbed by the ice, blue light travels farthest, and what remains is blue.",
      "wrong": [
-      "Blue seawater is frozen inside the iceberg, so it looks blue.",
-      "The iceberg reflects the blue of the sky like a mirror."
+      "Icebergs are frozen seawater, and seawater is blue to begin with. When it freezes into ice the color stays inside, so that's why icebergs look blue.",
+      "The iceberg's surface is smooth and reflects the blue of the sky like a big mirror, so the iceberg and its cracks both look blue."
      ],
      "hint": "When light passes through very thick ice, which color does the ice quietly keep?"
     },
     "thick_no_bubble": {
      "right": "The ice in icebergs is pressed very solid with few bubbles, so light can go deep, and the thicker the ice, the bluer it looks; ice cubes are thin with many bubbles, so light bounces back as soon as it enters, and they look white.",
      "wrong": [
-      "The ice in the freezer is too new and hasn't had time to turn blue.",
-      "Ice cubes are frozen white water, and icebergs are frozen blue water."
+      "The ice in the fridge is too new to have turned blue yet, it's nothing like the old ice in icebergs that's been frozen for thousands of years, give it time and it'll turn blue on its own.",
+      "Ice cubes are frozen from white water, icebergs are frozen from blue water, water comes in white and blue, so of course they freeze into different colors."
      ],
      "hint": "What are the little white dots in ice cubes? What happens when light hits them?"
     }
@@ -1200,23 +1200,23 @@
      "right": "太陽光は白く見えますが、実は赤、橙、黄、緑、青など様々な色の光が混ざっています。",
      "wrong": [
       "太陽光はもともと青い色をしていて、明るすぎるので白く見えるだけです。",
-      "光には色がなく、色は物が自分で持っているものです。"
+      "光そのものに色はなくて、色は物が自分で持ってるもの、物に色がなければ光がいくらあっても無駄だよ。"
      ],
      "hint": "雨が降った後に虹が出るとき、太陽光は何に分かれていますか？"
     },
     "eat_red": {
      "right": "光がとても厚い氷を通るとき、赤い光や黄色い光は氷に少しずつ吸収され、青い光が最も遠くまで進み、残るのは青色です。",
      "wrong": [
-      "氷山の中には青い海水が凍っているので、青く見えます。",
-      "氷山が空の青さを鏡のように映し出しています。"
+      "氷山は海水が凍ったもので、海水はもともと青いんだ。氷になっても色は中に残るから、氷山は青く見えるんだよ。",
+      "氷山の表面はつるつるしていて、空の青を大きな鏡みたいに映すから、氷山も割れ目も青く見えるんだ。"
      ],
      "hint": "光がとても厚い氷を通るとき、氷はどの色の光を静かに残しますか？"
     },
     "thick_no_bubble": {
      "right": "氷山の氷はとても固く押し固められていて気泡が少ないので、光が深くまで入り込み、厚いほど青く見えます。氷の塊は薄くて気泡が多いので、光が入るとすぐに跳ね返され、白く見えます。",
      "wrong": [
-      "冷蔵庫の氷は新しすぎて、まだ青くなる時間がありません。",
-      "氷の塊は白い水が凍ったもので、氷山は青い水が凍ったものです。"
+      "冷蔵庫の氷は新しすぎてまだ青くなってないだけで、何千年も凍ってる氷山の古い氷とは比べものにならない、長く置けば自然と青くなる。",
+      "氷は白い水を凍らせたもので、氷山は青い水を凍らせたもの、水はもともと白かったり青かったりするから、凍らせた色が違うのは当たり前。"
      ],
      "hint": "氷の塊の中の小さな白い点は何ですか？光がそれに当たるとどうなりますか？"
     }
@@ -1260,16 +1260,16 @@
     "magnet": {
      "right": "Earth is like a big magnet. Its magnetic field blocks these charged particles outside and only lets them in along the magnetic field lines near the north and south poles.",
      "wrong": [
-      "The North Pole is closest to the sun, so it gets hit first.",
-      "The North Pole is cold, and only cold places glow."
+      "The North Pole is closest to the Sun, so it gets hit by sunlight first; the light comes slanting down from over there and turns into patches of light when it reaches the ground.",
+      "The North Pole is cold, and only cold places glow; in hot places the light just scatters away, so you only see that kind of light where it's cold and dark."
      ],
      "hint": "Why does a compass always point north? What is Earth like?"
     },
     "glow": {
      "right": "Particles hit the air high above, and the air glows: oxygen gives green and red light, nitrogen gives purple and blue light.",
      "wrong": [
-      "The particles are green themselves, and you see them when they fly over.",
-      "It is the ice and snow on the ground reflecting light up into the sky."
+      "The particles already carry their own color and you see it as they rush into the sky, the color comes with them.",
+      "Ice and snow on the ground reflect the sky's light upward, so you see a bright patch when you look up."
      ],
      "hint": "Neon lights contain gas. What happens when electricity goes through?"
     }
@@ -1315,16 +1315,16 @@
     "magnet": {
      "right": "地球は大きな磁石のようなものです。磁場が荷電粒子を外に遮り、北極と南極の近くだけで磁力線に沿って入らせます。",
      "wrong": [
-      "北極は太陽に一番近いので、最初に照らされます。",
-      "北極は寒く、寒い場所だけが光ります。"
+      "北極は太陽にいちばん近いから先に照らされるんだよ。太陽の光がそっちから斜めに降りてきて、地面まで届くと光のしま模様になるんだ。",
+      "北極は寒いし、寒いところだけが光るんだよ。暑いところは光が散らばっちゃうから、寒くて暗いところでしかあの光は見えないんだ。"
      ],
      "hint": "方位磁針はなぜいつも北を指すのですか？地球は何に似ていますか？"
     },
     "glow": {
      "right": "粒子が高空の空気に衝突すると、空気が光ります。酸素は緑色と赤色の光を、窒素は紫色と青色の光を出します。",
      "wrong": [
-      "粒子はもともと緑色で、飛んできて見えるのです。",
-      "地上の氷や雪が光を空に反射しているのです。"
+      "粒子はもともと色を持っていて、空に飛びこむとそのまま見える、色は粒子に備わっているんだ。",
+      "地面の氷や雪が空の光を上へ反射するから、見上げると明るいものが見えるんだ。"
      ],
      "hint": "ネオン灯には気体が入っています。電気を通すとどうなりますか？"
     }
@@ -1364,24 +1364,24 @@
     "tilt": {
      "right": "Earth's axis is tilted about 23.5 degrees, and it leans the same way all year.",
      "wrong": [
-      "Earth spins straight up. Globes are tilted just to look nice.",
-      "Earth tilts over in winter and swings back in summer."
+      "The Earth spins upright. Globes are tilted just to look nice—they sit better on a desk that way.",
+      "The Earth tips over in winter and swings back in summer. It rocks back and forth once a year, and that's why we have winter and summer."
      ],
      "hint": "Look at a globe. Is it standing straight or tilted?"
     },
     "lean_away": {
      "right": "When Earth moves to the other side of the Sun, the North Pole leans away from the Sun. No matter how Earth spins, it can't reach the light.",
      "wrong": [
-      "Winter clouds are too thick and block the Sun.",
-      "In winter Earth stops spinning and stays on the night side."
+      "Winter clouds are too thick and block the sun, so it's grey and gloomy all winter and sunlight just can't get through.",
+      "In winter the Earth stops spinning and stays on its night side, so the sun never reaches it and it's dark all winter."
      ],
      "hint": "Shine a flashlight on a tilted ball. Does the top part stay dark?"
     },
     "not_distance": {
      "right": "Winter is not about distance. In the Northern Hemisphere's winter, Earth is actually a little closer to the Sun. In summer the North Pole faces the Sun, so the Sun never sets.",
      "wrong": [
-      "In winter Earth is farthest from the Sun, so it's cold and dark.",
-      "The Sun gets smaller and dimmer in winter."
+      "In winter Earth is farthest from the sun, so the sunlight arrives weak and it gets cold and dark, and the days are really short too.",
+      "The sun gets smaller and dimmer in winter, so it doesn't feel warm on your skin, the days are short and cold, and your hands freeze no matter how much you wear."
      ],
      "hint": "When it's winter in the Northern Hemisphere, what season is it in Australia?"
     }
@@ -1424,24 +1424,24 @@
     "tilt": {
      "right": "地球の自転軸は傾いていて、約23.5度傾き、一年中同じ方向に傾いています。",
      "wrong": [
-      "地球はまっすぐ回っています。地球儀が傾いているのは見た目のためです。",
-      "地球は冬に傾いて、夏に戻ります。"
+      "地球はまっすぐ回ってるよ。地球儀が傾いてるのは見た目のためで、机に置くとかっこいいから。",
+      "地球は冬に傾いて、夏にまた戻るの。一年に一回行ったり来たりするから、冬と夏があるんだよ。"
      ],
      "hint": "地球儀を見てください。まっすぐ置いてありますか、それとも傾いていますか。"
     },
     "lean_away": {
      "right": "地球が太陽の反対側に回ると、北極全体が太陽から離れる方向に傾き、どう自転しても光の当たる場所に来ません。",
      "wrong": [
-      "冬は雲が厚くて太陽を遮っています。",
-      "冬は地球が自転をやめて、夜の側で止まっています。"
+      "冬は雲が厚すぎて太陽をさえぎるから、冬じゅうずっとどんよりしてて、太陽の光がまったく届かないんだ。",
+      "冬は地球が回らなくなって夜の側で止まるから、太陽がずっと当たらなくて、冬じゅう暗いままなんだ。"
      ],
      "hint": "懐中電灯で傾いたボールを照らすと、てっぺんはいつも暗いですか。"
     },
     "not_distance": {
      "right": "冬は距離とあまり関係ありません。北半球が冬のとき、地球はむしろ太陽に少し近いです。夏は北極が太陽の方を向くので、一日中沈まない白夜になります。",
      "wrong": [
-      "冬は地球が太陽から一番遠いので、寒くて暗いです。",
-      "冬は太陽が小さく暗くなります。"
+      "冬は地球が太陽から一番遠いから、日差しが弱くて寒くて暗くなるし、昼もすごく短くなるんだ。",
+      "冬は太陽が小さく暗くなるから、当たっても暖かくないし、昼は短くて寒くて、いくら着ても手が凍えるんだ。"
      ],
      "hint": "北半球が冬のとき、南のオーストラリアは何の季節ですか。"
     }
@@ -1477,24 +1477,24 @@
     "fat": {
      "right": "Polar bears have a thick layer of fat under the skin, like a thick quilt, so heat cannot escape.",
      "wrong": [
-      "Polar bear's blood is hot, much hotter than other animals.",
-      "Polar bears keep running, and running makes them warm so they don't feel cold."
+      "A polar bear's blood is hot, much hotter than other animals', and as it flows around the body it keeps them warm even in the freezing snow.",
+      "Polar bears are always running, and running makes them hot, so they never feel cold and stay warm all the time."
      ],
      "hint": "Under the fur and outside the flesh, what layer does a polar bear have?"
     },
     "fur_air": {
      "right": "The fur has two layers: fine, dense underfur traps still air, and air does not conduct heat well, so body heat is locked in.",
      "wrong": [
-      "Polar bear fur is hollow tubes that guide sunlight to the skin for warmth.",
-      "White fur is the warmest, so polar bears are white."
+      "Polar bear fur is made of tiny hollow tubes that pipe sunlight down to the skin to warm it up, so they never have to worry about the cold and can walk around outside all winter.",
+      "White fur keeps you warmest, that's why polar bears are white; the lighter the color, the better it holds heat in, so they can stay out in the ice and snow all the time."
      ],
      "hint": "Why are down jackets puffy? What is inside besides the down?"
     },
     "small_parts": {
      "right": "Small ears and a short tail mean less exposed area for heat loss; the skin under the fur is black, so it absorbs more heat from sunlight.",
      "wrong": [
-      "Small ears because there is little sound in the Arctic, so they don't need to hear.",
-      "Polar bear skin is also white, the same as the fur."
+      "Its ears are small because there's hardly any sound in the Arctic, so there's nothing to listen to. Things you don't use slowly shrink.",
+      "A polar bear's skin is white too, the same color as its fur, so it disappears when it lies down in the snow."
      ],
      "hint": "Where does heat escape from the body? Is it better to have more or less exposed area?"
     }
@@ -1532,24 +1532,24 @@
     "fat": {
      "right": "ホッキョクグマの皮下には厚い脂肪の層があり、厚い布団をかぶっているように熱が逃げません。",
      "wrong": [
-      "ホッキョクグマの血は熱く、他の動物よりずっと熱いです。",
-      "ホッキョクグマは走り続けていて、走って暖かくなると寒くないです。"
+      "シロクマの血は熱くて、ほかの動物よりずっと熱いんだ。血が体じゅうを流れるから、氷と雪の中でも寒くないんだよ。",
+      "シロクマはいつも走っていて、走ると熱くなるから寒くないんだ。体はずっとあたたかいままなんだよ。"
      ],
      "hint": "ホッキョクグマの体には、毛の下、肉の外に、もう一层何がありますか？"
     },
     "fur_air": {
      "right": "毛は二層に分かれ、細かく密な綿毛に動かない空気が閉じ込められ、空気は熱を伝えにくいので体温が閉じ込められます。",
      "wrong": [
-      "ホッキョクグマの毛は中空の小さな管で、日光を皮膚に導いて暖を取ります。",
-      "白い毛が一番暖かいので、ホッキョクグマは白いです。"
+      "ホッキョクグマの毛は中が空っぽの細い管で、太陽の光を皮膚まで導いて温めるから、寒さなんて平気で、冬も外を歩き回れるんだ。",
+      "白い毛がいちばん暖かいから、ホッキョクグマは白いんだよ。色が薄いほど熱を逃がさないから、ずっと氷と雪の中で過ごせるんだ。"
      ],
      "hint": "ダウンジャケットはなぜ膨らんでいるのですか？中には毛のほかに何がありますか？"
     },
     "small_parts": {
      "right": "耳が小さく、しっぽが短いので、外に出て熱が逃げる部分が少ないです。毛の下の皮膚は実は黒く、日光を浴びると熱を吸収しやすいです。",
      "wrong": [
-      "耳が小さいのは北極にあまり音がないので、聞く必要がないからです。",
-      "ホッキョクグマの皮膚も白く、毛と同じです。"
+      "耳が小さいのは、北極にはほとんど音がなくて聞く必要がないから。使わないものはだんだん小さくなるんだよ。",
+      "ホッキョクグマの皮膚も白くて毛と同じ色だから、雪の上に伏せると見えなくなるんだ。"
      ],
      "hint": "熱は体のどこから逃げますか？外に出ている部分は多い方がいいですか、少ない方がいいですか？"
     }
@@ -1585,24 +1585,24 @@
     "becomes": {
      "right": "Rust is iron slowly changing with oxygen in the air into something new, and the nail itself is being eaten away bit by bit.",
      "wrong": [
-      "Rust is red dust blown in by sea wind that sticks to the nail.",
-      "Rust was already hidden inside the nail and slowly seeps out."
+      "Rust is red dust blown in by the sea breeze that sticks to the nail. It falls off in layers when the wind blows, and anything left by the sea long enough turns red like this.",
+      "Rust is something already hidden inside the nail that slowly leaks out. The longer it sits, the more leaks out, so old nails look redder than new ones."
      ],
      "hint": "A cut apple turns yellow after a while. Did someone paint it yellow, or did the apple change by itself?"
     },
     "need_water": {
      "right": "Iron rusts only when it meets both oxygen and water at the same time. The igloo is dry and cold, so that nail rusts very slowly.",
      "wrong": [
-      "It rusts as long as there is air; water has nothing to do with it.",
-      "The nail is damaged by freezing; the colder it is, the faster it rusts."
+      "Anything with air around it will rust—water has nothing to do with it. The nail in the igloo will turn red sooner or later too.",
+      "The nail was ruined by the cold. The colder it is, the faster things rust, and it's so cold up here that iron rots fast."
      ],
      "hint": "What do the nail in the igloo and the nail at the dock touch differently?"
     },
     "salt_faster": {
      "right": "Sea wind carries salt, and salt water makes iron rust much faster. To stop rust, keep iron away from water and air, for example by oiling, painting, or coating it with another metal.",
      "wrong": [
-      "The waves are big at the beach, and the nail is beaten red by the waves.",
-      "Once it rusts, you can only throw it away; there is no way to prevent it."
+      "The waves at the beach are huge, they keep pounding the nails, and iron can't take it. After enough pounding they turn red, just like a person's skin goes red after a bump.",
+      "Once iron rusts it's done for, you just throw the whole thing away and get a new one. Nothing can stop it, and whatever you smear on only keeps it shiny for a few days."
      ],
      "hint": "What does sea wind taste like? What happens when that taste gets on the nail?"
     }
@@ -1640,24 +1640,24 @@
     "becomes": {
      "right": "錆は鉄が空気中の酸素とゆっくり変化して新しいものになったもので、釘自体が少しずつ食べられていきます。",
      "wrong": [
-      "錆は海風が運んできた赤いほこりが釘にくっついたものです。",
-      "錆は釘の中にもともと隠れていて、少しずつしみ出してきたものです。"
+      "錆は海風が運んできた赤いほこりで、釘にくっつくんだ。風が吹くと層になって落ちるし、海のそばに長く置いた物はみんなこうやって赤くなる。",
+      "錆は釘の中にもともと隠れているもので、少しずつにじみ出てくるんだ。長く置くほど多く出てくるから、古い釘は新しい釘より赤く見える。"
      ],
      "hint": "切ったリンゴはしばらく置くと黄色くなります。誰かが黄色を塗ったのでしょうか、それともリンゴが自分で変わったのでしょうか。"
     },
     "need_water": {
      "right": "鉄は酸素と水の両方に同時に触れると錆びます。イグルーは乾燥していて寒いので、その釘はとてもゆっくり錆びます。",
      "wrong": [
-      "空気さえあれば錆びるので、水は関係ありません。",
-      "釘は凍って壊れたので、寒いほど錆びやすいです。"
+      "空気さえあれば錆びるよ。水は関係ない。イグルーの中のくぎも、そのうち赤くなる。",
+      "くぎは寒さでだめになったんだよ。寒いほど錆びやすいから、北極みたいに寒いと鉄はすぐ傷む。"
      ],
      "hint": "イグルーの中の釘と桟橋の釘は、触れているものがどう違いますか。"
     },
     "salt_faster": {
      "right": "海風には塩が含まれていて、塩水が鉄に付くと錆びがずっと速くなります。錆びないようにするには、油を塗ったり、ペンキを塗ったり、別の金属をめっきしたりして、鉄を水と空気から遠ざけます。",
      "wrong": [
-      "海辺は波が大きく、釘は波に叩かれて赤くなったのです。",
-      "錆びたら捨てるしかなく、防ぐ方法はありません。"
+      "海辺の波はすごく大きくて、何度も何度も釘に打ちつけるから、鉄だってたまらないよ。叩かれ続けてるうちに赤くなるんだ。人だってぶつけたら赤くなるでしょ。",
+      "鉄は一度さびたらおしまいで、丸ごと捨てて新しいのに替えるしかないよ。どうやっても防げないし、何か塗っても数日光ってるだけだよ。"
      ],
      "hint": "海風はどんな味がしますか。その味が釘に付くとどうなりますか。"
     }
@@ -1697,23 +1697,23 @@
     "lungs": {
      "right": "Seals are mammals like us. They breathe air with lungs, have no gills, and cannot breathe underwater.",
      "wrong": [
-      "Seals have gills hidden behind their necks that open underwater.",
-      "A seal's skin can take in oxygen from the water."
+      "Seals have gills hidden behind their necks, you just can't see them; they open up in water like little doors to breathe.",
+      "A seal's skin can soak oxygen straight out of the water, like breathing through your skin, so it never needs to come up."
      ],
      "hint": "How do fish breathe underwater? Does a seal have those things on its neck?"
     },
     "hold": {
      "right": "Before diving, it stores oxygen in its blood and muscles. Its heartbeat slows down to save oxygen, so it can hold its breath for 10 to 20 minutes, and some even longer.",
      "wrong": [
-      "A seal has a big air sac in its belly, like a balloon filled with air.",
-      "Seals sleep underwater, and when they sleep, they don't need to breathe."
+      "Seals have a big air sac in their belly, filled with air like a balloon. It's hidden inside so you can't see it, and when they dive they slowly let the air out, kind of like carrying an oxygen tank.",
+      "Seals sleep in the water, and when they're asleep they don't need to breathe. They can sleep down there with their eyes closed for ages, then slowly come up for air when they wake, kind of like a person taking a nap."
      ],
      "hint": "What do divers do before going down? What can a seal's body store extra?"
     },
     "hole": {
      "right": "It keeps several breathing holes in the ice, digging with its claws and teeth so they don't freeze over. After swimming for a while, it comes back to the hole and puts its nose out to breathe.",
      "wrong": [
-      "It breaks the ice with its head and comes up wherever it wants.",
+      "It breaks the ice with its head—its head is really hard—so it can come up wherever it likes, knock a hole, take a breath and dive again.",
       "There is a layer of air under the ice, and it breathes there."
      ],
      "hint": "If the ice is all frozen, where does it come up to breathe? Why doesn't that spot freeze?"
@@ -1757,23 +1757,23 @@
     "lungs": {
      "right": "アザラシは私たちと同じ哺乳類です。肺で空気を吸い、えらはありません。水中では息ができません。",
      "wrong": [
-      "アザラシにはえらがあり、首の後ろに隠れていて、水中で開きます。",
-      "アザラシの皮は水から酸素を吸えます。"
+      "アザラシは首の後ろにえらが隠れていて普段は見えないけど、水に入ると小さなドアみたいに開いて息をするんだ。",
+      "アザラシの皮は水から直接酸素を吸えるから、皮膚で呼吸するみたいに水の中にいても浮上しなくていいんだ。"
      ],
      "hint": "魚は何で水中の息をする？アザラシの首の両側にそれはある？"
     },
     "hold": {
      "right": "潜る前に酸素を血と筋肉にためます。潜ると心臓の鼓動が遅くなり、酸素を節約して、10～20分息を止められます。もっと長いアザラシもいます。",
      "wrong": [
-      "アザラシのお腹には大きな空気袋があり、風船のように空気でいっぱいです。",
-      "アザラシは水中で眠り、眠っている間は息をする必要がありません。"
+      "アザラシのおなかには大きな空気袋があって、風船みたいに空気が入ってるんだ。ふだんは体の中に隠れて見えないけど、潜るときに少しずつ空気を出して、酸素ボンベを持ってるみたいな感じなんだよ。",
+      "アザラシは水の中で眠るんだよ。眠ってる間は息をしなくていいから、水の下で目をつぶってずっと寝ていられるんだ。目が覚めたらゆっくり浮かんで息をして、人のお昼寝みたいなものだよ。"
      ],
      "hint": "潜水する人は潜る前に何をする？アザラシの体は何を余分にためられる？"
     },
     "hole": {
      "right": "氷にいくつか呼吸穴を残し、爪と歯でずっと掘って凍らないようにします。しばらく泳いだら穴に戻り、鼻を出して息をします。",
      "wrong": [
-      "頭で氷を割って、好きなところから上がってきます。",
+      "頭で氷を割るんだよ。頭がすごく固いから、どこからでも出てこられる。穴をあけて息をして、また潜るの。",
       "氷の下には空気の層があり、そこで息をします。"
      ],
      "hint": "氷が全部凍ったら、息を止めた後どこから上がる？その場所はなぜ凍らない？"
@@ -1810,24 +1810,24 @@
     "cold_blood": {
      "right": "Fish cannot keep their own body temperature. However cold the water is, that is how cold the fish is. Here, the fish is also a little below zero.",
      "wrong": [
-      "Fish swim all the time, so their bodies get warm from swimming.",
-      "Fish have a thick layer of fat, like polar bears."
+      "Fish never stop swimming, so their bodies stay warm, moving muscles make heat, so cold water doesn't bother them.",
+      "Fish have a thick layer of fat like polar bears, and when it's cold they stay warm with that oily layer."
      ],
      "hint": "Does a fish feel warm or cold to the touch? Can it keep itself warm like we do?"
     },
     "antifreeze": {
      "right": "Some Arctic fish have antifreeze proteins in their blood. These proteins stick to tiny ice crystals that just form and stop them from growing, so the blood does not freeze even below zero.",
      "wrong": [
-      "Fish blood is salty, and salty things do not freeze.",
-      "It is fine if a fish freezes. It can swim again after it thaws."
+      "Fish blood is salty, and salty water doesn't freeze easily, so no matter how cold it gets their blood won't freeze and they can stay under the ice.",
+      "It's fine if a fish freezes; when it warms up and the ice melts, it slowly comes back, wags its tail and swims again, like it just had a nap."
      ],
      "hint": "Ice grows from tiny ice crystals. What if something stops the tiny crystals from growing?"
     },
     "sea_colder": {
      "right": "Seawater has salt in it, so it freezes at about minus 1.8 degrees Celsius. That means the seawater under the ice can be colder than zero and still be water.",
      "wrong": [
-      "The seawater under the ice is actually warm. The ice covers it and keeps it warm.",
-      "The sea is too deep. Deep water cannot freeze."
+      "The seawater under the ice is actually warm, the ice covers it and keeps it cozy like a blanket, the deeper you go the warmer it gets, so it can't freeze.",
+      "The seawater is too deep, deep water can't freeze, the water at the bottom is too far from the cold air to get cold, so it stays unfrozen water."
      ],
      "hint": "A lake freezes at zero. If you put a handful of salt in the water, will it still freeze at zero?"
     }
@@ -1865,24 +1865,24 @@
     "cold_blood": {
      "right": "魚は自分で体温を保てません。水が冷たければ魚も同じだけ冷たくなります。ここの魚も零度より少し低い温度です。",
      "wrong": [
-      "魚はいつも泳いでいるので、体が温かくなります。",
-      "魚には北極グマのような厚い脂肪があります。"
+      "魚はずっと泳いでいるから体がぽかぽかで、筋肉を動かすと熱が出て、冷たい水でも平気なんだ。",
+      "魚は体に分厚い脂肪があって、ホッキョクグマみたいに、寒いときはその油の層で体を温めるんだ。"
      ],
      "hint": "魚に触ると温かいですか、冷たいですか。私たちのように自分で温かくなれますか。"
     },
     "antifreeze": {
      "right": "北極の魚の血には不凍タンパク質があります。これができたばかりの小さな氷晶にくっついて、大きくならないようにするので、血は零度以下でも凍りません。",
      "wrong": [
-      "魚の血は塩辛いので、凍りません。",
-      "魚は凍っても大丈夫です。溶けたらまた泳げます。"
+      "魚の血はしょっぱくて、塩水は凍りにくいから、どんなに寒くても血は凍らず、氷の下で暮らせるんだ。",
+      "魚は凍っても大丈夫、暖かくなって氷が溶ければゆっくり戻って、しっぽを振ってまた泳げる、ちょっと昼寝したみたいなものだよ。"
      ],
      "hint": "氷は小さな氷晶から大きくなります。小さな氷晶を何かが止めたらどうなりますか。"
     },
     "sea_colder": {
      "right": "海水には塩があるので、零下1.8度くらいで凍ります。だから氷の下の海水は零度より冷たくても水のままです。",
      "wrong": [
-      "氷の下の海水は実は温かいです。氷が蓋をして温めています。",
-      "海が深すぎて、深い水は凍りません。"
+      "氷の下の海水は実は温かくて、氷が毛布みたいに蓋をして暖めてくれるから、下に行くほど暖かくなって凍らないんだ。",
+      "海水が深すぎて、深い水は凍らないんだ。底の水は冷たい空気から遠すぎて冷えが届かないから、ずっと凍らない水のままなんだよ。"
      ],
      "hint": "湖は零度で凍ります。水に塩をひとつかみ入れたら、零度で凍りますか。"
     }
@@ -1918,16 +1918,16 @@
     "rivers": {
      "right": "Rainwater flowing over rocks dissolves a little salt. You can't taste it in river water, but rivers keep carrying it into the sea.",
      "wrong": [
-      "There is a big salt mountain at the bottom of the sea, and it is slowly melting.",
-      "The sea is salty because fish keep crying in it."
+      "There's a big salt mountain on the seafloor that keeps slowly melting, and all the salt in the sea comes from it. Nobody can see it anyway, the ocean's so deep.",
+      "The sea is salty because fish keep crying in it. With that many fish crying every day, their tears pile up and make the whole sea salty."
      ],
      "hint": "When it rains, what does rainwater take from rocks and soil? Where does it end up?"
     },
     "water_leaves": {
      "right": "The sun turns seawater into water vapor, which flies away. Salt cannot fly, so it stays in the sea. The water vapor falls as fresh rain and snow.",
      "wrong": [
-      "Salt flies up into the sky together with water.",
-      "Seawater sinks salt to the seafloor, and more and more salt piles up."
+      "Salt flies up into the sky together with the water, so rain by the sea is salty too, and the salt we harvest comes from that rain.",
+      "Seawater sinks the salt down to the seafloor, and it piles up more and more, so the salt at the bottom gets thick and the seawater gets fresher."
      ],
      "hint": "If you boil a bowl of seawater dry, what is left at the bottom? What flew away?"
     },
@@ -1935,7 +1935,7 @@
      "right": "Rivers bring only a little salt each day, but they have been flowing for hundreds of millions of years. So a lot of salt has built up.",
      "wrong": [
       "The sea became salty all at once. It was salty from the very beginning.",
-      "Rivers have too little salt. They could not have made the sea salty."
+      "The salt in rivers is way too little. The sea is so big that river water flowing in doesn't taste salty at all, so rivers can't be what made the sea salty."
      ],
      "hint": "If you put one grain of rice in a piggy bank every day for hundreds of millions of years, how much would you have?"
     }
@@ -1973,16 +1973,16 @@
     "rivers": {
      "right": "雨水が石の上を流れると、少しの塩が溶けます。川の水では味がわかりませんが、川はその塩をずっと海へ運び続けます。",
      "wrong": [
-      "海底に大きな塩の山があり、それがずっと少しずつ溶けています。",
-      "海が塩辛いのは、魚がずっと中で涙を流しているからです。"
+      "海底に大きな塩の山があって、それがずっと少しずつ溶けていて、海の塩はみんなそこから来てるんだ。海は深いから誰にも見えないしね。",
+      "海がしょっぱいのは、魚がずっと中で涙を流してるから。あんなにたくさんの魚が毎日泣いてたら、涙がたまって海全体がしょっぱくなるよ。"
      ],
      "hint": "雨が降ると、雨水は石や土から何を持ち去りますか？最後はどこへ行きますか？"
     },
     "water_leaves": {
      "right": "海面の水は太陽に温められて水蒸気になり、飛んでいきます。塩は飛べないので海に残ります。飛んだ水は淡い雨や雪になって降ります。",
      "wrong": [
-      "塩は水と一緒に空へ飛んでいきます。",
-      "海水は塩を海底に沈め、沈むほど多くなります。"
+      "塩は水といっしょに空へ飛んでいくから、海の近くの雨も塩からくて、とれる塩はその雨から来てるんだよ。",
+      "海水は塩を海底に沈めて、どんどんたまるから、海底の塩は厚く積もって、海の水はどんどん薄くなるんだよ。"
      ],
      "hint": "海水を入れた器を火のそばで乾かすと、底に何が残りますか？飛んでいったのは何ですか？"
     },
@@ -1990,7 +1990,7 @@
      "right": "川が毎日運ぶ塩はほんの少しですが、何億年も流れ続けてきたので、たくさんたまりました。",
      "wrong": [
       "海は一度に塩辛くなりました。最初から塩辛かったのです。",
-      "川の塩は少なすぎます。川が海を塩辛くしたはずがありません。"
+      "川の塩なんてほんの少しで、海はあんなに大きいから、川の水が入っても塩味なんてわからない。海が川のせいで塩辛くなったはずがない。"
      ],
      "hint": "毎日貯金箱に米を一粒ずつ入れて、何億年も続けたら、どれくらいになるでしょう？"
     }
@@ -2030,24 +2030,24 @@
     "frozen_below": {
      "right": "Under the ground here, there is a layer of permafrost that never thaws. In summer, only a thin top layer melts.",
      "wrong": [
-      "The sun shines all summer, so the ground has already thawed all the way through.",
-      "Under the ground is rock, so it's hard."
+      "The sun hangs in the sky all day in summer and the ground gets hot enough to burn your feet, so surely it's melted all the way down too.",
+      "Under the ground it's just rock, and rock is hard by nature, so it's normal that digging is tough, nothing to do with freezing."
      ],
      "hint": "If you dig into the ground by a puddle, does it get softer or harder as you go deeper?"
     },
     "no_drain": {
      "right": "Melted snow seeps down, but when it reaches the frozen ground below, it can't go further, so it stays on the surface.",
      "wrong": [
-      "The puddles are from too much rain this summer.",
-      "The puddles are spring water coming up from underground."
+      "The puddles are from too much summer rain; when the rain stops, the water just stays in the dips and doesn't drain away.",
+      "The puddles are spring water bubbling up from underground; once the snow melts, it breaks the spring open and it comes up."
      ],
      "hint": "If you water a flowerpot with a plastic sheet under the soil, where does the water go?"
     },
     "cold_short": {
      "right": "Summer is short and not very hot. There's only enough heat to thaw the top few tens of centimeters, and it freezes back in autumn.",
      "wrong": [
-      "If it's sunny for a few more days, the ground will thaw all the way through.",
-      "The frozen ground is newly frozen each winter, so it's different every year."
+      "A few more days of sun and the ground will thaw all the way through, then the whole mountain gets loose and the trees can't even stand.",
+      "Frozen ground is newly frozen each winter, it's different every year, what freezes this year melts next year."
      ],
      "hint": "How long is summer in the tundra? Is it enough to melt all the thick ice?"
     }
@@ -2090,24 +2090,24 @@
     "frozen_below": {
      "right": "ここの地中には一年中融けない永久凍土の層があります。夏は一番上の薄い層だけが融けます。",
      "wrong": [
-      "夏は太陽がずっと照っているので、地面はずっと前にすっかり融けてしまいました。",
-      "地中は石なので、硬いのです。"
+      "夏は太陽が一日中空にあって地面も足がやけどするほど熱いから、下の方だってきっと全部とけているよ。",
+      "地面の下はもともと石で、石は当然かたいから、掘るのが大変なのは普通のことだよ、凍ってるかどうかとは関係ない。"
      ],
      "hint": "水たまりのそばの地面を掘ると、深く掘るほど柔らかくなりますか、硬くなりますか？"
     },
     "no_drain": {
      "right": "雪が融けた水は下に染み込みますが、下の凍土に当たると染み込めなくなり、地面の上にたまります。",
      "wrong": [
-      "水たまりは、この夏に雨がたくさん降ったからできたものです。",
-      "水たまりは地下から湧いてくる泉です。"
+      "水たまりは夏に雨が降りすぎてたまったもので、雨がやんでも水はくぼみに残ったまま流れないんだ。",
+      "水たまりは地下からわいてくる泉の水で、雪がとけると泉の口が開いてわき出してくるんだ。"
      ],
      "hint": "下にビニールを敷いた植木鉢に水をやると、水はどこへ行きますか？"
     },
     "cold_short": {
      "right": "夏は短く、あまり暑くありません。地面を数十センチ融かすだけの熱しかなく、秋になるとまた凍ります。",
      "wrong": [
-      "あと何日か太陽に当たれば、地面はすっかり融けます。",
-      "凍土は冬に新しく凍ったもので、毎年変わります。"
+      "あと何日か日が照れば地面はすっかり溶けて、山全体がゆるんで木も立っていられなくなる。",
+      "凍土は冬に新しく凍るもので毎年ちがって、今年凍ったものは来年には溶けてしまう。"
      ],
      "hint": "ツンドラの夏はどのくらいですか？厚い氷を全部融かすのに足りますか？"
     }
@@ -2144,23 +2144,23 @@
      "right": "Near the ground, the wind is weak and the ground is a bit warmer. In winter, the whole plant is buried under snow, and the snow acts like a blanket blocking the cold wind.",
      "wrong": [
       "It was stepped flat by reindeer and polar bears.",
-      "It is too short because it did not grow well and grew crooked."
+      "It's short because it didn't grow well. The soil here is poor, so it grew crooked from the seed and can never straighten up."
      ],
      "hint": "When the wind is strong, are you colder standing or crouching? Is it cold under the snow in winter?"
     },
     "shallow": {
      "right": "The roots can only grow sideways in the thin layer that thaws above the permafrost. They cannot go deep, so the plant cannot stand firm if it grows tall.",
      "wrong": [
-      "Its roots go deep like a big tree.",
-      "It has no roots at all; it just drifted here."
+      "Its roots go deep like a big tree's, gripping the cracks in the rock so tight that wind and rain can't blow it over.",
+      "It has no roots at all; the wind blew it here from somewhere else and it landed on the rock and grew into this patch."
      ],
      "hint": "If there is permafrost underground, which direction can the roots grow?"
     },
     "short_summer": {
      "right": "There are only about two months a year when things can grow here, so plants grow very slowly. A finger-thick Arctic willow may already be several decades old.",
      "wrong": [
-      "It is so small that it must have grown only one or two years.",
-      "It can grow all year round here; it just does not want to."
+      "It's so tiny, it must have only sprouted a year or two ago, and it hasn't hit its growing spurt yet.",
+      "It can grow here all year round, it just doesn't feel like it, and once it does it'll shoot right up."
      ],
      "hint": "How many months a year can plants here grow well?"
     }
@@ -2199,23 +2199,23 @@
      "right": "地面に近いと風が弱く、地面も少し暖かいです。冬は全体が雪の下に埋もれ、雪が布団のように冷たい風を防ぎます。",
      "wrong": [
       "トナカイやホッキョクグマに踏まれて平らになったのです。",
-      "うまく育たず、曲がってしまったので低いのです。"
+      "背が低いのはうまく育たなかったから。ここは土が悪くて、種のときから曲がって育って、一生まっすぐになれないの。"
      ],
      "hint": "強い風のとき、立っているのとしゃがんでいるのではどちらが寒いですか？冬、雪の下は寒いですか？"
     },
     "shallow": {
      "right": "根は永久凍土の上で溶けた薄い層の中だけを横に伸びます。深く張れないので、高く育つと不安定になります。",
      "wrong": [
-      "根は大きな木のように深く張っています。",
-      "根は全くなく、漂ってきたのです。"
+      "その根は大きな木みたいに深く張って、岩の割れ目をしっかりつかむから、大風や大雨が来ても倒れない。",
+      "根なんて全然なくて、風に乗ってよそから岩の上に飛んできて、ここまで広がったんだよ。"
      ],
      "hint": "地下が永久凍土なら、根はどちらの方向に伸びられますか？"
     },
     "short_summer": {
      "right": "ここで植物が育つ日は年に約2か月だけなので、成長はとても遅いです。指ほどの太さのホッキョクヤナギが何十年も生きていることがあります。",
      "wrong": [
-      "こんなに小さいので、きっと1、2年しか経っていないのです。",
-      "ここは一年中育つことができるのに、ただ育ちたくないだけです。"
+      "こんなに小さいんだから、きっと出てきたばかりの一、二年で、まだ本気で伸びる時期じゃないんだよ。",
+      "ここは一年中ずっと育つことができるんだよ、ただ育ちたくないだけで、その気になれば自然にぐんぐん伸びるんだ。"
      ],
      "hint": "一年のうち、ここの植物がよく育つのは何か月ですか？"
     }

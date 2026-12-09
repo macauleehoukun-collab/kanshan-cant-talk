@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import { preloadLater, preloadNow } from "./preload";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ease, spring } from "./motion";
 
 export type Phase = "idle" | "listening" | "thinking" | "speaking" | "acting";
@@ -25,7 +25,13 @@ type Props = {
   busy?: Clip | null;
   /** 点他一下（只点身子那一块）：问他刚才在想什么 */
   onTap?: () => void;
+  /** 照顾他（Care.tsx）：摸头 = 一只黏土手下来拍拍；喂鱼 = 一条鱼飞进嘴里；陪玩 = 换成踢球那段官方动作 */
+  care?: { kind: CareFx; n: number } | null;
+  /** 直接碰他（冰屋里）：戳鼻子打喷嚏、戳尾巴追尾巴、按住来回蹭 = 摸 */
+  onPoke?: (part: "nose" | "tail") => void;
+  onRub?: () => void;
 };
+export type CareFx = "pet" | "feed" | "play" | "sneeze" | "tail" | "rub";
 
 /** 看山本人一律用官方素材（计划书第一部分 13.2）：GIF 负责动作本身，这里只叠加歪头、点头这类小幅度变换。 */
 export function pickClip({ phase, emotion, act, greeting, searching, busy }: Omit<Props, "heightCm" | "base">): Clip {
@@ -61,6 +67,14 @@ const MOVES: Record<string, { body: Keys; shadow?: Keys; duration: number }> = {
   },
   ears_down: { body: { scaleY: [null, 0.93, 0.93, 1], y: [null, 3, 3, 0] }, duration: 1.2 },
   ears_up: { body: { scaleY: [null, 1.05, 1.05, 1], y: [null, -4, -4, 0] }, duration: 1.0 },
+  // 被摸头：跟着手拍的节奏往下缩三下，最后舒服地伸一下
+  pet: { body: { scaleY: [null, 1, 0.94, 1, 0.94, 1, 0.94, 1.03, 1], y: [null, 0, 4, 0, 4, 0, 4, -2, 0], rotate: [null, 0, -2, 0, -2, 0, -2, 0, 0] }, duration: 2.3 },
+  // 打喷嚏：先吸一口气往后仰，再猛地往前一点
+  sneeze: { body: { rotate: [null, -5, -7, 8, 0], y: [null, -2, -4, 3, 0], scaleY: [null, 1.03, 1.05, 0.94, 1] }, duration: 0.9 },
+  // 追尾巴：转过去、转回来、再转过去看一眼
+  chase: { body: { scaleX: [null, -1, -1, 1, 1, -1, 1], x: [null, -6, -10, 0, 6, -4, 0], rotate: [null, -4, -6, 0, 3, -3, 0] }, duration: 1.8 },
+  // 吃鱼：鱼进嘴那一下往前一探，嚼两口
+  chomp: { body: { y: [null, 0, -6, 2, -2, 2, 0], rotate: [null, 0, 4, 0, 2, 0, 0], scaleY: [null, 1, 1.04, 0.96, 1.02, 0.97, 1] }, duration: 1.7 },
   tug: { body: { x: [null, -14, -4, -12, 0], rotate: [null, -4, 0, -3, 0] }, duration: 1.1 },
   turn_away: { body: { scaleX: [null, -1, -1, 1] }, duration: 1.5 },
   point: { body: { rotate: [null, 5, 5, 0], x: [null, 8, 8, 0] }, duration: 1.1 },
@@ -68,11 +82,60 @@ const MOVES: Record<string, { body: Keys; shadow?: Keys; duration: number }> = {
   sit_window: { body: { y: [null, 8, 8, 0], scaleY: [null, 0.94, 0.94, 1] }, duration: 1.4 },
 };
 
+/** 身上那块：点一下 = 打开照顾菜单；按住来回蹭三四下 = 摸他（不弹菜单） */
+function Touch({ onTap, onRub }: { onTap: () => void; onRub?: () => void }) {
+  const st = useRef<{ x: number; dir: number; turns: number; t0: number; rubbed: boolean } | null>(null);
+  return (
+    <button
+      type="button"
+      className="ks-hit"
+      aria-label="照顾看山"
+      onPointerDown={(e) => {
+        st.current = { x: e.clientX, dir: 0, turns: 0, t0: performance.now(), rubbed: false };
+      }}
+      onPointerMove={(e) => {
+        const s = st.current;
+        if (!s || !onRub || s.rubbed) return;
+        const dx = e.clientX - s.x;
+        if (Math.abs(dx) < 10) return;
+        const d = Math.sign(dx);
+        if (s.dir && d !== s.dir) s.turns++;
+        s.dir = d;
+        s.x = e.clientX;
+        if (s.turns >= 3 && performance.now() - s.t0 < 2500) {
+          s.rubbed = true;
+          onRub();
+        }
+      }}
+      onPointerUp={() => {
+        const s = st.current;
+        st.current = null;
+        if (!s?.rubbed) onTap();
+      }}
+      onPointerCancel={() => (st.current = null)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onTap();
+        }
+      }}
+    />
+  );
+}
+
 export default function Kanshan(props: Props) {
   const { phase, act, heightCm, base } = props;
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [gifOk, setGifOk] = useState(true);
   const [pngOk, setPngOk] = useState(true);
+  // 陪他玩：换成踢球那段（官方 dribble），玩一会儿再换回来
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (props.care?.kind !== "play") return;
+    setPlaying(true);
+    const t = setTimeout(() => setPlaying(false), 4200);
+    return () => clearTimeout(t);
+  }, [props.care?.n, props.care?.kind]);
 
   useEffect(() => {
     const m = act ? MOVES[act.name] : undefined;
@@ -82,7 +145,8 @@ export default function Kanshan(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [act?.n]);
 
-  const clip = pickClip(props);
+  const clip = playing ? "dribble" : pickClip(props);
+  const care = props.care;
   const width = Math.round(base * Math.max(0.4, heightCm / 75));
   const listening = phase === "listening";
   const speaking = phase === "speaking";
@@ -110,8 +174,12 @@ export default function Kanshan(props: Props) {
         >
           <div className="ks-act">
             <div className="ks-frame">
-              {props.onTap && (
-                <button type="button" className="ks-hit" onClick={props.onTap} aria-label="问看山刚才在想什么" />
+              {props.onTap && <Touch onTap={props.onTap} onRub={props.onRub} />}
+              {props.onPoke && (
+                <>
+                  <button type="button" className="ks-hit-nose" onClick={() => props.onPoke!("nose")} aria-label="戳一下看山的鼻子" />
+                  <button type="button" className="ks-hit-tail" onClick={() => props.onPoke!("tail")} aria-label="碰一下看山的尾巴" />
+                </>
               )}
               {gifOk ? (
                 // 换动作片段时交叉淡化：两段 GIF 里看山站在同一个位置，淡化看起来就像他自己换了个姿势
@@ -137,6 +205,71 @@ export default function Kanshan(props: Props) {
                   <small>官方素材放进 public/kanshan/</small>
                 </div>
               )}
+              <AnimatePresence>
+                {care?.kind === "pet" && (
+                  <motion.img
+                    key={`pet${care.n}`}
+                    className="ks-care-hand"
+                    src="/scene/care_hand.webp"
+                    alt=""
+                    draggable={false}
+                    initial={{ opacity: 0, x: "38%", y: "-70%", rotate: 14 }}
+                    animate={{
+                      opacity: [0, 1, 1, 1, 1, 1, 1, 1, 0],
+                      x: ["38%", "6%", "0%", "4%", "-2%", "4%", "-2%", "6%", "34%"],
+                      y: ["-70%", "-14%", "0%", "-12%", "0%", "-12%", "0%", "-16%", "-64%"],
+                      rotate: [14, 4, 0, 3, -1, 3, -1, 4, 12],
+                    }}
+                    transition={{ duration: 2.4, ease: "easeInOut", times: [0, 0.14, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 1] }}
+                    exit={{ opacity: 0 }}
+                  />
+                )}
+                {care?.kind === "sneeze" && (
+                  <motion.span key={`sn${care.n}`} className="ks-sneeze" aria-hidden initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.4, delay: 0.9 }}>
+                    {[0, 1, 2, 3, 4].map((k) => (
+                      <motion.i
+                        key={k}
+                        initial={{ x: 0, y: 0, scale: 0.2, opacity: 0 }}
+                        style={{ width: width * (0.16 - k * 0.018), height: width * (0.16 - k * 0.018) }}
+                        animate={{ x: width * (0.12 + k * 0.1), y: width * (k - 2) * 0.05, scale: 1, opacity: [0, 1, 0] }}
+                        transition={{ duration: 0.9, delay: 0.45 + k * 0.03, ease: "easeOut" }}
+                      />
+                    ))}
+                  </motion.span>
+                )}
+                {care?.kind === "rub" && (
+                  <motion.span key={`rb${care.n}`} className="ks-fluff" aria-hidden>
+                    {[0, 1, 2, 3].map((k) => (
+                      <motion.i
+                        key={k}
+                        initial={{ x: 0, y: 0, opacity: 0, rotate: 0 }}
+                        style={{ width: width * 0.09, height: width * 0.055 }}
+                        animate={{ x: width * (k - 1.5) * 0.14, y: -width * (0.25 + (k % 2) * 0.1), opacity: [0, 1, 0], rotate: (k - 1.5) * 50 }}
+                        transition={{ duration: 1.3, delay: k * 0.08, ease: "easeOut" }}
+                      />
+                    ))}
+                  </motion.span>
+                )}
+                {care?.kind === "feed" && (
+                  <motion.img
+                    key={`feed${care.n}`}
+                    className="ks-care-fish"
+                    src="/words/fish.webp"
+                    alt=""
+                    draggable={false}
+                    initial={{ opacity: 0, left: "-34%", top: "-6%", rotate: -30, scale: 1 }}
+                    animate={{
+                      opacity: [0, 1, 1, 1, 0],
+                      left: ["-34%", "8%", "40%", "52%", "54%"],
+                      top: ["-6%", "-24%", "8%", "30%", "32%"],
+                      rotate: [-30, -8, 28, 40, 40],
+                      scale: [1, 1, 0.9, 0.5, 0],
+                    }}
+                    transition={{ duration: 1.15, ease: "easeInOut", times: [0, 0.35, 0.7, 0.92, 1] }}
+                    exit={{ opacity: 0 }}
+                  />
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </motion.div>
