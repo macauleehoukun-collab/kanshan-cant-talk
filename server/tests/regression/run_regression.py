@@ -209,7 +209,8 @@ def run_checks(case: dict, out: dict, ctx: dict) -> list[str]:
     if count_chars(inner) > 40:
         fails.append(f"心里话太长：{count_chars(inner)} 字")
     if not bc:
-        if stage == "egg" or ck.get("line_vocal_only"):
+        # 12-07 起刚来也能说短句（validate.py 同步），只有用例明写 line_vocal_only 才要求只发气声
+        if ck.get("line_vocal_only"):
             if not _VOCAL_ONLY.match(line):
                 fails.append(f"刚来阶段只能发气声：{line}")
         else:
@@ -221,7 +222,7 @@ def run_checks(case: dict, out: dict, ctx: dict) -> list[str]:
             fails.append("省略号超过 2 处")
         if _BRACKET.search(line):
             fails.append("台词里有括号动作")
-        if stage in ("egg", "infant", "child") and _ABSTRACT.search(both):
+        if stage in ("egg", "infant") and _ABSTRACT.search(both):
             fails.append(f"超出阶段的抽象词：{_ABSTRACT.search(both).group(0)}")
         exempt = {"ai"} | {t.lower() for t in _EN.findall(ctx.get("user_name", ""))}
         bad = foreign_violations(line, ctx.get("whitelist_sets", {}), exempt)

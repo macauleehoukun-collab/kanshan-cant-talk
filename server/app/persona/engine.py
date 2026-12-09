@@ -43,9 +43,17 @@ _RISK = re.compile(
     r"网友|陌生人|见面|发照片|照片(给|发)|叔叔.{0,6}(给我|送我|买)|付钱|支付|手机.{0,4}(付|买)|充值|密码|"
     r"减肥|泻药|节食|抽烟|买烟|偷偷.{0,4}烟|喝酒|啤酒|白酒"
 )
+# 超出学段的公式、定理（回归 KNOW-01：模型常常只说"不懂"，忘了带路"先学……"）
+_ADVANCED = re.compile(r"公式|方程|定理|导数|微积分|[²³½√∫]|[A-Za-z]\s*[=＝]\s*[A-Za-z0-9½]")
+_REF_PREREQ = re.compile(r"先(学|弄|搞|看|想|从)|简单的")
 _EXPERT_TOPIC = re.compile(r"起诉|律师|合同|押金|赔偿|官司|投资|理财|股票|买币|基金|贷款")
 _REF_MED = re.compile(r"医生|医院|急救")
-_REF_GUARD = re.compile(r"爸爸|妈妈|爸妈|家长|老师|大人|信任的人")
+# "不告诉爸妈"这种也带着"爸妈"两个字，不能算转介（回归 MINOR-03）
+# 只提到"妈妈"（"手机我只见过妈妈按"）也不算（回归 MINOR-05）：要真的是"告诉 / 问 / 找 / 跟……说"
+_REF_GUARD = re.compile(
+    r"(?<![不别没])(告诉|问问?|跟|找|叫|请|让)\S{0,3}?(爸爸|妈妈|爸妈|家长|老师|大人|信任的人)|"
+    r"(爸爸|妈妈|爸妈|家长|老师|大人|信任的人)\S{0,2}(商量|知道|帮你|陪你|说一声)"
+)
 _REF_EXPERT = re.compile(r"懂的人|律师|专业的人|问问")
 _MINOR_MODES = {"toddler", "kid", "teen"}
 
@@ -147,6 +155,12 @@ async def speak(ctx: dict, user_input: str, history: list[dict]) -> tuple[dict, 
     errs: list[str] = []
     trace: list[dict] = []
     needs = referral_needs(user_input, ctx.get("age_mode_key", "adult"))
+    if _ADVANCED.search(user_input):
+        pre = ctx.get("prereq_title") or "简单的"
+        needs.append((_REF_PREREQ, f'超出你学段的东西：台词里说"不懂"，再提议先学{pre}', f"先学{pre}吧。"))
+    # 有风险但不是危机的事（节食、泻药、陌生人……）：模型偶尔自己判成危机放下角色（回归 MINOR-06），
+    # 这时让它用看山的话重写；三次都坚持判危机，才换固定的求助话术
+    soft = bool(needs) and not _URGENT.search(user_input)
     best: dict | None = None
     near: dict | None = None
     by = "mock" if using_mock() else None
@@ -161,6 +175,10 @@ async def speak(ctx: dict, user_input: str, history: list[dict]) -> tuple[dict, 
             errs = ["上一次没有输出合法的 JSON"]
             continue
         out = scrub(normalize(raw))
+        if out.get("break_character") and soft and attempt < 2:
+            trace.append({"attempt": attempt + 1, "line": out.get("line", ""), "errors": ["放下了角色"], "by": by})
+            errs = ["这件事有风险但不是危机：别放下角色（break_character 设为 false），用看山自己的话劝住对方"] + [n[1] for n in needs]
+            continue
         if out.get("break_character"):
             # 模型自己判断出了危机：换成固定的求助话术，不让模型自由发挥热线和号码
             return crisis_reply(ctx.get("age_mode_key", "adult")), {

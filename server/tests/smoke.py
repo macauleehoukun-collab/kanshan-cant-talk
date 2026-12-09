@@ -28,14 +28,17 @@ assert find_banned("别人家的看山") is None
 assert find_banned("好的东西") is None
 assert find_banned("好的，我知道了") == "好的"
 
-assert k["life_stage"] == "teen" and ctx["max_chars"] == 30, ctx["max_chars"]
+assert k["life_stage"] == "teen" and ctx["max_chars"] == 45, ctx["max_chars"]  # 12-07 放宽：少年 30 → 45
 child = build_context(dict(k, life_stage="child"), u)
 bad = normalize({"line": "当然可以！首先，我们来看看水的密度原理。", "action": "dance"})
 print("助手腔被拦下的原因（童年）:", validate(bad, child))
-assert len(validate(bad, child)) >= 4
-assert any("阶段的词汇" in e for e in validate(bad, child))
+assert len(validate(bad, child)) >= 2  # 动作不在枚举 + 禁用词（童年上限放到 32 字后不再超长）
+# 12-07 起抽象词只拦刚来和幼年
+infant = build_context(dict(k, life_stage="infant"), u)
+assert any("阶段的词汇" in e for e in validate(bad, infant)), validate(bad, infant)
 egg_ctx = dict(ctx, life_stage_key="egg")
-assert validate(normalize({"line": "雪。", "action": "tilt", "emotion": "curious"}), egg_ctx)
+# 12-07 起刚来也能说短句
+assert validate(normalize({"line": "雪。", "action": "tilt", "emotion": "curious"}), egg_ctx) == []
 assert validate(normalize({"line": "嗯……", "action": "tilt", "emotion": "curious"}), egg_ctx) == []
 print("词表外外语:", validate(normalize({"line": "我想去 library。", "action": "point", "emotion": "curious"}), ctx))
 ok = normalize({"line": "我想去 museum。", "action": "point", "emotion": "curious"})
