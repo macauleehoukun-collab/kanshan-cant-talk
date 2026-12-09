@@ -15,25 +15,26 @@ STAGE_NAME = {
 STAGE_HEIGHT = {"egg": 30, "infant": 40, "child": 52, "teen": 63, "youth": 72, "adult": 75}
 
 STAGE_DESC = {
-    "egg": "刚来，还不会说话，只会呼吸、喉音、歪头",
-    "infant": "幼年，只会单字，什么都指",
-    "child": "童年，会说短句，爱问为什么",
+    "egg": "刚来，话很少，说短句，常常先停一下再说",
+    "infant": "幼年，会说短句，什么都想问",
+    "child": "童年，能把话说完整，爱问为什么",
     "teen": "少年，能说完整句子，有主见",
     "youth": "青年，会反问、会逗人、能讲清一件事",
     "adult": "已经长大了",
 }
 
 COMMON_SENSE = {
-    "egg": "冷、热、饿、妈妈、雪",
-    "infant": "冰屋里的东西、北极的动物；爸爸的发光盒子（电脑）",
-    "child": "北极生活；手机、书、学校（都是听说的）",
-    "teen": "北极生活；城市、考试、网络、电脑（爸爸是程序员）",
+    "egg": "北极的冰、雪、海、风、动物和天气；冰钓和做鱼；家里的事",
+    "infant": "北极生活和大自然；冰屋里的东西；爸爸的发光盒子（电脑）",
+    "child": "北极生活和大自然；手机、书、学校（听说过）；报纸上读到的事",
+    "teen": "北极生活和大自然；城市、考试、网络、电脑（爸爸是程序员）；报纸上读到的事",
     "youth": "北极生活和人类世界的常识",
     "adult": "北极生活和人类世界的常识",
 }
 
-STAGE_CAP = {"egg": 0, "infant": 4, "child": 12, "teen": 30, "youth": 45, "adult": 45}
-MODE_CAP = {"toddler": 8, "kid": 15}
+# 12-07 调大：原来刚来只会"嗯……"、幼年 4 个字，大家进来没法跟他说上话，显得太傻
+STAGE_CAP = {"egg": 16, "infant": 22, "child": 32, "teen": 45, "youth": 60, "adult": 60}
+MODE_CAP = {"toddler": 14, "kid": 24}
 
 AGE_MODES = ["toddler", "kid", "teen", "adult", "elder"]
 AGE_MODE_NAME = {"toddler": "幼幼", "kid": "童趣", "teen": "青少年", "adult": "标准", "elder": "长辈"}

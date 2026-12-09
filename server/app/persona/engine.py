@@ -101,8 +101,6 @@ def scrub(out: dict) -> dict:
 
 
 def fallback(ctx: dict) -> dict:
-    if ctx["life_stage_key"] == "egg":
-        return _empty(line="嗯……", action="tilt", emotion="curious")
     return _empty(line="", action="tilt", emotion="curious", inner="……我想想。")
 
 

@@ -60,6 +60,8 @@ export function initLite() {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const touch = matchMedia("(pointer: coarse)").matches;
   if (touch && ((navigator.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 3)) return setLite("weak");
+  // 12-07 用户：手机上还是"什么地方都有点卡"——所有手机默认开（平板、电脑照旧量帧率再定）
+  if (touch && Math.min(screen.width, screen.height) < 820) return setLite("phone");
   // 其它：开场动画过了以后量两次（页面在前台时），慢就开
   let tries = 0;
   const check = async () => {

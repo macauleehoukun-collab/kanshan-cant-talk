@@ -1885,8 +1885,12 @@ def _finish(kid: int, run: dict, how: str, ending: str | None = None) -> None:
             if ending not in got:
                 got.append(ending)
                 c.execute("update fogsea_stats set endings=? where kanshan_id=?", (json.dumps(got), kid))
+    from . import care
     if how == "won":
         diary.log(kid, "fogsea_won", f"{len(run['taught'])} 个词")
+        result["loot"] = care.give_safe(kid, toy=2, fish=2)
+    elif how != "left":
+        result["loot"] = care.give_safe(kid, fish=1)
 
 
 def restart(kid: int) -> dict:

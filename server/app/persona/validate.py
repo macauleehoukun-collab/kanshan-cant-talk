@@ -109,13 +109,10 @@ def validate(out: dict, ctx: dict) -> list[str]:
     if out.get("emotion") not in EMOTIONS:
         errs.append(f"emotion 不在枚举里：{out.get('emotion')}")
 
-    if stage == "egg":
-        if not _VOCAL_ONLY.match(line):
-            errs.append("刚来阶段只能发出气声（嗯 / 啊……），不能说词")
-    else:
-        n = count_chars(line)
-        if n > ctx["max_chars"]:
-            errs.append(f"台词太长：{n} 字，最多 {ctx['max_chars']} 字。要删掉 {n - ctx['max_chars']} 个字以上：去掉“我们”“吧”“的”“东西”这类词，或者把一部分挪进心里话")
+    # 12-07：刚来也能说短句了（原来只许"嗯……"，大家觉得他太傻）
+    n = count_chars(line)
+    if n > ctx["max_chars"]:
+        errs.append(f"台词太长：{n} 字，最多 {ctx['max_chars']} 字。要删掉 {n - ctx['max_chars']} 个字以上：去掉“我们”“吧”“的”“东西”这类词，或者把一部分挪进心里话")
 
     for field, text in (("台词", line), ("心里话", inner)):
         hit = find_banned(text)
@@ -132,7 +129,7 @@ def validate(out: dict, ctx: dict) -> list[str]:
     if bad:
         errs.append(f"没学过的外语词：{'、'.join(bad)}。改成动作，或者写进 want_to_say")
 
-    if stage in ("egg", "infant", "child") and _ABSTRACT.search(line + inner):
+    if stage in ("egg", "infant") and _ABSTRACT.search(line + inner):
         errs.append(f"超出当前阶段的词汇：{_ABSTRACT.search(line + inner).group(0)}")
     return errs
 

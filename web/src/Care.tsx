@@ -108,6 +108,18 @@ export default function Care({
               <small>{span ? `${v.bond}/${v.next}` : "满了"}</small>
             </motion.div>
           )}
+          {v?.bag && (
+            // 口袋：闯关、冰钓、雾海、冰窟攒来的鱼和玩具；今天的份用完了就从这儿拿
+            <motion.div className="care-bag" variants={{ hide: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0 } }} transition={spring.swing}>
+              {v.bag.fish || v.bag.toy ? (
+                <>
+                  口袋里 <b>鱼 {v.bag.fish}</b> <b>玩具 {v.bag.toy}</b>
+                </>
+              ) : (
+                "闯关、雾海、冰钓都能攒鱼和玩具"
+              )}
+            </motion.div>
+          )}
           {ITEMS.map((it, k) => {
             const left = it.id !== "think" && v ? v.left[it.id] : null;
             return (
@@ -127,7 +139,7 @@ export default function Care({
               >
                 {it.icon}
                 <span>{it.zh}</span>
-                {left !== null && <em>{left === 0 ? "明天" : `×${left}`}</em>}
+                {left !== null && <em>{left === 0 ? (it.id === "pet" ? "明天" : "去攒") : `×${left}`}</em>}
               </motion.button>
             );
           })}

@@ -704,7 +704,7 @@ export type Teachers = {
 };
 export type ShelfBook = { title: string; url: string; items: { kind: string; url: string; title: string; summary: string; author: string }[] };
 export type Handout = { status: "none" | "working" | "done" | "failed"; file?: string };
-export type CareView = { bond: number; level: string; next: number | null; levels: string[]; left: Record<"pet" | "feed" | "play", number> };
+export type CareView = { bond: number; level: string; next: number | null; levels: string[]; left: Record<"pet" | "feed" | "play", number>; free?: Record<"pet" | "feed" | "play", number>; bag?: { fish: number; toy: number } };
 export type KeysView = {
   llm: { provider: string | null; model: string | null; base: string | null; key: string } | null;
   zhihu: { key: string } | null;

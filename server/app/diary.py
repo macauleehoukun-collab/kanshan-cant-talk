@@ -74,6 +74,18 @@ def log(kid: int, kind: str, ref: str) -> None:
                   (kid, kind, ref, t.isoformat(timespec="seconds"), _day(t)))
         c.execute("insert or ignore into visit_day(kanshan_id, day, first_at) values(?,?,?)",
                   (kid, _day(t), t.isoformat(timespec="seconds")))
+    if kind in LOOT:  # 12-07：各个玩法做成一件事，口袋里就多一点鱼 / 玩具（喂他、陪他玩用），可以重复拿
+        from . import care
+        care.give_safe(kid, **LOOT[kind])
+
+
+# 做成一件事 → 口袋里放什么（闯关、雾海、冰窟在各自结算里给，因为它们每打一次都给，不只第一次）
+LOOT: dict[str, dict] = {
+    "learn": {"fish": 1, "toy": 1}, "lang": {"fish": 1, "toy": 1}, "court": {"fish": 1, "toy": 1},
+    "review": {"fish": 1}, "paper": {"fish": 1}, "keep": {"fish": 1}, "focus": {"fish": 1},
+    "ledger": {"fish": 1}, "street": {"fish": 1}, "fogsea_word": {"fish": 1},
+    "meme": {"toy": 1}, "occasion": {"toy": 1},
+}
 
 
 def visit(kid: int) -> dict:

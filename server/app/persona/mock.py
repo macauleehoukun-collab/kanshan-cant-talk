@@ -35,10 +35,6 @@ _FALLBACK = {"line": "我想想。", "action": "tilt", "emotion": "curious", "in
 
 def mock_reply(ctx: dict, user_input: str) -> dict:
     stage = ctx["life_stage_key"]
-    if stage == "egg":
-        return {"line": "嗯……", "action": "tilt", "emotion": "curious", "inner": "这个人在说话。"}
-    if stage == "infant":
-        return {"line": "嗯？", "action": "point", "emotion": "curious", "inner": "那个是什么。"}
     t = user_input.lower()
     for keys, variants in _RULES:
         if any(k in t for k in keys):

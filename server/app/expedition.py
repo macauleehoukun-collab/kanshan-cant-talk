@@ -551,6 +551,11 @@ def finish(kid: int, level_id: str) -> dict:
         if own:
             reasons.append(f"有 {own} 个地方是用自己的话讲的，多一颗冰晶")
     best = max(stars, res.get("stars") or 0)
+    from . import care
+    # 12-07 用户：每打一关都给，可以重复拿
+    loot = care.give_safe(kid, fish=stars if passed else 1, toy=1 if passed and (level_id.startswith("boss_") or stars == 3) else 0)
+    if care.loot_text(loot):
+        reasons.append(care.loot_text(loot))
     if passed and not res.get("stars"):
         from . import diary
         diary.log(kid, "clear", level_id)
@@ -562,4 +567,4 @@ def finish(kid: int, level_id: str) -> dict:
     unlocked = next((k for k, v in after.items() if before.get(k) == "locked" and v != "locked"), None)
     bonus = bool(not level_id.startswith("boss_") and (_progress(kid, level_id) or {}).get("own_words"))
     return {"level": level_id, "passed": passed, "stars": stars, "best": best, "right": right, "total": len(qs), "bonus": bonus,
-            "reasons": reasons, "next": track_view(kid, track)["current"], "unlocked": unlocked, "track": track}
+            "reasons": reasons, "next": track_view(kid, track)["current"], "unlocked": unlocked, "track": track, "loot": loot}

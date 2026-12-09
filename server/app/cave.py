@@ -485,6 +485,8 @@ def _finish(kid: int, run: dict, how: str) -> None:
     result = {"how": how, "depth": depth, "crystals": run["crystals"],
               "echoed": [{"id": lid, "title": titles[lid], "how": hs[-1], "times": len(hs),
                           "recalled": sum(h != "again" for h in hs)} for lid, hs in run["echoed"].items()]}
+    from . import care
+    result["loot"] = care.give_safe(kid, fish=2, toy=1) if how == "won" else care.give_safe(kid, fish=1)
     run["result"] = result
     with db.conn() as c:
         c.execute("insert or ignore into cave_stats(kanshan_id) values(?)", (kid,))

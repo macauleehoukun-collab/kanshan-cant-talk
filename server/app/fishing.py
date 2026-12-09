@@ -302,7 +302,7 @@ def decide(kid: int, item_id: str, keep: bool) -> dict:
         c.execute("update fish_log set status=? where id=?", ("kept" if keep else "released", r["id"]))
     if keep:
         from . import diary
-        diary.log(kid, "keep", item_id)
+        diary.log(kid, "keep", item_id)  # 口袋里多一条鱼（diary.LOOT）
     tags = json.loads(r["payload"]).get("tags", [])
     interest.signal(kid, tags, 0.6 if keep else -0.3, "fish_keep" if keep else "fish_release")
     return overview(kid)
